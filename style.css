@@ -26,7 +26,7 @@ body {
     padding-right: env(safe-area-inset-right, 0px);
 }
 
-body { padding-top: 65px; font-family: 'Raleway', sans-serif; font-weight: 300; font-size: 20px; overflow-x: hidden; }
+body { padding-top: 65px; font-family: 'Raleway', 'Raleway Fallback', sans-serif; font-weight: 300; font-size: 20px; overflow-x: hidden; }
 strong { font-weight: 600; }
 
 /* --- Header: see assets/css/kp-header.css --- */
