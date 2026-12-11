@@ -240,16 +240,13 @@
 		wp_enqueue_style( 'kp-fontawesome', $uri . '/assets/vendor/fontawesome/css/all.min.css', array(), '5.15.4' );
 		wp_enqueue_style( 'kp-glyphish', $uri . '/assets/css/ss-glyphish-outlined.css', array(), kp_asset_version( 'assets/css/ss-glyphish-outlined.css' ) );
 
-		// Bootstrap's JS (with Popper) drives the mobile menu toggle. It uses
-		// WordPress's own jQuery, without jquery-migrate. WordPress registers
-		// jquery-core for the head; move it to the footer, or this footer
-		// script would pull it into the head as a render-blocking script.
-		wp_script_add_data( 'jquery-core', 'group', 1 );
+		// Mobile menu toggle. Replaces Bootstrap's collapse plugin, so the theme
+		// needs neither Bootstrap's JS nor jQuery.
 		wp_enqueue_script(
-			'kp-bootstrap',
-			$uri . '/assets/vendor/bootstrap/bootstrap.bundle.min.js',
-			array( 'jquery-core' ),
-			'4.6.2',
+			'kp-nav-toggle',
+			$uri . '/assets/js/kp-nav-toggle.js',
+			array(),
+			kp_asset_version( 'assets/js/kp-nav-toggle.js' ),
 			array(
 				'strategy'  => 'defer',
 				'in_footer' => true,

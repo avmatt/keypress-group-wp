@@ -475,8 +475,10 @@ the 404 page. Defaults are built in.
 **Run:** nothing. No database changes.
 
 **Also:**
-- Bootstrap (4.6.2), Font Awesome (5.15.4) and Raleway now load from the
-  theme (`assets/vendor/`), not from CDNs. jQuery is WordPress's own.
+- Bootstrap CSS (4.6.2), Font Awesome (5.15.4) and Raleway now load from
+  the theme (`assets/vendor/`), not from CDNs. The theme loads no jQuery
+  and no Bootstrap JS (the mobile menu uses `assets/js/kp-nav-toggle.js`);
+  plugins that need jQuery load WordPress's own.
 - If a Content-Security-Policy header is set on the server, the
   `stackpath.bootstrapcdn.com`, `fonts.googleapis.com`, `fonts.gstatic.com`,
   `use.fontawesome.com`, `ajax.googleapis.com`, `cdnjs.cloudflare.com` and
