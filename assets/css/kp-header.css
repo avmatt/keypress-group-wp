@@ -7,7 +7,9 @@
  */
 
 :root {
+    /* Every state change in the header uses this one duration and curve. */
     --kp-ease-out: cubic-bezier(.2, .8, .2, 1);
+    --kp-header-dur: .45s;
     --kp-header-line: #dde3ea;
     --kp-header-ink: var(--kp-navy, #002649);
     --kp-header-muted: #4a5663; /* 7.6:1 on white */
@@ -54,7 +56,7 @@ body { padding-top: var(--kp-header-h); }
     right: 0;
     z-index: 1030;
     pointer-events: none;
-    transition: top .45s var(--kp-ease-out);
+    transition: top var(--kp-header-dur) var(--kp-ease-out);
 }
 body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 @media (max-width: 600px) {
@@ -75,12 +77,17 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
     box-shadow: 0 0 0 rgba(0, 38, 73, 0);
     font-size: 15px;
     transition:
-        margin .45s var(--kp-ease-out),
-        padding .45s var(--kp-ease-out),
-        border-radius .45s var(--kp-ease-out),
-        border-color .45s var(--kp-ease-out),
-        box-shadow .45s var(--kp-ease-out),
-        background-color .45s var(--kp-ease-out);
+        margin var(--kp-header-dur) var(--kp-ease-out),
+        padding var(--kp-header-dur) var(--kp-ease-out),
+        border-radius var(--kp-header-dur) var(--kp-ease-out),
+        border-color var(--kp-header-dur) var(--kp-ease-out),
+        box-shadow var(--kp-header-dur) var(--kp-ease-out),
+        background-color var(--kp-header-dur) var(--kp-ease-out),
+        -webkit-backdrop-filter var(--kp-header-dur) var(--kp-ease-out),
+        backdrop-filter var(--kp-header-dur) var(--kp-ease-out);
+    /* blur(0) rather than none, so the blur fades in with everything else */
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
 }
 
 .kp-header__inner {
@@ -91,7 +98,7 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
     min-height: var(--kp-row-h);
     margin: 0;
     padding: 0 var(--kp-bar-px);
-    transition: padding .45s var(--kp-ease-out), min-height .45s var(--kp-ease-out);
+    transition: padding var(--kp-header-dur) var(--kp-ease-out), min-height var(--kp-header-dur) var(--kp-ease-out);
 }
 
 /* --- Floating island --- */
@@ -178,18 +185,19 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
     line-height: calc(15px * 1.5); /* same height as the main button */
     white-space: nowrap;
     text-decoration: none;
-    transition: padding .45s var(--kp-ease-out), column-gap .45s var(--kp-ease-out);
+    transition: padding var(--kp-header-dur) var(--kp-ease-out), column-gap var(--kp-header-dur) var(--kp-ease-out);
 }
 .kp-header__remote-icon { flex: none; display: block; }
 .kp-header__remote-label {
-    display: block;
-    max-width: 12em;
-    overflow: hidden;
-    transition: max-width .45s var(--kp-ease-out), opacity .3s ease;
+    /* 1fr -> 0fr animates from the label's real width, in step with the rest */
+    display: grid;
+    grid-template-columns: 1fr;
+    transition: grid-template-columns var(--kp-header-dur) var(--kp-ease-out), opacity var(--kp-header-dur) var(--kp-ease-out);
 }
+.kp-header__remote-label > span { min-width: 0; overflow: hidden; }
 /* Icon-only: square, same height as the main button (22.5px line + 16px). */
 .kp-header--floating .kp-header__remote { --kp-remote-px: calc((38.5px - 18px) / 2 - 1px); column-gap: 0; }
-.kp-header--floating .kp-header__remote-label { max-width: 0; opacity: 0; }
+.kp-header--floating .kp-header__remote-label { grid-template-columns: 0fr; opacity: 0; }
 .kp-header__remote:hover,
 .kp-header__remote:focus {
     border-color: var(--kp-header-ink);
@@ -275,7 +283,7 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
     .kp-header__nav .nav-link { padding: .5rem .35rem; letter-spacing: 1px; font-size: 14px; }
     .kp-header__inner { column-gap: 8px; }
     .kp-header__remote { --kp-remote-px: calc((38.5px - 18px) / 2 - 1px); column-gap: 0; }
-    .kp-header__remote-label { max-width: 0; opacity: 0; }
+    .kp-header__remote-label { grid-template-columns: 0fr; opacity: 0; }
     .kp-header__cta.btn { padding-left: .75rem; padding-right: .75rem; }
 }
 
