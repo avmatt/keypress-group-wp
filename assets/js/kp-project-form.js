@@ -64,6 +64,7 @@
 		var sending = false;
 		var sent = false;
 		var token = null;
+		var startedSet = false;
 
 		root.classList.add('kp-pf--js');
 		form.noValidate = true;
@@ -88,7 +89,12 @@
 					.then(function (t) {
 						if (t && t.nonce) {
 							form.elements._kpnonce.value = t.nonce;
-							form.elements.kp_started.value = t.started;
+							// Start time from the first interaction only: a refresh
+							// after "expired" must not make a quick resend look like a bot.
+							if (!startedSet) {
+								startedSet = true;
+								form.elements.kp_started.value = t.started;
+							}
 						}
 					})
 					.catch(function () { /* keep the page's nonce */ });

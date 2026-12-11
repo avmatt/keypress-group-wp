@@ -109,7 +109,8 @@ $kp_invalid = function ( $field ) use ( $kp_p, $kp_errors ) {
 	>
 		<input type="hidden" name="action" value="<?php echo esc_attr( KP_PF_ACTION ); ?>">
 		<input type="hidden" name="_kpnonce" value="<?php echo esc_attr( wp_create_nonce( KP_PF_ACTION ) ); ?>">
-		<input type="hidden" name="kp_started" value="<?php echo esc_attr( kp_project_form_started_token() ); ?>">
+		<?php // Coming back with errors, the answers are already filled in: an immediate resend is not a bot. ?>
+		<input type="hidden" name="kp_started" value="<?php echo esc_attr( kp_project_form_started_token( $kp_flash ? time() - KP_PF_MIN_SECONDS : null ) ); ?>">
 		<input type="hidden" name="form_id" value="project">
 		<input type="hidden" name="page_url" value="<?php echo esc_url( $kp_here ); ?>">
 		<?php foreach ( $kp_attr as $kp_key => $kp_val ) : ?>
