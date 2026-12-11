@@ -287,12 +287,20 @@
     background: var(--kp-tint, #eaf2fb);
     color: var(--kp-action, #1f5fbf) !important;
     font-size: 28px !important;
-    transition: background-color .2s ease, color .2s ease;
+    /* Getwid animates every property of the icon (and its own hover colour);
+       only the background and size change here, so the icon never fades
+       through a low-contrast colour. */
+    transition: background-color .25s ease, transform .25s var(--kp-ease-out, ease) !important;
 }
-.kp-service-cards .wp-block-getwid-icon-box__icon-wrapper i { color: inherit !important; }
-.kp-service-cards > .wp-block-column:hover .wp-block-getwid-icon-box__icon-wrapper {
-    background: var(--kp-action, #1f5fbf);
-    color: #fff !important;
+.kp-service-cards .wp-block-getwid-icon-box__icon-wrapper i {
+    color: inherit !important;
+    transition: none !important;
+}
+.kp-service-cards > .wp-block-column:hover .wp-block-getwid-icon-box__icon-wrapper,
+.kp-service-cards > .wp-block-column:focus-within .wp-block-getwid-icon-box__icon-wrapper {
+    background: var(--kp-tint-strong, #d6e6f7);
+    color: var(--kp-action, #1f5fbf) !important;
+    transform: scale(1.06);
 }
 
 .kp-service-cards .wp-block-getwid-icon-box__content {
@@ -343,7 +351,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .kp-service-cards > .wp-block-column,
-    .kp-service-cards .wp-block-getwid-icon-box__icon-wrapper { transition: none; }
+    .kp-service-cards .wp-block-getwid-icon-box__icon-wrapper { transition: none !important; }
+    .kp-service-cards > .wp-block-column:hover .wp-block-getwid-icon-box__icon-wrapper { transform: none; }
     .kp-service-cards > .wp-block-column:hover,
     .kp-service-cards > .wp-block-column:focus-within { transform: none; }
 }
