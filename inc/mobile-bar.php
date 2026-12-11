@@ -21,8 +21,8 @@ function kp_mobile_bar_defaults() {
 		'phone'      => '1-855-574-7687',
 		'call_label' => 'Call',
 		'cta_label'  => 'Discuss Your Project',
-		// Until spec 07 (guided form) exists, this is the header button's link,
-		// which itself defaults to the Contact page.
+		// The header button's link, which defaults to the project form on the
+		// Contact page (/contact/#start, spec 07).
 		'cta_url'    => kp_header_setting( 'cta_url' ),
 	);
 }
@@ -102,8 +102,8 @@ function kp_tel_uri( $number ) {
 /**
  * Should the bar be on this page?
  *
- * Not on the Contact page, not on the page the Discuss button points to
- * (the guided form page, once spec 07 exists) and not when switched off.
+ * Not on the Contact page (where the project form is), not on the page the
+ * Discuss button points to, and not when switched off.
  * Filter `kp_mobile_bar_show` to change that.
  *
  * @return bool
