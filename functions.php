@@ -227,10 +227,66 @@
 		return file_exists( $file ) ? (string) filemtime( $file ) : false;
 	}
 
+	/**
+	 * Self-hosted vendor assets (assets/vendor/README.md): Raleway, Bootstrap
+	 * 4.6.2 and Font Awesome 5.15.4. Priority 1 so they print before plugin
+	 * styles, as the hard-coded CDN links used to.
+	 */
+	function kp_enqueue_vendor_assets() {
+		$uri = get_stylesheet_directory_uri();
+
+		wp_enqueue_style( 'kp-fonts', $uri . '/assets/css/kp-fonts.css', array(), kp_asset_version( 'assets/css/kp-fonts.css' ) );
+		wp_enqueue_style( 'kp-bootstrap', $uri . '/assets/vendor/bootstrap/bootstrap.min.css', array(), '4.6.2' );
+		wp_enqueue_style( 'kp-fontawesome', $uri . '/assets/vendor/fontawesome/css/all.min.css', array(), '5.15.4' );
+		wp_enqueue_style( 'kp-glyphish', $uri . '/assets/css/ss-glyphish-outlined.css', array(), kp_asset_version( 'assets/css/ss-glyphish-outlined.css' ) );
+
+		// Bootstrap's JS (with Popper) drives the mobile menu toggle. It uses
+		// WordPress's own jQuery, without jquery-migrate.
+		wp_enqueue_script(
+			'kp-bootstrap',
+			$uri . '/assets/vendor/bootstrap/bootstrap.bundle.min.js',
+			array( 'jquery-core' ),
+			'4.6.2',
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+	}
+	add_action( 'wp_enqueue_scripts', 'kp_enqueue_vendor_assets', 1 );
+
+	/**
+	 * Preload the body font (Raleway 300, latin) so text renders in it sooner.
+	 */
+	function kp_preload_font() {
+		printf(
+			'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+			esc_url( get_stylesheet_directory_uri() . '/assets/vendor/raleway/raleway-latin-300-normal.woff2' )
+		);
+	}
+	add_action( 'wp_head', 'kp_preload_font', 1 );
+
+	/**
+	 * Getwid loads its own Font Awesome 5.5.0 (handle fontawesome-free) on
+	 * pages with its icon blocks. The theme's 5.15.4 covers the same icons,
+	 * so skip Getwid's copy rather than load the font twice.
+	 *
+	 * @param string $tag    Link tag.
+	 * @param string $handle Style handle.
+	 * @return string
+	 */
+	function kp_skip_duplicate_fontawesome( $tag, $handle ) {
+		if ( 'fontawesome-free' === $handle && wp_style_is( 'kp-fontawesome', 'done' ) ) {
+			return '';
+		}
+		return $tag;
+	}
+	add_filter( 'style_loader_tag', 'kp_skip_duplicate_fontawesome', 10, 2 );
+
 	function kp_enqueue_assets() {
 		$uri = get_stylesheet_directory_uri();
 
-		wp_enqueue_style( 'kp-style', get_stylesheet_uri(), array(), kp_asset_version( 'style.css' ) );
+		wp_enqueue_style( 'kp-style', get_stylesheet_uri(), array( 'kp-bootstrap' ), kp_asset_version( 'style.css' ) );
 		wp_enqueue_style( 'kp-header', $uri . '/assets/css/kp-header.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-header.css' ) );
 		wp_enqueue_style( 'kp-shelf', $uri . '/assets/css/kp-shelf.css', array( 'kp-header' ), kp_asset_version( 'assets/css/kp-shelf.css' ) );
 

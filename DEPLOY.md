@@ -469,3 +469,16 @@ the 404 page. Defaults are built in.
 - Category and tag pages now list articles and case studies (they share
   those taxonomies). Yoast still marks them noindex.
 - Purge the page cache after deploying (the footer changed on every page).
+
+## Theme refresh: self-hosted assets (perf/self-host-assets)
+
+**Run:** nothing. No database changes.
+
+**Also:**
+- Bootstrap (4.6.2), Font Awesome (5.15.4) and Raleway now load from the
+  theme (`assets/vendor/`), not from CDNs. jQuery is WordPress's own.
+- If a Content-Security-Policy header is set on the server, the
+  `stackpath.bootstrapcdn.com`, `fonts.googleapis.com`, `fonts.gstatic.com`,
+  `use.fontawesome.com`, `ajax.googleapis.com`, `cdnjs.cloudflare.com` and
+  `cdn.jsdelivr.net` entries can be removed.
+- Purge the page cache and any CDN cache after deploying.

@@ -18,10 +18,6 @@
     	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
         
 		<link rel="icon" type="image/png" href="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/icon-keypress-lightblue.png' ); ?>">
-		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
-		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:300,600">
-		<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.1.1/css/all.css">
-		<link rel="stylesheet" type="text/css" href="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/css/ss-glyphish-outlined.css' ); ?>">
 
 		<?php wp_head(); ?>
 	</head>
