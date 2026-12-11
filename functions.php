@@ -188,3 +188,58 @@
 		</div>
 		<?php
 	}
+
+	/* ------------------------------------------------------------------
+	 * Keypress modernization (specs/). New code is prefixed kp_.
+	 * ------------------------------------------------------------------ */
+
+	require_once get_stylesheet_directory() . '/inc/class-kp-nav-walker.php';
+	require_once get_stylesheet_directory() . '/inc/header.php';
+
+	if ( defined( 'WP_CLI' ) && WP_CLI ) {
+		require_once get_stylesheet_directory() . '/inc/cli/class-kp-cli.php';
+	}
+
+	/**
+	 * Version an asset by its modification time.
+	 *
+	 * @param string $relative_path Path relative to the theme folder.
+	 * @return string|false
+	 */
+	function kp_asset_version( $relative_path ) {
+		$file = get_stylesheet_directory() . '/' . ltrim( $relative_path, '/' );
+		return file_exists( $file ) ? (string) filemtime( $file ) : false;
+	}
+
+	function kp_enqueue_assets() {
+		$uri = get_stylesheet_directory_uri();
+
+		wp_enqueue_style( 'kp-style', get_stylesheet_uri(), array(), kp_asset_version( 'style.css' ) );
+		wp_enqueue_style( 'kp-header', $uri . '/assets/css/kp-header.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-header.css' ) );
+
+		wp_enqueue_script(
+			'kp-header',
+			$uri . '/assets/js/kp-header.js',
+			array(),
+			kp_asset_version( 'assets/js/kp-header.js' ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+	}
+	add_action( 'wp_enqueue_scripts', 'kp_enqueue_assets' );
+
+	/**
+	 * Save and load ACF field groups as Local JSON in this theme.
+	 */
+	function kp_acf_json_save_point() {
+		return get_stylesheet_directory() . '/acf-json';
+	}
+	add_filter( 'acf/settings/save_json', 'kp_acf_json_save_point' );
+
+	function kp_acf_json_load_point( $paths ) {
+		$paths[] = get_stylesheet_directory() . '/acf-json';
+		return array_unique( $paths );
+	}
+	add_filter( 'acf/settings/load_json', 'kp_acf_json_load_point' );
