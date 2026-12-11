@@ -7,7 +7,7 @@
  * Only CSS classes starting with `kp-` (set in Appearance > Menus) are passed
  * through, so legacy icon classes on menu items don't render.
  *
- * Spec 02 (services shelf) is expected to extend this class.
+ * KP_Mega_Walker (spec 02, services shelf) extends this class.
  *
  * @package keypress
  */
@@ -36,29 +36,10 @@ class KP_Nav_Walker extends Walker_Nav_Menu {
 	public function start_el( &$output, $data_object, $depth = 0, $args = null, $current_object_id = 0 ) {
 		$item    = $data_object;
 		$classes = empty( $item->classes ) ? array() : (array) $item->classes;
-		$custom  = array_filter(
-			$classes,
-			function ( $class ) {
-				return is_string( $class ) && 0 === strpos( $class, 'kp-' );
-			}
-		);
+		$custom  = $this->kp_custom_classes( $item );
 		$current = in_array( 'current-menu-item', $classes, true );
-		$title   = esc_html( apply_filters( 'nav_menu_item_title', $item->title, $item, $args, $depth ) );
-
-		// Link attributes, built the way core's walker does so the
-		// nav_menu_link_attributes filter, Title Attribute and XFN all work.
-		$rel = empty( $item->xfn ) ? array() : preg_split( '/\s+/', trim( $item->xfn ) );
-		if ( '_blank' === $item->target ) {
-			$rel[] = 'noopener';
-		}
-
-		$atts = array(
-			'href'         => $item->url,
-			'title'        => $item->attr_title,
-			'target'       => $item->target,
-			'rel'          => implode( ' ', array_unique( array_filter( $rel ) ) ),
-			'aria-current' => $current ? 'page' : '',
-		);
+		$title   = $this->kp_title( $item, $args, $depth );
+		$atts    = $this->kp_link_atts( $item );
 
 		if ( 0 === $depth ) {
 			$li_classes = array_merge( array( 'nav-item', 'kp-nav-item' ), $custom );
@@ -94,6 +75,61 @@ class KP_Nav_Walker extends Walker_Nav_Menu {
 		$atts['class'] = implode( ' ', $link_classes );
 
 		$output .= $this->kp_link( $atts, $title, $item, $args, $depth );
+	}
+
+	/**
+	 * The item's CSS classes that start with `kp-`.
+	 *
+	 * @param WP_Post $item Menu item.
+	 * @return string[]
+	 */
+	protected function kp_custom_classes( $item ) {
+		$classes = empty( $item->classes ) ? array() : (array) $item->classes;
+
+		return array_values(
+			array_filter(
+				$classes,
+				function ( $class ) {
+					return is_string( $class ) && 0 === strpos( $class, 'kp-' );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Escaped menu item title, after the core nav_menu_item_title filter.
+	 *
+	 * @param WP_Post  $item  Menu item.
+	 * @param stdClass $args  wp_nav_menu() arguments.
+	 * @param int      $depth Depth.
+	 * @return string
+	 */
+	protected function kp_title( $item, $args, $depth ) {
+		return esc_html( apply_filters( 'nav_menu_item_title', $item->title, $item, $args, $depth ) );
+	}
+
+	/**
+	 * Link attributes, built the way core's walker does so the
+	 * nav_menu_link_attributes filter, Title Attribute and XFN all work.
+	 *
+	 * @param WP_Post $item Menu item.
+	 * @return array
+	 */
+	protected function kp_link_atts( $item ) {
+		$classes = empty( $item->classes ) ? array() : (array) $item->classes;
+
+		$rel = empty( $item->xfn ) ? array() : preg_split( '/\s+/', trim( $item->xfn ) );
+		if ( '_blank' === $item->target ) {
+			$rel[] = 'noopener';
+		}
+
+		return array(
+			'href'         => $item->url,
+			'title'        => $item->attr_title,
+			'target'       => $item->target,
+			'rel'          => implode( ' ', array_unique( array_filter( $rel ) ) ),
+			'aria-current' => in_array( 'current-menu-item', $classes, true ) ? 'page' : '',
+		);
 	}
 
 	/**
