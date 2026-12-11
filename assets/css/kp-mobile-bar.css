@@ -1,0 +1,115 @@
+/*
+ * Spec 06: mobile action bar. Below 768px only.
+ *
+ * Without JS the bar is simply there. With JS (body.js-enabled) it waits
+ * off-screen until kp-mobile-bar.js adds .kp-mbar--shown (after 200px of
+ * scrolling), then slides up in 200ms. .kp-mbar--hidden takes it away while
+ * the mobile menu is open or a text field has focus.
+ *
+ * The body always reserves the bar's height at the bottom on pages that have
+ * it, so the footer is never covered and nothing shifts when it appears.
+ */
+
+:root {
+    --kp-mbar-inset: 8px;
+    --kp-mbar-pad: 6px;
+    --kp-mbar-btn-h: 48px; /* >= 44px touch target */
+    --kp-mbar-h: calc(var(--kp-mbar-btn-h) + 2 * var(--kp-mbar-pad) + 2px); /* + 1px border top and bottom */
+    --kp-mbar-bottom: calc(var(--kp-mbar-inset) + env(safe-area-inset-bottom, 0px));
+    --kp-mbar-tint: #e8f1fb;
+    --kp-mbar-tint-hover: #d6e6f7;
+    /* Brand blue, darkened so white text passes WCAG AA (5.2:1). #4d93d8 is 3.2:1. */
+    --kp-mbar-blue: #2a6fb5;
+    --kp-mbar-blue-hover: #225d99;
+}
+
+.kp-mbar { display: none; }
+
+@media (max-width: 767.98px) {
+    body.kp-has-mbar { padding-bottom: calc(var(--kp-mbar-h) + var(--kp-mbar-bottom)); }
+
+    .kp-mbar {
+        position: fixed;
+        left: var(--kp-mbar-inset);
+        right: var(--kp-mbar-inset);
+        bottom: var(--kp-mbar-bottom);
+        z-index: 1020; /* under the header (1030) */
+        display: grid;
+        grid-template-columns: 2fr 3fr; /* 40 / 60 */
+        gap: var(--kp-mbar-pad);
+        height: var(--kp-mbar-h);
+        padding: var(--kp-mbar-pad);
+        border: 1px solid var(--kp-header-line, #dde3ea);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 6px 24px rgba(0, 38, 73, .14), 0 1px 3px rgba(0, 38, 73, .08);
+        transition: transform .2s var(--kp-ease-out, cubic-bezier(.2, .8, .2, 1)), visibility 0s linear 0s;
+    }
+
+    /* JS on: off-screen until revealed, and while hidden. */
+    body.js-enabled .kp-mbar:not(.kp-mbar--shown),
+    body.js-enabled .kp-mbar.kp-mbar--hidden {
+        transform: translateY(calc(100% + var(--kp-mbar-bottom) + 8px));
+        visibility: hidden;
+        /* Stay visible while sliding out, then leave the tab order. */
+        transition: transform .2s var(--kp-ease-out, cubic-bezier(.2, .8, .2, 1)), visibility 0s linear .2s;
+    }
+
+    .kp-mbar__btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 0;
+        min-height: var(--kp-mbar-btn-h);
+        padding: 0 10px;
+        border-radius: 9px;
+        font-family: 'Raleway', sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .kp-mbar__btn:hover,
+    .kp-mbar__btn:focus { text-decoration: none; }
+
+    /* Editable labels: one line, never taller than the bar. */
+    .kp-mbar__label {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .kp-mbar__icon { flex: none; }
+
+    .kp-mbar__call { background: var(--kp-mbar-tint); color: var(--kp-navy, #002649); }
+    .kp-mbar__call:hover,
+    .kp-mbar__call:focus { background: var(--kp-mbar-tint-hover); color: var(--kp-navy, #002649); }
+
+    .kp-mbar__cta { background: var(--kp-mbar-blue); color: #fff; }
+    .kp-mbar__cta:hover,
+    .kp-mbar__cta:focus { background: var(--kp-mbar-blue-hover); color: #fff; }
+
+    .kp-mbar__btn:focus:not(:focus-visible) { outline: none; }
+    .kp-mbar__btn:focus-visible {
+        outline: 2px solid var(--kp-navy, #002649);
+        outline-offset: 2px;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .kp-mbar__btn { font-size: 15px; gap: 6px; padding: 0 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kp-mbar,
+    body.js-enabled .kp-mbar:not(.kp-mbar--shown),
+    body.js-enabled .kp-mbar.kp-mbar--hidden { transition: none; }
+}
+
+@media print {
+    .kp-mbar { display: none !important; }
+    body.kp-has-mbar { padding-bottom: 0; }
+}
