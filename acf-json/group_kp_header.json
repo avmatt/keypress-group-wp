@@ -1,0 +1,67 @@
+{
+    "key": "group_kp_header",
+    "title": "Header",
+    "fields": [
+        {
+            "key": "field_kp_header_cta_label",
+            "label": "Button label",
+            "name": "kp_header_cta_label",
+            "type": "text",
+            "instructions": "The main button in the header. Keep it short (24 characters max). Leave empty for the default.",
+            "required": 0,
+            "default_value": "Discuss Your Project",
+            "placeholder": "Discuss Your Project",
+            "maxlength": 24
+        },
+        {
+            "key": "field_kp_header_cta_url",
+            "label": "Button link",
+            "name": "kp_header_cta_url",
+            "type": "url",
+            "instructions": "Where the main button goes. Leave empty to use the Contact page.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "https://keypressgroup.com/contact/"
+        },
+        {
+            "key": "field_kp_header_remote_label",
+            "label": "Remote support label",
+            "name": "kp_header_remote_label",
+            "type": "text",
+            "instructions": "Small button for existing clients. Shows as a headset icon when the header floats. Keep it short (20 characters max).",
+            "required": 0,
+            "default_value": "Remote support",
+            "placeholder": "Remote support",
+            "maxlength": 20
+        },
+        {
+            "key": "field_kp_header_remote_url",
+            "label": "Remote support link",
+            "name": "kp_header_remote_url",
+            "type": "url",
+            "instructions": "Opens in a new tab.",
+            "required": 0,
+            "default_value": "https://keypress.screenconnect.com/",
+            "placeholder": "https://keypress.screenconnect.com/"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "acf-options-site-options"
+            }
+        ]
+    ],
+    "menu_order": 10,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Spec 04: header button and remote support link.",
+    "show_in_rest": 0,
+    "modified": 1765415000
+}
