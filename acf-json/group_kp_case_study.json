@@ -1,0 +1,117 @@
+{
+    "key": "group_kp_case_study",
+    "title": "Case study card and results",
+    "fields": [
+        {
+            "key": "field_kp_cs_result_number",
+            "label": "Result number",
+            "name": "kp_cs_result_number",
+            "type": "text",
+            "instructions": "The one figure that shows what changed, e.g. 40%, 3x, $120K or 2 wks. Only real figures from the client. Leave empty if there is none yet: the card then shows the technologies and headline without a number.",
+            "required": 0,
+            "wrapper": { "width": "30" },
+            "default_value": "",
+            "placeholder": "40%",
+            "maxlength": 12
+        },
+        {
+            "key": "field_kp_cs_result_label",
+            "label": "Result label",
+            "name": "kp_cs_result_label",
+            "type": "text",
+            "instructions": "One short line after the number, e.g. \"faster order processing\". Only shown together with a number.",
+            "required": 0,
+            "wrapper": { "width": "70" },
+            "default_value": "",
+            "placeholder": "faster order processing",
+            "maxlength": 60
+        },
+        {
+            "key": "field_kp_cs_card_headline",
+            "label": "Card headline",
+            "name": "kp_cs_card_headline",
+            "type": "text",
+            "instructions": "Shown on case study cards instead of the long title (70 characters max). Leave empty to use the title. The page itself keeps its full title.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "Company-wide KPI dashboards from one trusted data source",
+            "maxlength": 70
+        },
+        {
+            "key": "field_kp_cs_industry",
+            "label": "Industry",
+            "name": "kp_cs_industry",
+            "type": "text",
+            "instructions": "The client's industry, e.g. Distribution. Shown on the card and in the results strip.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "Distribution",
+            "maxlength": 40
+        },
+        {
+            "key": "field_kp_cs_technologies",
+            "label": "Technologies",
+            "name": "kp_cs_technologies",
+            "type": "taxonomy",
+            "instructions": "Up to 3. Add or rename technologies under Case Studies > Technologies.",
+            "required": 0,
+            "taxonomy": "kp_technology",
+            "field_type": "checkbox",
+            "add_term": 0,
+            "save_terms": 1,
+            "load_terms": 1,
+            "return_format": "id",
+            "multiple": 0,
+            "allow_null": 1
+        },
+        {
+            "key": "field_kp_cs_quote",
+            "label": "Client quote (optional)",
+            "name": "kp_cs_quote",
+            "type": "textarea",
+            "instructions": "A short quote from the client, without quotation marks. Shown on the featured (first) card on the home page.",
+            "required": 0,
+            "default_value": "",
+            "rows": 3,
+            "maxlength": 240,
+            "new_lines": ""
+        },
+        {
+            "key": "field_kp_cs_quote_by",
+            "label": "Quote attribution",
+            "name": "kp_cs_quote_by",
+            "type": "text",
+            "instructions": "Who said it, e.g. \"Operations Director, regional distributor\". Only shown with a quote.",
+            "required": 0,
+            "default_value": "",
+            "maxlength": 80,
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_kp_cs_quote",
+                        "operator": "!=empty"
+                    }
+                ]
+            ]
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "case-study"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "acf_after_title",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Spec 08: results-first case study cards.",
+    "show_in_rest": 0,
+    "modified": 1797100000
+}
