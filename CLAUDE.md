@@ -9,7 +9,7 @@ This is the custom WordPress theme for keypressgroup.com, a U.S.-based custom bu
 - Phone number: 1-855-574-7687 (displayed as 1-855-KPGROUP)
 - Booking link for the free review call: Contact page until decided
 - **Contact form:** HubSpot embed, no WordPress plugin. Portal `9491597`, form `5da62cb5-180f-4dfb-bab4-ac43d878e0ec`, in an HTML block on the Contact page (ID 2032). The HubSpot tracking script is hard-coded in `footer.php`. Thank-you page: `/contact-thank-you/` (ID 2044).
-- **ACF Pro:** active. Existing field groups (Theme Options on the "Site Options" page, Cards Block, Image Hover Block) live in the database only. New field groups must be registered in PHP (`acf_add_local_field_group` in `inc/acf-fields.php`) or saved to `acf-json/` so they deploy with the theme.
+- **ACF Pro:** active. Existing field groups (Theme Options on the "Site Options" page, Cards Block, Image Hover Block) live in the database only. Every new field group goes in ACF Local JSON (`acf-json/` in this theme) so it deploys with the theme.
 - **Custom post types:** `case-study` (hyphen; the specs say `case_study`) and `article`, registered in the Custom Post Type UI plugin, not the theme. Both have `has_archive: false` and share the core `category` and `post_tag` taxonomies. `/case-studies/` and `/articles/` are Pages that list posts with Getwid's `getwid/custom-post-type` block; cards use the Getwid template part "Case study - two column" (ID 2114).
 - **Other plugins that matter:** Getwid (cards, icon boxes and its own scroll animations, e.g. `data-animation="zoomBig"` on the home service cards), Yoast SEO (use it for noindex, sitemaps and FAQ schema), W3 Total Cache (page cache off locally; nonces in cached pages expire), Ultimate Blocks, Redirection, Plausible, Cookie Notice, WPCode.
 
@@ -34,22 +34,27 @@ This is the custom WordPress theme for keypressgroup.com, a U.S.-based custom bu
 2. Explore the theme files above, the relevant page content (block markup in the local DB) and the menus. Find the existing way of doing things and follow it.
 3. If the spec's assumptions don't match the code or content, stop and tell me what you found and what you propose before building.
 
-## Content vs theme
+## Content and settings changes
 
-Page content, menus and plugin settings live in the database and don't deploy with the theme.
-- Prefer theme-side mechanisms: ACF blocks, shortcodes, `render_block` / `the_content` filters, options pages.
-- When a spec needs a content, menu or plugin-setting change, you may make it in the **local** database through wp-admin (or WP functions run locally).
-- List every such change in your summary as a numbered "do this on production" step.
+Page content, menus and plugin settings live in the database and don't deploy with the theme. Prefer theme-side mechanisms (ACF blocks, shortcodes, `render_block` / `the_content` filters, options pages) where they fit.
+- Never rely on manual wp-admin changes for structure. Anything a spec needs in the database
+  (menus, pages, terms, options, form setup) must be created by an idempotent WP-CLI command
+  in `inc/cli/` (`wp kp migrate <spec-number>`), safe to run more than once.
+- Use ACF Local JSON (`acf-json/` in this theme) for every field group.
+- Every option has a sensible default in code so the site works before anyone edits settings.
+- For each spec, add an entry to `DEPLOY.md`: the migrate command to run, plus any content
+  someone must enter by hand on production (what, where, who supplies it).
+- WP-CLI isn't on the system PATH. Run it locally through Local's "Open site shell".
 
 ## Rules
 
-- **Only change files inside this theme folder** (plus local DB content as above). Don't edit WordPress core or plugin files. If a plugin needs configuring, write the steps for me in your summary.
+- **Only change files inside this theme folder.** Database changes go through `wp kp migrate` (see above), run locally. Don't edit WordPress core or plugin files. If a plugin needs configuring, write the steps for me in your summary.
 - **Never connect to or change the production site or its database.**
 - Prefix new PHP functions, hooks, handles, options and CSS classes with `kp_` / `kp-`.
 - Vanilla JS, no jQuery for new code, no new frameworks or CDN libraries. Bootstrap 4 and jQuery are already loaded and used by the navbar: reuse Bootstrap's grid and utility classes in markup. One small file per feature in `assets/js/`, enqueued from `functions.php` with `wp_enqueue_script( ..., [ 'strategy' => 'defer', 'in_footer' => true ] )` and `filemtime()` as the version.
 - CSS: the theme has only `style.css`, hard-linked without a version. When first touching CSS, enqueue it from `functions.php` with `filemtime()` (and remove the hard-coded `<link>`); a separate `kp` stylesheet is fine for larger features. Define `--kp-navy: #002649; --kp-blue: #4d93d8` (the existing `.bg-navy` / `.bg-blue` utilities use other values; leave them).
 - Escape all output (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`), including in existing code you touch. Sanitize all input. Use nonces on any form or AJAX/REST request.
-- Text a client would want to edit (headlines, numbers, links) must be editable in wp-admin, using ACF (fields registered in code, see above). Don't hard-code it in templates.
+- Text a client would want to edit (headlines, numbers, links) must be editable in wp-admin, using ACF (Local JSON, with defaults in code). Don't hard-code it in templates.
 - **Lead forms (specs 07, 10):** build the steps in the theme and submit server-side to the HubSpot Forms API v3 (portal 9491597), passing the `hubspotutk` cookie, and also save a `kp_lead` post as a backup. Open question: does GTM fire the Google Ads conversion on `/contact-thank-you/`? Confirm before removing the page reload.
 
 ## Quality bar for every spec
@@ -66,4 +71,4 @@ Page content, menus and plugin settings live in the database and don't deploy wi
 
 - Branch per spec: `feature/NN-short-name`.
 - Small commits with clear messages.
-- When done, give me: files changed, anything I need to do in wp-admin or a plugin (including the production content steps), and how to test it.
+- When done, give me: files changed, the `DEPLOY.md` entry (migrate command + hand-entered content), and how to test it.
