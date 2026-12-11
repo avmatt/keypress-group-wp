@@ -222,6 +222,147 @@
     margin-bottom: 0;
 }
 
+/* --- Service cards: Columns.kp-service-cards (home page) --------------- */
+.entry-content .wp-block-columns.kp-service-cards {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center;
+    gap: 16px;
+    width: auto;
+    max-width: 1170px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.entry-content .wp-block-columns.kp-service-cards > .wp-block-column { /* beats WordPress stacking columns below 782px */
+    position: relative;
+    flex: 0 0 calc((100% - 16px) / 2) !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 24px 14px 22px;
+    border: 1px solid var(--kp-line, #d6e1ee);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 38, 73, 0.04);
+    transition: border-color .2s ease, box-shadow .25s ease, transform .25s var(--kp-ease-out, ease);
+}
+@media (min-width: 768px) {
+    .entry-content .wp-block-columns.kp-service-cards { gap: 20px; }
+    .entry-content .wp-block-columns.kp-service-cards > .wp-block-column { flex-basis: calc((100% - 40px) / 3) !important; padding: 32px 20px 28px; }
+}
+@media (min-width: 1200px) {
+    .entry-content .wp-block-columns.kp-service-cards > .wp-block-column { flex-basis: calc((100% - 80px) / 5) !important; }
+}
+
+.kp-service-cards > .wp-block-column:hover,
+.kp-service-cards > .wp-block-column:focus-within {
+    border-color: var(--kp-action, #1f5fbf);
+    box-shadow: 0 12px 28px -14px rgba(0, 38, 73, 0.35);
+    transform: translateY(-3px);
+}
+
+.kp-service-cards .wp-block-getwid-icon-box {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    text-align: center !important;
+}
+
+/* Icon in a tinted circle. */
+.kp-service-cards .wp-block-getwid-icon-box__icon-container {
+    display: flex !important;
+    justify-content: center;
+    width: 100%;
+    margin: 0 0 16px !important;
+}
+.kp-service-cards .wp-block-getwid-icon-box__icon-wrapper {
+    display: grid !important;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border-radius: 50%;
+    background: var(--kp-tint, #eaf2fb);
+    color: var(--kp-action, #1f5fbf) !important;
+    font-size: 28px !important;
+    /* Getwid animates every property of the icon (and its own hover colour);
+       only the background and size change here, so the icon never fades
+       through a low-contrast colour. */
+    transition: background-color .25s ease, transform .25s var(--kp-ease-out, ease) !important;
+}
+.kp-service-cards .wp-block-getwid-icon-box__icon-wrapper i {
+    color: inherit !important;
+    transition: none !important;
+}
+.kp-service-cards > .wp-block-column:hover .wp-block-getwid-icon-box__icon-wrapper,
+.kp-service-cards > .wp-block-column:focus-within .wp-block-getwid-icon-box__icon-wrapper {
+    background: var(--kp-tint-strong, #d6e6f7);
+    color: var(--kp-action, #1f5fbf) !important;
+    transform: scale(1.06);
+}
+
+.kp-service-cards .wp-block-getwid-icon-box__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.kp-service-cards .wp-block-getwid-icon-box :is(h2, h3, h4) {
+    margin: 0;
+    font-size: 1.05rem !important;
+    line-height: 1.3;
+}
+@media (min-width: 768px) {
+    .kp-service-cards .wp-block-getwid-icon-box :is(h2, h3, h4) { font-size: 1.15rem !important; }
+}
+
+/* The heading's link covers the whole card. */
+.kp-service-cards .wp-block-getwid-icon-box :is(h2, h3, h4) a {
+    color: var(--kp-navy, #002649) !important;
+    text-decoration: none !important;
+}
+.kp-service-cards .wp-block-getwid-icon-box :is(h2, h3, h4) a * { color: inherit !important; }
+.kp-service-cards .wp-block-getwid-icon-box :is(h2, h3, h4) a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+}
+/* The ring goes round the whole card; browsers without :has() keep the
+   link's own outline. */
+@supports selector(:has(*)) {
+    .kp-service-cards .wp-block-getwid-icon-box :is(h2, h3, h4) a:focus-visible {
+        outline: none;
+    }
+    .kp-service-cards > .wp-block-column:has(a:focus-visible) {
+        outline: 3px solid var(--kp-action, #1f5fbf);
+        outline-offset: 2px;
+    }
+}
+
+/* "Learn more" under the title: a visual cue only (the title is the link),
+   so screen readers skip it (empty alt text). */
+.kp-service-cards .wp-block-getwid-icon-box__content::after {
+    content: "Learn more \2192";
+    content: "Learn more \2192" / "";
+    margin-top: auto;
+    padding-top: 14px;
+    color: var(--kp-action, #1f5fbf);
+    font-size: 14px;
+    font-weight: 600;
+}
+.kp-service-cards .wp-block-getwid-icon-box p:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .kp-service-cards > .wp-block-column,
+    .kp-service-cards .wp-block-getwid-icon-box__icon-wrapper { transition: none !important; }
+    .kp-service-cards > .wp-block-column:hover .wp-block-getwid-icon-box__icon-wrapper { transform: none; }
+    .kp-service-cards > .wp-block-column:hover,
+    .kp-service-cards > .wp-block-column:focus-within { transform: none; }
+}
+
 /* --- Long checklists: two or three columns ----------------------------- */
 @media (min-width: 768px) {
     .page .entry-content .kp-list-cols {

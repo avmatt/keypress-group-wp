@@ -222,6 +222,7 @@
 	require_once get_stylesheet_directory() . '/inc/site-cta.php';
 	require_once get_stylesheet_directory() . '/inc/articles.php';
 	require_once get_stylesheet_directory() . '/inc/services.php';
+	require_once get_stylesheet_directory() . '/inc/inline-form.php';
 
 	if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		require_once get_stylesheet_directory() . '/inc/cli/class-kp-cli.php';

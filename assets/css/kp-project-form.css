@@ -462,3 +462,9 @@
         flex: 1;
     }
 }
+
+/* --- Inline: where a "let's talk" button was (inc/inline-form.php) ------ */
+.kp-inline-form {
+    margin: 16px auto 8px;
+    text-align: left; /* the section around it may be centred */
+}

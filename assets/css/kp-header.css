@@ -20,9 +20,10 @@
 
     /* Floating island */
     --kp-island-top: 12px;   /* gap above the island */
-    --kp-island-side: 12px;  /* minimum gap beside it */
+    --kp-island-side: 12px;  /* gap beside it: it spans the window less this */
     --kp-island-pad: 8px;    /* padding inside it, same on all sides */
-    --kp-island-max: 1320px; /* widest the island gets */
+    --kp-logo-float-w: 190px; /* the logo in the island: smaller than at the top, so it has room */
+    --kp-island-logo-gap: 6px; /* extra room left of the logo: the artwork starts right at its chevron */
     /* Height of the island's row = its tallest item (the menu toggle below
        992px, the buttons above). An exact value, not 0, so the height
        animates over the whole transition instead of snapping early. */
@@ -33,13 +34,13 @@
 }
 body.admin-bar { --kp-header-top: var(--wp-admin--admin-bar--height, 32px); }
 @media (min-width: 576px) {
-    :root { --kp-logo-w: 260px; --kp-island-top: 16px; --kp-island-side: 20px; --kp-island-pad: 10px; --kp-bar-px: 24px; }
+    :root { --kp-logo-w: 260px; --kp-logo-float-w: 210px; --kp-island-top: 16px; --kp-island-side: 20px; --kp-island-pad: 10px; --kp-bar-px: 24px; }
 }
 @media (min-width: 992px) {
-    :root { --kp-logo-w: 250px; --kp-row-h: 44px; --kp-island-row: 38.5px; }
+    :root { --kp-logo-w: 250px; --kp-logo-float-w: 200px; --kp-row-h: 44px; --kp-island-row: 38.5px; --kp-island-side: 32px; --kp-island-logo-gap: 10px; }
 }
 @media (min-width: 1200px) {
-    :root { --kp-logo-w: 317px; --kp-row-h: 50px; }
+    :root { --kp-logo-w: 317px; --kp-logo-float-w: 236px; --kp-row-h: 50px; --kp-island-side: 48px; }
 }
 
 body { padding-top: var(--kp-header-h); }
@@ -116,7 +117,7 @@ body { padding-top: var(--kp-header-h); }
 
 /* --- Floating island --- */
 .kp-header--floating .kp-header__bar.navbar {
-    margin: var(--kp-island-top) max(var(--kp-island-side), calc((100% - var(--kp-island-max)) / 2)) 0;
+    margin: var(--kp-island-top) var(--kp-island-side) 0;
     padding-top: var(--kp-island-pad);
     padding-bottom: var(--kp-island-pad);
     border-color: var(--kp-header-line);
@@ -130,7 +131,7 @@ body { padding-top: var(--kp-header-h); }
     .kp-header--floating .kp-header__bar.navbar { background-color: #fff; }
 }
 /* The row hugs its tallest item, so the padding is the same on all four sides. */
-.kp-header--floating .kp-header__inner { min-height: var(--kp-island-row); padding: 0 var(--kp-island-pad); }
+.kp-header--floating .kp-header__inner { min-height: var(--kp-island-row); padding: 0 var(--kp-island-pad) 0 calc(var(--kp-island-pad) + var(--kp-island-logo-gap)); }
 
 /* --- Logo (spec 01: inline SVG, template-parts/logo.php) --- */
 /*
@@ -158,6 +159,12 @@ body { padding-top: var(--kp-header-h); }
     display: block;
     width: calc(var(--kp-logo-w) * 599 / 634);
     height: calc(var(--kp-logo-w) * 72 / 634);
+    transition: width var(--kp-header-dur) var(--kp-ease-out), height var(--kp-header-dur) var(--kp-ease-out);
+}
+/* In the island: smaller, so it doesn't fill the row edge to edge. */
+.kp-header--floating .kp-header__brand .kp-logo {
+    width: calc(var(--kp-logo-float-w) * 599 / 634);
+    height: calc(var(--kp-logo-float-w) * 72 / 634);
 }
 .kp-header__brand .kp-logo { overflow: visible; } /* beats Bootstrap's svg:not(:root) { overflow: hidden } */
 /* First view of a session: hidden until kp-logo.js renders frame 0 (see template-parts/logo.php).
@@ -347,5 +354,6 @@ body:not(.js-enabled) .kp-header__nav .dropdown:focus-within > .dropdown-menu { 
     .kp-header__bar.navbar,
     .kp-header__inner,
     .kp-header__remote,
-    .kp-header__remote-label { transition: none; }
+    .kp-header__remote-label,
+    .kp-logo { transition: none; }
 }

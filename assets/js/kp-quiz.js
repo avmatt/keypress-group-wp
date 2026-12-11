@@ -7,7 +7,8 @@
  * - Intro → six questions → result. An answer is highlighted, then the next
  *   question slides in (260ms delay, 350ms slide). Back keeps the answers.
  * - Keys A–D answer while the question screen is on screen and focus isn't
- *   in a text field.
+ *   in a text field. On the hero card, before the first answer, only while
+ *   focus is in the quiz.
  * - Result: 1.1s gauge with the score counting up, verdict, up to three risk
  *   flags, "Book a free review" (with need/system/quiz_score for the
  *   project form), "Email me this result", Start over.
@@ -20,6 +21,12 @@
  *   kp_quiz_start { entry }, kp_quiz_answer { q: 1..6 },
  *   kp_quiz_complete { score: 0..12, verdict: good|aging|modernize },
  *   kp_quiz_book_click, generate_lead { form: 'quiz' } (email sent).
+ *
+ * Hero card: after the last answer the result opens on the quiz page
+ * (C.resultUrl?from=hero&a=<answers>&new=1), where there is room for it.
+ * That page shows the result straight away; kp_quiz_complete and the
+ * completion count happen there, once (`new` is then removed from the URL,
+ * so a reload or a shared link shows the result without counting again).
  *
  * API for other entry points (the slide-in, spec 10 part 2):
  *   window.kpQuiz.get(root).start({ entry: 'slidein', answers: [2] })
@@ -165,8 +172,9 @@
 		var view = 'intro';
 		var entry = root.getAttribute('data-entry') || 'page';
 		// Hero card (UI refresh A): open on the first question. The quiz only
-		// counts as started (kp_quiz_start, start token, letter shortcuts)
-		// once the visitor answers it.
+		// counts as started (kp_quiz_start, start token) once the visitor
+		// answers it. Letter shortcuts work from the first question, but
+		// until then only when focus is in the quiz or on nothing else.
 		var instant = root.hasAttribute('data-kp-quiz-instant');
 		var begun = false;
 		var countTimer = 0;
@@ -241,10 +249,7 @@
 					b.type = 'button';
 					b.className = 'kp-quiz__opt';
 					b.setAttribute('aria-pressed', answers[i] === k ? 'true' : 'false');
-					// Instant mode: letter keys only work once the quiz has begun.
-					if (!instant || begun) {
-						b.setAttribute('aria-keyshortcuts', key);
-					}
+					b.setAttribute('aria-keyshortcuts', key);
 					var label = document.createElement('span');
 					label.textContent = a.label;
 					var kbd = document.createElement('kbd');
@@ -301,7 +306,34 @@
 			}, RM ? 0 : 260);
 		}
 
-		function result() {
+		/* Hero card: the result opens on the quiz page. */
+		function openResultPage() {
+			var url;
+			try {
+				url = new URL(C.resultUrl, window.location.href);
+			} catch (e) {
+				return false;
+			}
+			if (url.pathname === window.location.pathname) {
+				return false;
+			}
+			url.searchParams.set('from', entry);
+			url.searchParams.set('a', answers.join(''));
+			url.searchParams.set('new', '1');
+			locked = true;
+			root.classList.add('is-leaving');
+			window.location.assign(url.toString());
+			return true;
+		}
+
+		/**
+		 * @param {boolean} [quiet] Don't report the completion (a reload or a
+		 *   shared result link).
+		 */
+		function result(quiet) {
+			if (instant && C.resultUrl && openResultPage()) {
+				return;
+			}
 			var s = score(answers);
 			var color = s.result.color;
 
@@ -338,8 +370,26 @@
 			gauge(s.pct);
 			announce(C.text.result_label + ': ' + s.result.verdict + '. ' + format(C.text.score_label, s.pct) + '.');
 
-			push({ event: 'kp_quiz_complete', score: s.score, verdict: s.result.key });
-			countCompletion();
+			if (quiet !== true) {
+				push({ event: 'kp_quiz_complete', score: s.score, verdict: s.result.key });
+				countCompletion();
+			}
+		}
+
+		/**
+		 * Show the result for a full set of answers (the quiz page, opened
+		 * from the hero card).
+		 *
+		 * @param {number[]} list One answer index per question.
+		 * @param {boolean} quiet Don't report the completion.
+		 */
+		function showResult(list, quiet) {
+			reset();
+			begun = true;
+			root.classList.add('is-begun');
+			answers = list.slice();
+			i = N - 1;
+			result(quiet);
 		}
 
 		/* Gauge: from 0 to pct over 1.1s (CSS transition), score counts up. */
@@ -485,7 +535,12 @@
 		});
 
 		document.addEventListener('keydown', function (e) {
-			if (view !== 'q' || locked || (instant && !begun) || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || isTextField(e.target)) {
+			if (view !== 'q' || locked || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || isTextField(e.target)) {
+				return;
+			}
+			// Not started yet (hero card): only once the visitor is in the quiz
+			// (focus inside it). A stray key elsewhere isn't an answer.
+			if (instant && !begun && !root.contains(document.activeElement)) {
 				return;
 			}
 			// With the quiz modal open, only the quiz inside it answers.
@@ -545,6 +600,27 @@
 
 		if (instant) {
 			prime();
+		}
+
+		// The quiz page, opened with answers (?a=…): straight to the result.
+		if (root.getAttribute('data-entry') === 'page') {
+			try {
+				var params = new URLSearchParams(window.location.search);
+				var raw = params.get('a') || '';
+				var list = raw.split('').map(function (d) { return parseInt(d, 10); });
+				var valid = raw.length === N && list.every(function (k, q) {
+					return k >= 0 && k < C.questions[q].answers.length;
+				});
+				if (valid) {
+					var isNew = params.get('new') === '1';
+					showResult(list, !isNew);
+					if (isNew && window.history && window.history.replaceState) {
+						params.delete('new');
+						var qs = params.toString();
+						window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+					}
+				}
+			} catch (e) { /* old browser: the quiz starts from the intro */ }
 		}
 
 		return { start: start, reset: reset, root: root };

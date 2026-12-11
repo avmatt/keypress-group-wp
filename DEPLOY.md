@@ -662,3 +662,58 @@ No migration needed:
   work on navy and on white sections.
 
 **After deploying:** purge W3 Total Cache.
+
+## UI polish: header, service cards, featured case study, inline form (feature/ui-d-polish)
+
+**Command**
+
+```sh
+wp kp migrate 14 --dry-run
+wp kp migrate 14
+```
+
+Adds the CSS class `kp-service-cards` to the five service icons under the
+proof bar on the home page (found by their first heading, "Custom Software
+Development"). Idempotent.
+
+No migration needed:
+
+- **Header:** the floating island spans the window less a side margin
+  (12px on phones, 20px from 576px, 32px from 992px, 48px from 1200px)
+  instead of stopping at 1320px, and the logo is smaller while floating.
+- **Featured case study:** every case study list (home, Case Studies,
+  service pages, technology pages) leads with its first case study as a
+  wide card: photo (with the client quote over it, when there is one),
+  headline, summary and link, and the technologies with the result. The
+  summary is the case study's Excerpt, or else its first full paragraph
+  under "Solution".
+- **Inline project form:** in page content, a Buttons block whose buttons
+  all go to /contact/ (the "Yes, let's talk" buttons on 38 case studies,
+  articles and pages) shows the project form instead, once per page. The
+  closing band holds the form too; below content that ends with the
+  inline form there's no band, and where the form is mid-page (ERP, MS
+  Access, .NET: an FAQ follows) the band keeps its buttons. The header, mobile bar and hero
+  "Discuss Your Project" buttons jump to the form on the page when there
+  is one. Contact is unchanged.
+- **Home page articles:** compact cards (small photo, title, topic, date),
+  two by two for four articles, with "View all articles" beside the
+  section heading.
+- **Quiz:** the A/B/C letters show from the first question. The home
+  page quiz card's result opens on the quiz page
+  (/modernization-quiz/?from=hero&a=…), where there is room for it;
+  `kp_quiz_complete` fires there, once.
+
+**Content entered by hand (optional)**
+
+- To keep a particular "let's talk" button as a button: in the block
+  editor, give its Buttons block the class `kp-keep-button` (Advanced >
+  Additional CSS class(es)).
+- Site Options > Closing call to action > **Show the project form in the
+  band**: on by default; off brings back the two buttons.
+- Case studies: an **Excerpt** gives the featured card a better summary,
+  and a **Client quote** shows over the photo. Recommended: an Excerpt on
+  the newest case study (Custom BI Software Helps Leadership…), which
+  leads the home page and /case-studies/ (marketing to write it).
+
+**After deploying:** purge W3 Total Cache.
+

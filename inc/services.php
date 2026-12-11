@@ -7,6 +7,8 @@
  *   one column, for steps with a lot of text.
  * - Capability cards: Columns with the class `kp-capabilities` show their
  *   icon boxes as compact, left-aligned cards, two per row on phones.
+ * - Service cards: Columns with the class `kp-service-cards` (the home
+ *   page's five services) show linked icon boxes as cards.
  * - Long checklists: on pages, a top-level list of 6 or more short items is
  *   set in two columns from 768px (three for 12 or more very short items).
  * - Contact: [kp_contact_aside] prints the "Prefer to talk?" panel beside the
@@ -113,6 +115,31 @@ function kp_services_list_columns( $html, $block ) {
 	return $html;
 }
 add_filter( 'render_block', 'kp_services_list_columns', 10, 2 );
+
+/**
+ * Service cards (Columns.kp-service-cards): each card is one link, its
+ * heading's. The icon's duplicate link leaves the tab order and the
+ * accessibility tree; the heading link's ::after stretches over the card
+ * (kp-services.css).
+ *
+ * @param string $html  Rendered block.
+ * @param array  $block Parsed block.
+ * @return string
+ */
+function kp_services_service_cards( $html, $block ) {
+	if ( 'core/columns' !== $block['blockName']
+		|| false === strpos( (string) ( $block['attrs']['className'] ?? '' ), 'kp-service-cards' )
+		|| ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+		return $html;
+	}
+	$tags = new WP_HTML_Tag_Processor( $html );
+	while ( $tags->next_tag( array( 'tag_name' => 'a', 'class_name' => 'wp-block-getwid-icon-box__icon-wrapper' ) ) ) {
+		$tags->set_attribute( 'tabindex', '-1' );
+		$tags->set_attribute( 'aria-hidden', 'true' );
+	}
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block', 'kp_services_service_cards', 10, 2 );
 
 /**
  * Default text for the Contact page panel.

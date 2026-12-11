@@ -28,7 +28,7 @@
             "name": "kp_cta_band_primary",
             "type": "link",
             "required": 0,
-            "instructions": "Leave empty to use the header button (“Discuss Your Project”, the project form).",
+            "instructions": "Used when the project form is switched off below. Leave empty to use the header button (“Discuss Your Project”, the project form).",
             "return_format": "array"
         },
         {
@@ -39,6 +39,16 @@
             "required": 0,
             "instructions": "Leave empty for “Call 1-855-KPGROUP”. A phone link is written tel:+18555747687.",
             "return_format": "array"
+        },
+        {
+            "key": "field_kp_cta_band_form",
+            "label": "Show the project form in the band",
+            "name": "kp_cta_band_form",
+            "type": "true_false",
+            "required": 0,
+            "instructions": "On: the band holds the project form (with the second button beside the text). Off: the main and second buttons.",
+            "ui": 1,
+            "default_value": 1
         },
         {
             "key": "field_kp_cta_band_off",

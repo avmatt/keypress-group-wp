@@ -116,7 +116,7 @@ a.kp-shelf__heading:hover { color: var(--kp-navy, #002649); }
     .kp-shelf__inner {
         display: flex;
         gap: 32px;
-        max-width: var(--kp-island-max);
+        max-width: 1320px; /* content width inside the panel, which spans the island */
         margin: 0 auto;
         padding: 28px 24px 32px;
     }

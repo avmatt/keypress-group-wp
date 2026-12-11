@@ -27,7 +27,7 @@ $kp_ids  = wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' );
 	<?php echo kp_case_study_chips(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
 
 	<?php if ( $kp_ids ) : ?>
-		<?php echo kp_case_study_list( $kp_ids ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
+		<?php echo kp_case_study_list( $kp_ids, array( 'featured' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
 	<?php else : ?>
 		<p><?php esc_html_e( 'No case studies yet.', 'keypress' ); ?></p>
 	<?php endif; ?>
