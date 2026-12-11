@@ -10,12 +10,16 @@
 (function () {
 	'use strict';
 
+	// Remove the early guard set by the inline script in template-parts/logo.php.
+	var unhide = function () { document.documentElement.classList.remove('kp-logo-pending'); };
+
 	var $ = function (id) { return document.getElementById('kp-logo-' + id); };
 	var logo = document.getElementById('kp-logo');
 	var icon = $('icon'), enter = $('enter'), flap = $('flap'), shadow = $('shadow'), reveal = $('reveal-path'), upper = $('upper');
 	var sweep = $('sweep-rect');
 
 	if (!logo || !icon || !enter || !flap || !shadow || !reveal || !upper || !sweep || !window.requestAnimationFrame) {
+		unhide();
 		return;
 	}
 
@@ -123,6 +127,7 @@
 		t = 0;
 		last = window.performance.now();
 		render(0);
+		unhide();
 		if (!playing) {
 			playing = true;
 			window.requestAnimationFrame(frame);
@@ -133,21 +138,25 @@
 
 	var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	if (reduce) {
+		unhide();
 		return;
 	}
 
 	// Once per session. If storage is unavailable, don't play (it would replay on every page).
 	try {
 		if (window.sessionStorage.getItem(STORAGE_KEY)) {
+			unhide();
 			return;
 		}
 		window.sessionStorage.setItem(STORAGE_KEY, '1');
 	} catch (e) {
+		unhide();
 		return;
 	}
 
 	function start() {
 		render(0); // reset as early as possible: frame 0 is blank, then the strip unrolls
+		unhide();
 		window.setTimeout(play, DELAY);
 	}
 	if (document.readyState === 'loading') {

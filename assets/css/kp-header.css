@@ -149,6 +149,9 @@ body { padding-top: var(--kp-header-h); }
     height: calc(var(--kp-logo-w) * 72 / 634);
 }
 .kp-header__brand .kp-logo { overflow: visible; } /* beats Bootstrap's svg:not(:root) { overflow: hidden } */
+/* First view of a session: hidden until kp-logo.js renders frame 0 (see template-parts/logo.php).
+   Only the drawing groups: hiding the clip paths in <defs> would empty them. */
+.kp-logo-pending .kp-logo > g { visibility: hidden; }
 .kp-logo__word { fill: var(--kp-navy, #002649); }
 .kp-logo__tag { fill: #000; }
 

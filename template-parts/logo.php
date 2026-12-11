@@ -7,6 +7,12 @@
  * the static logo without JS; assets/js/kp-logo.js resets it to frame 0 only
  * when it is about to play. The 'kp-logo-' IDs are used by that script.
  *
+ * The inline script runs before the SVG is parsed. When the animation is
+ * going to play (same checks as kp-logo.js), it adds `kp-logo-pending` to
+ * <html>, which hides the logo's drawing until kp-logo.js has rendered frame 0
+ * (which is blank anyway), so the finished logo never flashes first. Fail-safe:
+ * the class is removed on window load or after 4s if kp-logo.js never runs.
+ *
  * @package keypress
  */
 
@@ -14,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
+<script>(function(d){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('kp-logo-played'))return;}catch(e){return;}var r=d.documentElement,u=function(){r.classList.remove('kp-logo-pending');};r.classList.add('kp-logo-pending');setTimeout(u,4000);addEventListener('load',u);})(document);</script>
 <svg id="kp-logo" class="kp-logo" viewBox="24 15 599 72" role="img" aria-label="<?php esc_attr_e( 'Keypress Software Development Group', 'keypress' ); ?>" focusable="false">
 	<defs>
 		<linearGradient id="kp-logo-back" gradientUnits="userSpaceOnUse" x1="28" y1="52" x2="60" y2="14">
