@@ -13,6 +13,8 @@
  * - dataLayer: { event: 'kp_form_step', step } once per step when shown;
  *   { event: 'generate_lead', form: 'project', need } once per submission.
  *
+ * - On a page holding the form, links to /contact/#start jump to it.
+ *
  * Without this script the form is a plain single page with a normal submit.
  */
 (function () {
@@ -415,7 +417,31 @@
 		}
 	}
 
+	/*
+	 * A page with the form on it (inline, or in the closing band): links to
+	 * the form on Contact (/contact/#start: the header, mobile bar and hero
+	 * buttons) jump to this one instead. Links with a ?need= answer keep
+	 * going to Contact, where that answer is picked.
+	 */
+	function retargetLinks() {
+		if (!document.getElementById('start') || /^\/contact\/?$/.test(window.location.pathname)) {
+			return;
+		}
+		Array.prototype.forEach.call(document.querySelectorAll('a[href*="/contact/"]'), function (a) {
+			var url;
+			try {
+				url = new URL(a.href, window.location.href);
+			} catch (e) {
+				return;
+			}
+			if (url.origin === window.location.origin && /^\/contact\/?$/.test(url.pathname) && !url.search && url.hash === '#start') {
+				a.setAttribute('href', '#start');
+			}
+		});
+	}
+
 	function start() {
+		retargetLinks();
 		if (!window.fetch || !window.FormData || !window.Promise) {
 			return; // Very old browser: the plain form works.
 		}

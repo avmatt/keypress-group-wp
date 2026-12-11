@@ -128,33 +128,67 @@ function kp_cta_band_should_show() {
 }
 
 /**
+ * Does the band hold the project form (rather than a button to it)? On
+ * until someone saves the switch as off (raw option: never saved is false).
+ *
+ * @return bool
+ */
+function kp_cta_band_has_form() {
+	$raw = get_option( 'options_kp_cta_band_form', false );
+	$on  = false === $raw || '' === $raw || (bool) $raw;
+	return $on && shortcode_exists( 'kp_project_form' );
+}
+
+/**
  * Print the band (footer.php calls this before the footer).
  */
 function kp_cta_band() {
 	if ( ! kp_cta_band_should_show() ) {
 		return;
 	}
-	$s = kp_cta_band_settings();
+	$s    = kp_cta_band_settings();
+	$form = kp_cta_band_has_form();
 	?>
-	<section class="kp-cta-band" aria-labelledby="kp-cta-band-title">
+	<section class="kp-cta-band<?php echo $form ? ' kp-cta-band--form' : ''; ?>" aria-labelledby="kp-cta-band-title">
 		<div class="kp-cta-band__inner">
 			<div class="kp-cta-band__text">
 				<h2 class="kp-cta-band__title" id="kp-cta-band-title"><?php echo esc_html( $s['heading'] ); ?></h2>
 				<?php if ( '' !== $s['text'] ) : ?>
 					<p><?php echo esc_html( $s['text'] ); ?></p>
 				<?php endif; ?>
-			</div>
-			<div class="kp-cta-band__ctas">
-				<a class="kp-btn kp-btn--primary" href="<?php echo esc_url( $s['primary_url'] ); ?>" data-kp-event="kp_cta_band_click" data-kp-location="cta-band"><?php echo esc_html( $s['primary_label'] ); ?> <span aria-hidden="true">&rarr;</span></a>
-				<?php if ( '' !== $s['secondary_url'] ) : ?>
-					<?php
-					// tel: links get kp_call_click from kp-track.js with this location.
-					$kp_tel = 0 === stripos( $s['secondary_url'], 'tel:' );
-					?>
-					<a class="kp-btn kp-btn--outline" href="<?php echo esc_url( $s['secondary_url'], array( 'http', 'https', 'tel', 'mailto' ) ); ?>"<?php echo $kp_tel ? '' : ' data-kp-event="kp_cta_band_click"'; ?> data-kp-location="cta-band"><?php echo esc_html( $s['secondary_label'] ); ?></a>
+				<?php if ( $form ) : ?>
+					<div class="kp-cta-band__ctas">
+						<?php kp_cta_band_secondary( $s ); ?>
+					</div>
 				<?php endif; ?>
 			</div>
+			<?php if ( $form ) : ?>
+				<div class="kp-cta-band__form">
+					<?php echo do_shortcode( '[kp_project_form]' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template. ?>
+				</div>
+			<?php else : ?>
+			<div class="kp-cta-band__ctas">
+				<a class="kp-btn kp-btn--primary" href="<?php echo esc_url( $s['primary_url'] ); ?>" data-kp-event="kp_cta_band_click" data-kp-location="cta-band"><?php echo esc_html( $s['primary_label'] ); ?> <span aria-hidden="true">&rarr;</span></a>
+				<?php kp_cta_band_secondary( $s ); ?>
+			</div>
+			<?php endif; ?>
 		</div>
 	</section>
+	<?php
+}
+
+/**
+ * The band's second button (by default, the phone number).
+ *
+ * @param array $s Band settings.
+ */
+function kp_cta_band_secondary( $s ) {
+	if ( '' === $s['secondary_url'] ) {
+		return;
+	}
+	// tel: links get kp_call_click from kp-track.js with this location.
+	$tel = 0 === stripos( $s['secondary_url'], 'tel:' );
+	?>
+	<a class="kp-btn kp-btn--outline" href="<?php echo esc_url( $s['secondary_url'], array( 'http', 'https', 'tel', 'mailto' ) ); ?>"<?php echo $tel ? '' : ' data-kp-event="kp_cta_band_click"'; ?> data-kp-location="cta-band"><?php echo esc_html( $s['secondary_label'] ); ?></a>
 	<?php
 }

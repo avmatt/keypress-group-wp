@@ -56,6 +56,36 @@
     }
 }
 
+/* With the project form: text and phone on the left, the form beside it
+   from 992px; stacked below. */
+.kp-cta-band--form .kp-cta-band__inner {
+    align-items: flex-start;
+    padding-top: 56px;
+    padding-bottom: 56px;
+}
+.kp-cta-band--form .kp-cta-band__text {
+    flex: 1 1 340px;
+    max-width: 420px;
+}
+.kp-cta-band--form .kp-cta-band__ctas {
+    margin-top: 20px;
+}
+.kp-cta-band__form {
+    flex: 1 1 560px;
+    min-width: 0;
+    max-width: 680px;
+}
+.kp-cta-band__form .kp-pf {
+    margin: 0;
+}
+@media (max-width: 991.98px) {
+    .kp-cta-band--form .kp-cta-band__text,
+    .kp-cta-band__form { flex-basis: 100%; max-width: none; }
+}
+@media (max-width: 575.98px) {
+    .kp-cta-band--form .kp-cta-band__inner { padding: 40px 16px; }
+}
+
 /* --- Footer ------------------------------------------------------------- */
 .kp-footer {
     border-top: 1px solid rgba(255, 255, 255, 0.12); /* separates it from a navy section above */
