@@ -7,11 +7,11 @@
             "label": "Button label",
             "name": "kp_header_cta_label",
             "type": "text",
-            "instructions": "The main button in the header. Leave empty for the default.",
+            "instructions": "The main button in the header. Keep it short (24 characters max). Leave empty for the default.",
             "required": 0,
             "default_value": "Discuss Your Project",
             "placeholder": "Discuss Your Project",
-            "maxlength": 40
+            "maxlength": 24
         },
         {
             "key": "field_kp_header_cta_url",
@@ -28,11 +28,11 @@
             "label": "Remote support label",
             "name": "kp_header_remote_label",
             "type": "text",
-            "instructions": "Small link for existing clients. Hidden once the header floats.",
+            "instructions": "Small button for existing clients. Shows as a headset icon when the header floats. Keep it short (20 characters max).",
             "required": 0,
             "default_value": "Remote support",
             "placeholder": "Remote support",
-            "maxlength": 30
+            "maxlength": 20
         },
         {
             "key": "field_kp_header_remote_url",
@@ -63,5 +63,5 @@
     "active": true,
     "description": "Spec 04: header button and remote support link.",
     "show_in_rest": 0,
-    "modified": 1765411200
+    "modified": 1765415000
 }
