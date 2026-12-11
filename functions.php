@@ -1,0 +1,190 @@
+<?php
+
+    // Remove comments link from admin menu
+	function custom_admin_menu() {	
+	    remove_menu_page('edit-comments.php');
+	}
+	add_action('admin_menu', 'custom_admin_menu');
+
+	function custom_init() {	  
+	  	register_nav_menus(array( 'navigation' => 'Navigation Menu' ));
+	  	register_nav_menus(array( 'footer' => 'Footer Menu' ));
+	}
+	add_action('init', 'custom_init');
+	
+	function custom_after_setup_theme() {
+        add_theme_support('title-tag');
+        add_theme_support('post-thumbnails');
+        add_theme_support('align-wide');
+        add_theme_support( 'editor-color-palette', array(
+        	array(
+        		'name'  => 'Light gray',
+        		'slug'  => 'light-gray',
+        		'color'	=> '#f8f9fa',
+        	)
+        ));
+        add_theme_support('editor-styles');
+    	add_editor_style('/assets/css/ss-glyphish-outlined.css');
+    	add_editor_style('/assets/css/editor.css');
+ 
+    }
+    add_action('after_setup_theme', 'custom_after_setup_theme');
+    
+    function custom_deregister_scripts(){
+      wp_deregister_script('wp-embed');
+    }
+    add_action('wp_footer', 'custom_deregister_scripts');
+    remove_action('wp_head', 'print_emoji_detection_script', 7);
+    remove_action('wp_print_styles', 'print_emoji_styles');
+
+    function custom_login_enqueue_scripts() {
+        wp_enqueue_style('custom-login', get_stylesheet_directory_uri() . '/assets/css/style-login.css');
+    }
+    add_action('login_enqueue_scripts', 'custom_login_enqueue_scripts');
+
+	function custom_acf_init() {
+		// Add options page
+		if( function_exists('acf_add_options_page') ) {
+			acf_add_options_page('Site Options');
+		}
+		
+		if( function_exists('acf_register_block_type') ) {
+
+			// Register cards block
+			acf_register_block_type(array(
+				'name'              => 'cards',
+				'title'             => 'Cards',
+				'description'       => 'Custom styled cards block',
+				'render_callback'   => 'card_block_render_callback',
+				'category'          => 'design',
+			));
+			
+			// Register Image Hover Block
+			acf_register_block_type(array(
+				'name'              => 'image-hover',
+				'title'             => 'Image Hover',
+				'description'       => 'Swap to Second Image on Hover',
+				'render_callback'   => 'image_hover_block_render_callback',
+				'category'          => 'media',
+			));
+		}
+	}
+	add_action('acf/init', 'custom_acf_init');
+
+    function image_hover_block_render_callback($block, $content = '', $is_preview = false, $post_id = 0) {
+        $id = 'image-hover-' . $block['id'];
+        if( !empty($block['anchor']) ) {
+            $id = $block['anchor'];
+        }
+        
+        $className = '';
+        if( !empty($block['className']) ) {
+            $className .= ' ' . $block['className'];
+        }
+        if( !empty($block['align']) ) {
+            $className .= ' align' . $block['align'];
+        }
+		?>
+		<div id="<?php echo esc_attr($id); ?>" class="wp-block-image">
+		    <figure class="<?php echo esc_attr($className); ?>">
+                <img src="<?php the_field('default_image'); ?>" onmouseenter="this.src='<?php the_field('hover_image'); ?>';" onmouseleave="this.src='<?php the_field('default_image'); ?>';" />
+		    </figure>
+        </div>
+		<?php
+    }
+
+	function card_block_render_callback($block, $content = '', $is_preview = false, $post_id = 0) {
+
+		// Create id attribute allowing for custom "anchor" value.
+		$id = 'block-cards-' . $block['id'];
+		if( !empty($block['anchor']) ) {
+			$id = $block['anchor'];
+		}
+
+		// Create class attribute allowing for custom "className" and "align" values.
+		$className = 'block-cards';
+		if( !empty($block['className']) ) {
+			$className .= ' ' . $block['className'];
+		}
+		if( !empty($block['align']) ) {
+			$className .= ' align' . $block['align'];
+		}
+		?>
+		<div id="<?php echo esc_attr($id); ?>" class="<?php echo esc_attr($className); ?>">
+			<div class="card-deck d-block d-lg-flex my-5">
+			    <?php if(have_rows('cards')): ?>
+    		        <?php while(have_rows('cards')): the_row(); ?>
+        		        <div class="card rounded-md border-<?php the_sub_field('accent_color'); ?> mb-4 mb-lg-0">
+                            <div class="card-body p-0">
+                                <div class="card-title border-bottom p-3 mb-0 text-center"><?php the_sub_field('title'); ?></div>
+                                <div class="card-text pl-4 pt-4 pr-4"><?php the_sub_field('text'); ?></div>
+                            </div>
+                            <div class="card-footer border-0 text-center p-2">
+                                <?php if(get_sub_field('icon')): ?>
+                                    <div class="pb-4">
+                                        <span class="<?php the_sub_field('icon'); ?> text-<?php the_sub_field('accent_color'); ?> text-center"></span>
+                                    </div>
+                                <?php endif; ?>
+                                <?php if(get_sub_field('link')): ?>
+                                    <a href="<?php the_sub_field('link'); ?>" class="btn btn-primary btn-block bg-<?php the_sub_field('accent_color'); ?> border-0">Read More</a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+        		    <?php endwhile; ?>
+    		    <?php else: ?>
+    		        <div class="card rounded-md border mb-4 mb-lg-0" style="color: #AAA;">
+                        <div class="card-body p-0">
+                            <div class="card-title border-bottom p-3 mb-0 text-center">&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</div>
+                            <div class="card-text pl-4 pt-4 pr-4">
+                                <ul>
+                                    <li>&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</li>
+                                    <li>&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</li>
+                                    <li>&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-footer border-0 text-center p-2">
+                            <div class="pb-4">
+                                <span class="fas fa-chart-bar text-center"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card rounded-md border mb-4 mb-lg-0" style="color: #AAA;">
+                        <div class="card-body p-0">
+                            <div class="card-title border-bottom p-3 mb-0 text-center">&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</div>
+                            <div class="card-text pl-4 pt-4 pr-4">
+                                <ul>
+                                    <li>&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</li>
+                                    <li>&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</li>
+                                    <li>&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-footer border-0 text-center p-2">
+                            <div class="pb-4">
+                                <span class="fas fa-chart-bar text-center"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card rounded-md border mb-4 mb-lg-0" style="color: #AAA;">
+                        <div class="card-body p-0">
+                            <div class="card-title border-bottom p-3 mb-0 text-center">&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</div>
+                            <div class="card-text pl-4 pt-4 pr-4">
+                                <ul>
+                                    <li>&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</li>
+                                    <li>&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</li>
+                                    <li>&mdash; &mdash; &ndash; &mdash; &ndash; &ndash;</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-footer border-0 text-center p-2">
+                            <div class="pb-4">
+                                <span class="fas fa-chart-bar text-center"></span>
+                            </div>
+                        </div>
+                    </div>
+    		    <?php endif; ?>
+		    </div>
+		</div>
+		<?php
+	}

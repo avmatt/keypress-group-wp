@@ -1,0 +1,6 @@
+.login h1 a {
+    width: 317px;
+    height: 50px;
+    background: url('../images/logo-keypress-sdg-dark.png') no-repeat;
+    background-size: contain;
+}
