@@ -3,14 +3,17 @@
  *
  * Without JS the bar is simply there. With JS (body.js-enabled) it waits
  * off-screen until kp-mobile-bar.js adds .kp-mbar--shown (after 200px of
- * scrolling), then slides up in 200ms. .kp-mbar--hidden takes it away while
- * the mobile menu is open or a text field has focus.
+ * scrolling), then slides up in 300ms (the spec says 200ms; lengthened,
+ * with a gentler curve, so it doesn't pop). .kp-mbar--hidden takes it away
+ * while the mobile menu is open or a text field has focus.
  *
  * The body always reserves the bar's height at the bottom on pages that have
  * it, so the footer is never covered and nothing shifts when it appears.
  */
 
 :root {
+    --kp-mbar-dur: .3s;
+    --kp-mbar-ease: cubic-bezier(.25, .1, .25, 1); /* CSS "ease": spreads the movement evenly */
     --kp-mbar-inset: 8px;
     --kp-mbar-pad: 6px;
     --kp-mbar-btn-h: 48px; /* >= 44px touch target */
@@ -43,7 +46,7 @@
         border-radius: 14px;
         background: #fff;
         box-shadow: 0 6px 24px rgba(0, 38, 73, .14), 0 1px 3px rgba(0, 38, 73, .08);
-        transition: transform .2s var(--kp-ease-out, cubic-bezier(.2, .8, .2, 1)), visibility 0s linear 0s;
+        transition: transform var(--kp-mbar-dur) var(--kp-mbar-ease), visibility 0s linear 0s;
     }
 
     /* JS on: off-screen until revealed, and while hidden. */
@@ -52,7 +55,7 @@
         transform: translateY(calc(100% + var(--kp-mbar-bottom) + 8px));
         visibility: hidden;
         /* Stay visible while sliding out, then leave the tab order. */
-        transition: transform .2s var(--kp-ease-out, cubic-bezier(.2, .8, .2, 1)), visibility 0s linear .2s;
+        transition: transform var(--kp-mbar-dur) var(--kp-mbar-ease), visibility 0s linear var(--kp-mbar-dur);
     }
 
     .kp-mbar__btn {
