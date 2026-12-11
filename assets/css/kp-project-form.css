@@ -7,11 +7,11 @@
  */
 
 .kp-pf {
-    --kp-pf-line: #cfd8e3;
-    --kp-pf-tint: #eaf2fb;
+    --kp-pf-line: var(--kp-line, #d6e1ee);
+    --kp-pf-tint: var(--kp-tint, #eaf2fb);
     --kp-pf-ink: var(--kp-navy, #002649);
     --kp-pf-muted: #4a5562;
-    --kp-pf-accent: #2f74c0;   /* 4.9:1 on white */
+    --kp-pf-accent: var(--kp-action, #1f5fbf);
     --kp-pf-error: #b42318;    /* 6.4:1 on white */
     --kp-pf-ok: #1e7f5c;
 
@@ -350,9 +350,9 @@
 .kp-pf__btn {
     min-height: 48px;
     padding: 10px 24px;
-    border: 1px solid var(--kp-pf-ink);
+    border: 1px solid var(--kp-action, #1f5fbf);
     border-radius: 8px;
-    background: var(--kp-pf-ink);
+    background: var(--kp-action, #1f5fbf);
     color: #fff;
     font: inherit;
     font-size: 1rem;
@@ -361,7 +361,8 @@
 }
 
 .kp-pf__btn:hover {
-    background: #0b3a66;
+    border-color: var(--kp-action-hover, #184f9f);
+    background: var(--kp-action-hover, #184f9f);
 }
 
 .kp-pf__btn:focus-visible {

@@ -12,9 +12,9 @@
 .kp-quiz {
     --kp-quiz-ink: var(--kp-navy, #002649);
     --kp-quiz-muted: #4a5562;   /* 7.4:1 on white */
-    --kp-quiz-line: #cfd8e3;
-    --kp-quiz-tint: #eaf2fb;
-    --kp-quiz-accent: #2f74c0;  /* 4.9:1 on white */
+    --kp-quiz-line: var(--kp-line, #d6e1ee);
+    --kp-quiz-tint: var(--kp-tint, #eaf2fb);
+    --kp-quiz-accent: var(--kp-action, #1f5fbf);
     --kp-quiz-ok: #1e7f5c;
     --kp-quiz-error: #b42318;
     --kp-quiz-high: #c2412d;
@@ -136,9 +136,9 @@ html.kp-js .kp-quiz__nojs {
     justify-content: center;
     min-height: 48px;
     padding: 10px 24px;
-    border: 1px solid var(--kp-quiz-ink);
+    border: 1px solid var(--kp-action, #1f5fbf);
     border-radius: 8px;
-    background: var(--kp-quiz-ink);
+    background: var(--kp-action, #1f5fbf);
     color: #fff;
     font: inherit;
     font-size: 1rem;
@@ -150,7 +150,8 @@ html.kp-js .kp-quiz__nojs {
 
 .kp-quiz__btn:hover,
 .kp-quiz__btn:focus {
-    background: #0b3a66;
+    border-color: var(--kp-action-hover, #184f9f);
+    background: var(--kp-action-hover, #184f9f);
     color: #fff;
     text-decoration: none;
 }
@@ -484,6 +485,168 @@ html.kp-js .kp-quiz__nojs {
     width: 1px;
     height: 1px;
     overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+ * Hero card (UI refresh A, template-parts/hero.php): navy, slightly
+ * see-through, opening on the first question. White text on rgba(0,38,73,.92)
+ * over the light hero is 13:1; the muted text is 9:1.
+ * ------------------------------------------------------------------------ */
+.kp-quiz--hero {
+    --kp-quiz-ink: #fff;
+    --kp-quiz-muted: rgba(255, 255, 255, 0.82);
+    --kp-quiz-line: rgba(255, 255, 255, 0.4);
+    --kp-quiz-tint: rgba(255, 255, 255, 0.12);
+    --kp-quiz-accent: var(--kp-blue-light, #8cbee8); /* 6:1 on the card */
+    --kp-quiz-ok: #7fd8b2;
+    --kp-quiz-error: #ffb4a8;
+
+    grid-template-rows: auto minmax(0, 1fr);
+    max-width: none;
+    min-height: 452px;           /* question 1 plus the longest question */
+    margin: 0;
+    padding: 26px;
+    border-radius: 14px;
+    background: var(--kp-hero-card, rgba(0, 38, 73, 0.92));
+    box-shadow: 0 20px 48px rgba(0, 38, 73, 0.28);
+    font-size: 16px;
+}
+
+/* Letter shortcuts work only once the quiz has begun (kp-quiz.js): until
+   then the hints stay hidden, keeping their space so nothing shifts. */
+.kp-quiz--hero:not(.is-begun) .kp-quiz__opt kbd {
+    visibility: hidden;
+}
+
+.kp-quiz--hero .kp-quiz__head {
+    margin-bottom: 14px;
+}
+
+.kp-quiz--hero .kp-quiz__eyebrow {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 1.4px;
+}
+
+.kp-quiz--hero .kp-quiz__title {
+    margin: 6px 0 0;
+    font-size: 22px;
+    line-height: 1.25;
+}
+
+/* The question is the card's sub-heading. */
+.kp-quiz--hero .kp-quiz__q .kp-quiz__h,
+.kp-quiz--hero .kp-quiz__r .kp-quiz__h {
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.kp-quiz--hero .kp-quiz__intro {
+    align-self: start;
+}
+
+.kp-quiz--hero .kp-quiz__opt,
+.kp-quiz--hero .kp-quiz__opt kbd,
+.kp-quiz--hero .kp-quiz__fld input {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.kp-quiz--hero .kp-quiz__opt:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.kp-quiz--hero .kp-quiz__opt[aria-pressed="true"] {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.kp-quiz--hero .kp-quiz__btn {
+    border-color: #fff;
+    background: #fff;
+    color: var(--kp-navy, #002649);
+}
+
+.kp-quiz--hero .kp-quiz__btn:hover,
+.kp-quiz--hero .kp-quiz__btn:focus {
+    background: var(--kp-tint, #eaf2fb);
+    color: var(--kp-navy, #002649);
+}
+
+.kp-quiz--hero .kp-quiz__btn--ghost {
+    border-color: rgba(255, 255, 255, 0.6);
+    background: transparent;
+    color: #fff;
+}
+
+.kp-quiz--hero .kp-quiz__btn--ghost:hover,
+.kp-quiz--hero .kp-quiz__btn--ghost:focus {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.kp-quiz--hero .kp-quiz__btn:focus-visible,
+.kp-quiz--hero .kp-quiz__back:focus-visible,
+.kp-quiz--hero .kp-quiz__restart:focus-visible,
+.kp-quiz--hero .kp-quiz__opt:focus-visible,
+.kp-quiz--hero a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+.kp-quiz--hero .kp-quiz__fld input {
+    border-color: rgba(255, 255, 255, 0.6);
+    color: #fff;
+}
+
+.kp-quiz--hero .kp-quiz__fld input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Result: the band colours (green / blue / red) are tuned for white, so
+   on navy the verdict and score are white and the gauge uses a lighter
+   mix of the band colour. */
+.kp-quiz--hero .kp-quiz__r .kp-quiz__h,
+.kp-quiz--hero .kp-quiz__gauge span {
+    color: #fff;
+}
+
+.kp-quiz--hero .kp-quiz__g-fill {
+    stroke: color-mix(in srgb, var(--kp-quiz-color) 55%, #fff);
+}
+
+.kp-quiz--hero .kp-quiz__g-track {
+    stroke: rgba(255, 255, 255, 0.18);
+}
+
+.kp-quiz--hero .kp-quiz__gauge {
+    width: 120px;
+}
+
+.kp-quiz--hero .kp-quiz__tag {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.kp-quiz--hero .kp-quiz__cta {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.kp-quiz--hero .kp-quiz__cta .kp-quiz__btn,
+.kp-quiz--hero .kp-quiz__mail .kp-quiz__btn {
+    width: 100%;
+}
+
+.kp-quiz--hero .kp-quiz__nojs a {
+    color: #fff;
+}
+
+@media (max-width: 575.98px) {
+    .kp-quiz--hero {
+        min-height: 470px;
+        padding: 20px;
+    }
 }
 
 /* Navy section around the quiz (block pattern, quiz page). */

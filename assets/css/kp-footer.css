@@ -1,0 +1,194 @@
+/*
+ * UI refresh A: closing call-to-action band (inc/site-cta.php) and the navy
+ * footer (footer.php).
+ */
+
+/* --- Closing call to action ------------------------------------------- */
+.kp-cta-band {
+    background: var(--kp-tint, #eaf2fb);
+    border-top: 1px solid var(--kp-line, #d6e1ee);
+}
+
+.kp-cta-band__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 48px;
+    max-width: 1170px;
+    margin: 0 auto;
+    padding: 56px 32px;
+}
+
+.kp-cta-band__text {
+    flex: 1 1 460px;
+    max-width: 680px;
+}
+
+.kp-cta-band .kp-cta-band__title {
+    margin: 0 0 10px;
+    color: var(--kp-ink, #002649);
+    font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.2rem);
+    line-height: 1.2;
+}
+
+.kp-cta-band p {
+    margin: 0;
+    color: #2b3540;
+    font-size: 18px;
+    line-height: 1.55;
+}
+
+.kp-cta-band__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+@media (max-width: 575.98px) {
+    .kp-cta-band__inner {
+        padding: 40px 20px;
+    }
+
+    .kp-cta-band__ctas,
+    .kp-cta-band__ctas .kp-btn {
+        width: 100%;
+    }
+}
+
+/* --- Footer ------------------------------------------------------------- */
+.kp-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.12); /* separates it from a navy section above */
+    background: var(--kp-navy, #002649);
+    color: rgba(255, 255, 255, 0.86); /* 12:1 on navy */
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.kp-footer__inner {
+    max-width: 1170px;
+    margin: 0 auto;
+    padding: 56px 32px 28px;
+}
+
+.kp-footer__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+}
+
+.kp-footer__logo {
+    display: inline-block;
+    margin-bottom: 18px;
+}
+
+.kp-footer__logo img {
+    display: block;
+    width: 260px;
+    max-width: 100%;
+    height: auto;
+}
+
+.kp-footer__address p {
+    margin: 0;
+}
+
+/* The logo already names the company; the address starts with it again. */
+.kp-footer__address strong {
+    color: #fff;
+    font-weight: 600;
+}
+
+.kp-footer .kp-footer__h {
+    margin: 4px 0 12px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.kp-footer table {
+    margin: 0 0 12px;
+    color: inherit;
+}
+
+.kp-footer th {
+    font-weight: 600;
+}
+
+.kp-footer a {
+    color: #fff;
+}
+
+.kp-footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.kp-footer__social {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.kp-footer__social .fab {
+    font-size: 22px;
+}
+
+.kp-footer__menu ul {
+    margin: 0;
+}
+
+.kp-footer__menu li + li {
+    margin-top: 6px;
+}
+
+/* style.css colours #menu-footer links 80% white; the same here. */
+.kp-footer__menu a {
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.kp-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 44px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.75); /* 9:1 */
+    font-size: 14px;
+}
+
+.kp-footer__legal-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kp-footer__legal-list a {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+@media (max-width: 767.98px) {
+    .kp-footer__cols {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .kp-footer__inner {
+        padding: 44px 20px 24px;
+    }
+
+    .kp-footer__legal {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-top: 32px;
+    }
+}

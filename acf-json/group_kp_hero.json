@@ -1,0 +1,210 @@
+{
+    "key": "group_kp_hero",
+    "title": "Hero",
+    "fields": [
+        {
+            "key": "field_kp_hero_tab_text",
+            "label": "Text",
+            "name": "kp_hero_tab_text",
+            "type": "tab",
+            "required": 0,
+            "placement": "top"
+        },
+        {
+            "key": "field_kp_hero_title",
+            "label": "Headline",
+            "name": "kp_hero_title",
+            "type": "text",
+            "required": 0,
+            "instructions": "The page's main heading (h1). Leave empty to use the page title.",
+            "maxlength": 140
+        },
+        {
+            "key": "field_kp_hero_highlight",
+            "label": "Highlighted ending",
+            "name": "kp_hero_highlight",
+            "type": "text",
+            "required": 0,
+            "instructions": "Optional. Shown in blue right after the headline, e.g. “outgrown off-the-shelf solutions.”",
+            "maxlength": 100
+        },
+        {
+            "key": "field_kp_hero_sub",
+            "label": "Subhead",
+            "name": "kp_hero_sub",
+            "type": "textarea",
+            "required": 0,
+            "instructions": "One or two sentences under the headline.",
+            "rows": 3,
+            "new_lines": "",
+            "maxlength": 280
+        },
+        {
+            "key": "field_kp_hero_tab_buttons",
+            "label": "Buttons",
+            "name": "kp_hero_tab_buttons",
+            "type": "tab",
+            "required": 0,
+            "placement": "top"
+        },
+        {
+            "key": "field_kp_hero_primary",
+            "label": "Main button",
+            "name": "kp_hero_primary",
+            "type": "link",
+            "required": 0,
+            "instructions": "Leave empty for “Discuss Your Project”, opening the project form.",
+            "return_format": "array"
+        },
+        {
+            "key": "field_kp_hero_secondary",
+            "label": "Second button",
+            "name": "kp_hero_secondary",
+            "type": "link",
+            "required": 0,
+            "instructions": "Leave empty for “View Our Work”, linking to Case Studies.",
+            "return_format": "array"
+        },
+        {
+            "key": "field_kp_hero_hide_secondary",
+            "label": "Hide the second button",
+            "name": "kp_hero_hide_secondary",
+            "type": "true_false",
+            "required": 0,
+            "ui": 1,
+            "default_value": 0
+        },
+        {
+            "key": "field_kp_hero_case_study",
+            "label": "Result under the buttons",
+            "name": "kp_hero_case_study",
+            "type": "post_object",
+            "required": 0,
+            "instructions": "Optional. Shows this case study's result number and label under the buttons, linking to it. Only case studies with a result number show.",
+            "post_type": [
+                "case-study"
+            ],
+            "return_format": "id",
+            "allow_null": 1,
+            "multiple": 0,
+            "ui": 1
+        },
+        {
+            "key": "field_kp_hero_tab_side",
+            "label": "Photo and card",
+            "name": "kp_hero_tab_side",
+            "type": "tab",
+            "required": 0,
+            "placement": "top"
+        },
+        {
+            "key": "field_kp_hero_image",
+            "label": "Photo",
+            "name": "kp_hero_image",
+            "type": "image",
+            "required": 0,
+            "instructions": "Shown on the right, fading into the light background. Landscape, at least 1600px wide, with the subject on the right. On phones it becomes a faint background.",
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all"
+        },
+        {
+            "key": "field_kp_hero_card",
+            "label": "Card on the right",
+            "name": "kp_hero_card",
+            "type": "select",
+            "required": 0,
+            "instructions": "Quiz: the 60-second modernization quiz, starting at its first question. Project starter: the project form's first question; each answer opens the Contact form with it chosen.",
+            "choices": {
+                "none": "No card",
+                "quiz": "Quiz",
+                "starter": "Project starter"
+            },
+            "default_value": "none",
+            "ui": 0,
+            "return_format": "value"
+        },
+        {
+            "key": "field_kp_hero_starter_eyebrow",
+            "label": "Starter: small label",
+            "name": "kp_hero_starter_eyebrow",
+            "type": "text",
+            "required": 0,
+            "instructions": "Leave empty for “Start here”.",
+            "maxlength": 40,
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_kp_hero_card",
+                        "operator": "==",
+                        "value": "starter"
+                    }
+                ]
+            ]
+        },
+        {
+            "key": "field_kp_hero_starter_heading",
+            "label": "Starter: question",
+            "name": "kp_hero_starter_heading",
+            "type": "text",
+            "required": 0,
+            "instructions": "Leave empty for “What can we help with?”. The answers come from the project form (Site Options).",
+            "maxlength": 80,
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_kp_hero_card",
+                        "operator": "==",
+                        "value": "starter"
+                    }
+                ]
+            ]
+        },
+        {
+            "key": "field_kp_hero_system",
+            "label": "Starter: also pre-fill the system",
+            "name": "kp_hero_system",
+            "type": "select",
+            "required": 0,
+            "instructions": "Optional. E.g. on the MS Access page, the form opens with “MS Access” chosen too.",
+            "choices": {
+                "": "Don't pre-fill",
+                "access": "MS Access",
+                "dotnet": ".NET / SQL Server",
+                "spreadsheets": "Spreadsheets",
+                "other": "Something else"
+            },
+            "default_value": "",
+            "allow_null": 0,
+            "return_format": "value",
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_kp_hero_card",
+                        "operator": "==",
+                        "value": "starter"
+                    }
+                ]
+            ]
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/kp-hero"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "UI refresh A: page hero block.",
+    "show_in_rest": 0,
+    "modified": 1765497600
+}

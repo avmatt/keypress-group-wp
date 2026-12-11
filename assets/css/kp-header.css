@@ -236,7 +236,7 @@ body { padding-top: var(--kp-header-h); }
     padding: .5rem 1rem;
     border: 0;
     border-radius: 8px;
-    background-color: var(--kp-navy, #002649);
+    background-color: var(--kp-action, #1f5fbf);
     color: #fff;
     font-size: 15px;
     font-weight: 600;
@@ -248,7 +248,7 @@ body { padding-top: var(--kp-header-h); }
     text-overflow: ellipsis;
 }
 .kp-header__cta.btn:hover,
-.kp-header__cta.btn:focus { background-color: #0b3d6e; color: #fff; }
+.kp-header__cta.btn:focus { background-color: var(--kp-action-hover, #184f9f); color: #fff; }
 /* Below 992px the buttons live in the collapsed menu: full width, same styles. */
 .kp-header__nav--extra { row-gap: 8px; padding: 8px 0 4px; }
 .kp-header__nav--extra .nav-link { text-transform: none; letter-spacing: 0; }
@@ -259,7 +259,7 @@ body { padding-top: var(--kp-header-h); }
     padding: .5rem 1rem;
     line-height: 1.5;
     border-radius: 8px;
-    background-color: var(--kp-navy, #002649);
+    background-color: var(--kp-action, #1f5fbf);
     color: #fff;
     font-size: 15px;
     font-weight: 600;
@@ -267,7 +267,7 @@ body { padding-top: var(--kp-header-h); }
     text-decoration: none;
 }
 .kp-header__bar.navbar-light .kp-header__nav--extra .kp-header__menu-cta:hover,
-.kp-header__bar.navbar-light .kp-header__nav--extra .kp-header__menu-cta:focus { background-color: #0b3d6e; color: #fff; }
+.kp-header__bar.navbar-light .kp-header__nav--extra .kp-header__menu-cta:focus { background-color: var(--kp-action-hover, #184f9f); color: #fff; }
 
 /* --- Focus --- */
 .kp-header a:focus:not(:focus-visible),

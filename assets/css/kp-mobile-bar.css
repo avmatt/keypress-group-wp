@@ -28,11 +28,11 @@
     --kp-mbar-btn-h: 48px; /* >= 44px touch target */
     --kp-mbar-h: calc(var(--kp-mbar-btn-h) + 2 * var(--kp-mbar-pad) + 2px); /* + 1px border top and bottom */
     --kp-mbar-bottom: calc(var(--kp-island-top, 12px) + env(safe-area-inset-bottom, 0px));
-    --kp-mbar-tint: #e8f1fb;
-    --kp-mbar-tint-hover: #d6e6f7;
+    --kp-mbar-tint: var(--kp-tint, #eaf2fb);
+    --kp-mbar-tint-hover: var(--kp-tint-strong, #d6e6f7);
     /* Brand blue, darkened so white text passes WCAG AA (5.2:1). #4d93d8 is 3.2:1. */
-    --kp-mbar-blue: #2a6fb5;
-    --kp-mbar-blue-hover: #225d99;
+    --kp-mbar-blue: var(--kp-action, #1f5fbf);
+    --kp-mbar-blue-hover: var(--kp-action-hover, #184f9f);
 }
 
 .kp-mbar { display: none; }

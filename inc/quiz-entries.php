@@ -97,10 +97,16 @@ add_action( 'wp_enqueue_scripts', 'kp_quiz_entries_enqueue', 25 );
 function kp_quiz_hero_link( $block_content, $block ) {
 	static $done = false;
 
-	if ( $done || 'core/cover' !== $block['blockName'] || ! is_front_page() || ! in_the_loop() || ! is_main_query() ) {
+	$is_hero = function_exists( 'kp_is_hero_block' ) ? kp_is_hero_block( $block ) : 'core/cover' === $block['blockName'];
+	if ( $done || ! $is_hero || ! is_front_page() || ! in_the_loop() || ! is_main_query() ) {
 		return $block_content;
 	}
 	$done = true;
+
+	// The Hero block (UI refresh A) has its own quiz card or buttons.
+	if ( 'core/cover' !== $block['blockName'] ) {
+		return $block_content;
+	}
 
 	$text = kp_quiz_entry_text( 'hero_link' );
 	if ( '' === $text ) {

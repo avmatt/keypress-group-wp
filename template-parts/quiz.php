@@ -7,7 +7,11 @@
  * intro shows a short message and a link to the Contact page instead of
  * the Start button.
  *
- * Args: entry (page|hero|article|slidein|lp), heading (h1|h2|h3).
+ * Args: entry (page|hero|article|slidein|lp), heading (h1|h2|h3),
+ * instant (bool): the hero card (UI refresh A). The eyebrow and heading sit
+ * above the screens, the questions use the next heading level down, and
+ * kp-quiz.js opens on the first question instead of the Start screen.
+ * Without JavaScript the intro's "get in touch" message shows as usual.
  *
  * @package keypress
  */
@@ -22,16 +26,28 @@ $kp_id     = 'kp-quiz-' . kp_quiz_instance();
 $kp_entry  = isset( $args['entry'] ) && in_array( $args['entry'], kp_quiz_entries(), true ) ? $args['entry'] : 'page';
 $kp_h      = isset( $args['heading'] ) && in_array( $args['heading'], array( 'h1', 'h2', 'h3' ), true ) ? $args['heading'] : 'h2';
 $kp_count  = count( $kp_config['questions'] );
+$kp_instant = ! empty( $args['instant'] );
+// In the hero the card heading uses $kp_h; the screens one level below it.
+$kp_sh = $kp_instant ? 'h' . min( 6, (int) substr( $kp_h, 1 ) + 1 ) : $kp_h;
 
 $kp_contact = get_page_by_path( 'contact' );
 $kp_contact = $kp_contact ? get_permalink( $kp_contact ) : home_url( '/contact/' );
 ?>
-<div class="kp-quiz" id="<?php echo esc_attr( $kp_id ); ?>" data-kp-quiz data-entry="<?php echo esc_attr( $kp_entry ); ?>">
+<div class="kp-quiz<?php echo $kp_instant ? ' kp-quiz--hero' : ''; ?>" id="<?php echo esc_attr( $kp_id ); ?>" data-kp-quiz data-entry="<?php echo esc_attr( $kp_entry ); ?>"<?php echo $kp_instant ? ' data-kp-quiz-instant' : ''; ?>>
 	<p class="sr-only" aria-live="polite" data-kp-quiz-live></p>
 
+	<?php if ( $kp_instant ) : ?>
+		<div class="kp-quiz__head">
+			<p class="kp-quiz__eyebrow"><?php echo esc_html( $kp_text['eyebrow'] ); ?></p>
+			<<?php echo esc_html( $kp_h ); ?> class="kp-quiz__h kp-quiz__title"><?php echo esc_html( $kp_text['heading'] ); ?></<?php echo esc_html( $kp_h ); ?>>
+		</div>
+	<?php endif; ?>
+
 	<div class="kp-quiz__screen kp-quiz__intro" data-kp-quiz-screen="intro">
-		<p class="kp-quiz__eyebrow"><?php echo esc_html( $kp_text['eyebrow'] ); ?></p>
-		<<?php echo esc_html( $kp_h ); ?> class="kp-quiz__h"><?php echo esc_html( $kp_text['heading'] ); ?></<?php echo esc_html( $kp_h ); ?>>
+		<?php if ( ! $kp_instant ) : ?>
+			<p class="kp-quiz__eyebrow"><?php echo esc_html( $kp_text['eyebrow'] ); ?></p>
+			<<?php echo esc_html( $kp_h ); ?> class="kp-quiz__h"><?php echo esc_html( $kp_text['heading'] ); ?></<?php echo esc_html( $kp_h ); ?>>
+		<?php endif; ?>
 		<p class="kp-quiz__muted"><?php echo esc_html( $kp_text['intro'] ); ?></p>
 		<p class="kp-quiz__nojs">
 			<?php echo esc_html( $kp_text['nojs'] ); ?>
@@ -48,7 +64,7 @@ $kp_contact = $kp_contact ? get_permalink( $kp_contact ) : home_url( '/contact/'
 			<button type="button" class="kp-quiz__back" data-kp-quiz-back><?php echo esc_html( $kp_text['back'] ); ?></button>
 		</div>
 		<div class="kp-quiz__prog" aria-hidden="true"><?php echo str_repeat( '<i></i>', $kp_count ); // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?></div>
-		<<?php echo esc_html( $kp_h ); ?> class="kp-quiz__h" id="<?php echo esc_attr( $kp_id ); ?>-text" tabindex="-1" data-kp-quiz-text></<?php echo esc_html( $kp_h ); ?>>
+		<<?php echo esc_html( $kp_sh ); ?> class="kp-quiz__h" id="<?php echo esc_attr( $kp_id ); ?>-text" tabindex="-1" data-kp-quiz-text></<?php echo esc_html( $kp_sh ); ?>>
 		<div class="kp-quiz__opts" role="group" aria-labelledby="<?php echo esc_attr( $kp_id ); ?>-text" data-kp-quiz-opts></div>
 	</div>
 
@@ -63,7 +79,7 @@ $kp_contact = $kp_contact ? get_permalink( $kp_contact ) : home_url( '/contact/'
 				<span data-kp-quiz-score>0</span>
 			</div>
 			<div class="kp-quiz__res-txt">
-				<<?php echo esc_html( $kp_h ); ?> class="kp-quiz__h" tabindex="-1" data-kp-quiz-verdict></<?php echo esc_html( $kp_h ); ?>>
+				<<?php echo esc_html( $kp_sh ); ?> class="kp-quiz__h" tabindex="-1" data-kp-quiz-verdict></<?php echo esc_html( $kp_sh ); ?>>
 				<p class="sr-only" data-kp-quiz-score-text></p>
 				<p class="kp-quiz__muted" data-kp-quiz-summary></p>
 			</div>

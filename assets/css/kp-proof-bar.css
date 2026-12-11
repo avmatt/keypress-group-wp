@@ -11,9 +11,9 @@
  */
 
 .kp-proof {
-    --kp-proof-tint: #f2f7fd;
-    --kp-proof-rule: #d9e4f2;
-    --kp-proof-icon: #2f74c0; /* darker than --kp-blue: 4.4:1 on the tint (icons need 3:1) */
+    --kp-proof-tint: var(--kp-surface, #f7fafd);
+    --kp-proof-rule: var(--kp-line, #d6e1ee);
+    --kp-proof-icon: var(--kp-action, #1f5fbf);
 
     padding: 18px clamp(20px, 5vw, 64px);
     background: var(--kp-proof-tint);

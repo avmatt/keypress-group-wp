@@ -16,7 +16,14 @@
         add_theme_support('title-tag');
         add_theme_support('post-thumbnails');
         add_theme_support('align-wide');
+        // The site's blues (see :root in style.css), so editors pick them instead of typing hex values.
         add_theme_support( 'editor-color-palette', array(
+        	array( 'name' => 'Navy', 'slug' => 'navy', 'color' => '#002649' ),
+        	array( 'name' => 'Action blue (buttons, links)', 'slug' => 'action-blue', 'color' => '#1f5fbf' ),
+        	array( 'name' => 'Brand blue (large text, graphics)', 'slug' => 'brand-blue', 'color' => '#4d93d8' ),
+        	array( 'name' => 'Light blue tint', 'slug' => 'tint', 'color' => '#eaf2fb' ),
+        	array( 'name' => 'Light blue surface', 'slug' => 'surface', 'color' => '#f7fafd' ),
+        	array( 'name' => 'White', 'slug' => 'white', 'color' => '#ffffff' ),
         	array(
         		'name'  => 'Light gray',
         		'slug'  => 'light-gray',
@@ -211,6 +218,8 @@
 	require_once get_stylesheet_directory() . '/inc/quiz-settings.php';
 	require_once get_stylesheet_directory() . '/inc/quiz.php';
 	require_once get_stylesheet_directory() . '/inc/quiz-entries.php';
+	require_once get_stylesheet_directory() . '/inc/hero.php';
+	require_once get_stylesheet_directory() . '/inc/site-cta.php';
 
 	if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		require_once get_stylesheet_directory() . '/inc/cli/class-kp-cli.php';
@@ -292,6 +301,7 @@
 		wp_enqueue_style( 'kp-style', get_stylesheet_uri(), array( 'kp-bootstrap' ), kp_asset_version( 'style.css' ) );
 		wp_enqueue_style( 'kp-header', $uri . '/assets/css/kp-header.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-header.css' ) );
 		wp_enqueue_style( 'kp-shelf', $uri . '/assets/css/kp-shelf.css', array( 'kp-header' ), kp_asset_version( 'assets/css/kp-shelf.css' ) );
+		wp_enqueue_style( 'kp-footer', $uri . '/assets/css/kp-footer.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-footer.css' ) );
 
 		wp_enqueue_script(
 			'kp-logo',

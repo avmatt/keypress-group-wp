@@ -484,3 +484,84 @@ the 404 page. Defaults are built in.
   `use.fontawesome.com`, `ajax.googleapis.com`, `cdnjs.cloudflare.com` and
   `cdn.jsdelivr.net` entries can be removed.
 - Purge the page cache and any CDN cache after deploying.
+
+## UI refresh A: hero, closing call to action, footer, type (feature/ui-a-cta-type)
+
+**Command**
+
+```sh
+wp kp migrate 11 --dry-run
+wp kp migrate 11
+```
+
+What it does:
+
+- Replaces the first Cover block with the new **Hero** block
+  (`acf/kp-hero`) on 16 pages:
+  - Home: the mockup headline and subhead, with the quiz card.
+  - The 12 service pages: their headline, a drafted subhead, the project
+    starter card and a case study result line.
+  - Case Studies, Articles and About: no card.
+  - Each hero keeps the Cover's image.
+- Fixes two headlines:
+  - Integration page: it had no `<h1>`.
+  - .NET page: it read ".NET Consultants.NET Software Development".
+- The old Cover's markup is saved in the page's `_kp_pre_hero_cover` post
+  meta, and WordPress keeps a revision. To undo a page, restore the
+  revision before the migration.
+- Turns on "Hide the closing call to action" on every page, article and
+  case study whose last block has a button to the Contact page ("Need …?
+  Yes, let's talk"). That was 22 locally: most case studies, Pricing, the
+  development process page, and the custom software, Azure, SQL and
+  Microsoft pages. Pages where it is already set either way are skipped.
+- Creates the "Footer legal" menu (Privacy Policy, Terms of Use) in the new
+  "Footer legal links" location, and removes those two links from the
+  footer menu.
+- Recolours brand-blue (`#4d93d8`) section backgrounds that have white or
+  light grey text to the action blue (`#1f5fbf`). That text is 3.2:1 on
+  the brand blue (below AA) and 6.3:1 on the action blue. Sections with
+  dark text keep the brand blue, where dark text is 4.8:1 (it would be
+  2.5:1 on the action blue). Locally this changed the two Access articles'
+  testimonial sections.
+- Idempotent. A page whose hero is already in place is skipped, and so is
+  an existing legal menu. Pages and case studies are found by slug.
+
+**By hand (review on production, Matt / marketing):**
+
+- **Hero subheads** on the service pages, Case Studies, Articles and About
+  are drafts. Edit them in each page's Hero block (Text tab).
+- **Hero photos** are the pages' old Cover images, as stand-ins. Replace
+  them in the Hero block (Photo and card tab). Use a landscape photo, at
+  least 1600px wide, with the subject on the right.
+- **Result line** under the buttons (Buttons tab): pick a different case
+  study, or clear the field to hide it. It only shows for a published case
+  study that has a result number.
+- **Closing call to action** (Site Options > Closing call to action):
+  heading, text and buttons. The default text is placeholder copy.
+- **Home page:** the old "take the quiz" link under the headline (spec 10,
+  Site Options > quiz entry text) no longer shows. The quiz is in the hero
+  card now.
+
+**Also:**
+
+- **One set of blues**, defined in `:root` in `style.css`. Every component
+  now uses these:
+  - Navy `#002649`: headings and dark surfaces.
+  - Action blue `#1f5fbf`: every primary button (the header CTA included),
+    links and accents. Hover is `#184f9f`.
+  - Brand blue `#4d93d8`: the logo, large highlighted text and graphics.
+  - Tint `#eaf2fb`, surface `#f7fafd` and line `#d6e1ee`: light
+    backgrounds and borders.
+- The block editor's colour palette offers these blues.
+- The Cookie Notice button is overridden to the action blue. The brand blue
+  rule in Customizer > Additional CSS (`.cn-button.bootstrap`) can be
+  deleted on production (optional).
+- The footer is navy, with a light logo (`assets/images/logo-keypress-light.svg`).
+- Site-wide style changes:
+  - New heading sizes.
+  - 18px body text on phones.
+  - Text links in the action blue (`#1f5fbf`).
+  - Block buttons restyled: blue fill, or outline in the section's text
+    colour.
+  - Article and case study text in a 780px column.
+- Purge the page cache after deploying.

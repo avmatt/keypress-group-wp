@@ -111,7 +111,7 @@ return array(
 			'max'     => 7,
 			'verdict' => 'Your software is showing its age',
 			'summary' => 'Now is a good time to plan modernization, before small issues become expensive ones.',
-			'color'   => '#2f74c0', // blue, 4.9:1 on white
+			'color'   => '#1f5fbf', // --kp-action, 6.3:1 on white
 		),
 		'modernize' => array(
 			'max'     => 12,
