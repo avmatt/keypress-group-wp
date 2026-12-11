@@ -103,3 +103,33 @@ and the home page both changed.
 
 **Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
 after deploying, since the header markup changed on every page.
+
+## Spec 06: Mobile action bar
+
+**Command:** none. No database changes; the bar is theme markup
+(`inc/mobile-bar.php`), `assets/css/kp-mobile-bar.css`,
+`assets/js/kp-mobile-bar.js` and `assets/js/kp-track.js`.
+
+**Content to enter by hand:** none required. Optional: Site Options >
+Mobile action bar (field group in `acf-json/`; sync it if ACF shows "Sync
+available"):
+
+- On/off switch. Default: on.
+- Phone number. Default: 1-855-574-7687 (dials `tel:+18555747687`).
+- Call label ("Call") and Discuss label ("Discuss Your Project").
+- Discuss link. Default: the header button's link (Site Options > Header),
+  which defaults to the Contact page. **When spec 07 ships**, point the header
+  button (or this field) at the guided form page; the bar then hides on that
+  page automatically.
+
+The bar never shows on the Contact page or on the page the Discuss link
+points to.
+
+**GTM (Matt / whoever owns GTM-NB9MFWK):** the site now pushes
+`{ event: 'kp_call_click', location }` for every `tel:` link (`mobile_bar`,
+`header`, `footer` or `content`) and `{ event: 'kp_cta_click', location:
+'mobile_bar' }`. Add Custom Event triggers for both, plus a Data Layer
+Variable for `location`, before checking them in GTM Preview.
+
+**Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
+after deploying, since every page's markup changed.
