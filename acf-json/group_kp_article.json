@@ -1,0 +1,34 @@
+{
+    "key": "group_kp_article",
+    "title": "Article card",
+    "fields": [
+        {
+            "key": "field_kp_article_topic",
+            "label": "Topic",
+            "name": "kp_article_topic",
+            "type": "text",
+            "required": 0,
+            "instructions": "Short label on the article's cards and under its headline, e.g. “MS Access”. Leave empty to take it from the tags (MS Access, Data & BI, Modernization or Small business). The card summary is the Excerpt; leave it empty to use the first paragraph.",
+            "maxlength": 24
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "article"
+            }
+        ]
+    ],
+    "menu_order": 10,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "UI refresh B: article card topic.",
+    "show_in_rest": 0,
+    "modified": 1765584000
+}

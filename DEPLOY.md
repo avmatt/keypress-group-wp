@@ -565,3 +565,43 @@ What it does:
     colour.
   - Article and case study text in a 780px column.
 - Purge the page cache after deploying.
+
+## UI refresh B: article cards (feature/ui-b-articles)
+
+**Command**
+
+```sh
+wp kp migrate 12 --dry-run
+wp kp migrate 12
+```
+
+Stores each existing article's reading time (post meta `_kp_read_min`).
+Articles store it themselves when saved after the deploy. Idempotent: an
+article whose stored value matches its last edit is skipped. Without it the
+cards still work; they count words on each uncached page view.
+
+**What changes:**
+- Every Getwid "Custom Post Type" list of articles is drawn as cards by the
+  theme:
+  - the home page's Featured Articles
+  - `/articles/`, where the newest article is a wide featured card
+  - the Legacy page
+  - "Check out these articles" at the end of each article
+- Each card shows the image, topic, reading time, title and a three-line
+  summary.
+- The lists' settings in the editor still apply: picked articles (in the
+  order picked), tags, count, and "exclude current post".
+- Each article's hero shows the topic and reading time under the headline.
+- Phones: content side padding drops from 50px to 20px site-wide, and page
+  titles set at a fixed size with Getwid's heading block (article and case
+  study heroes) follow the `h1` scale below 992px.
+
+**By hand (optional, marketing):**
+- **Card summary:** the article's Excerpt, in the editor's sidebar.
+  Without one, the card uses the first full paragraph.
+- **Topic:** the "Article card > Topic" field in the sidebar. Without one,
+  it is worked out from the tags: MS Access, Data & BI, Modernization or
+  Small business.
+
+**Also:**
+- Purge the page cache after deploying.
