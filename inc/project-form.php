@@ -388,7 +388,7 @@ add_action( 'add_meta_boxes_kp_lead', 'kp_project_form_lead_meta_box' );
  * @return array<string, string>
  */
 function kp_project_form_meta_labels() {
-	return array(
+	$labels = array(
 		'need'           => 'Needs help with',
 		'system'         => 'Runs things today on',
 		'timeline'       => 'Wants to start',
@@ -410,6 +410,9 @@ function kp_project_form_meta_labels() {
 		'hubspot_status' => 'HubSpot',
 		'email_status'   => 'Notification email',
 	);
+
+	// The quiz (spec 10) adds its fields.
+	return apply_filters( 'kp_project_form_meta_labels', $labels );
 }
 
 /**
@@ -632,6 +635,11 @@ function kp_project_form_read( $post ) {
 		$data[ $key ] = in_array( $key, array( 'landing_page', 'referrer' ), true ) ? $url( $key ) : $text( $key, 500 );
 	}
 
+	// Score from the modernization quiz (spec 10), when its "Book a free
+	// review" link brought the visitor here.
+	$score              = $text( 'quiz_score', 3 );
+	$data['quiz_score'] = '' !== $score && ctype_digit( $score ) && function_exists( 'kp_quiz_describe_score' ) ? kp_quiz_describe_score( (int) $score ) : '';
+
 	$data['page_url'] = $url( 'page_url' );
 	$data['form']     = sanitize_key( $text( 'form_id', 40 ) );
 	if ( '' === $data['form'] ) {
@@ -678,13 +686,14 @@ function kp_project_form_label( $question, $value ) {
 /**
  * Save a lead as a private kp_lead post. Reusable by other forms (spec 10):
  * pass the same keys as kp_project_form_read(); choice values are stored as
- * their labels.
+ * their labels. Optional: `title` replaces the "Name (Company)" title and
+ * `summary` the answer summary; neither is stored as a field.
  *
  * @param array $data Sanitized fields.
  * @return int|WP_Error Post ID.
  */
 function kp_project_form_save_lead( $data ) {
-	$title = $data['name'] . ( '' !== $data['company'] ? ' (' . $data['company'] . ')' : '' );
+	$title = isset( $data['title'] ) ? $data['title'] : $data['name'] . ( '' !== $data['company'] ? ' (' . $data['company'] . ')' : '' );
 
 	$post_id = wp_insert_post(
 		array(
@@ -701,6 +710,9 @@ function kp_project_form_save_lead( $data ) {
 	}
 
 	foreach ( $data as $key => $value ) {
+		if ( in_array( $key, array( 'title', 'summary' ), true ) ) {
+			continue;
+		}
 		if ( isset( kp_project_form_choices()[ $key ] ) ) {
 			$value = kp_project_form_label( $key, $value );
 		}
@@ -720,6 +732,10 @@ function kp_project_form_save_lead( $data ) {
  * @return string
  */
 function kp_project_form_summary( $data ) {
+	if ( isset( $data['summary'] ) ) {
+		return $data['summary']; // Another form's own summary (the quiz).
+	}
+
 	$lines = array(
 		'Needs help with: ' . kp_project_form_label( 'need', $data['need'] ),
 	);
@@ -728,6 +744,9 @@ function kp_project_form_summary( $data ) {
 	}
 	if ( '' !== $data['timeline'] ) {
 		$lines[] = 'Wants to start: ' . kp_project_form_label( 'timeline', $data['timeline'] );
+	}
+	if ( ! empty( $data['quiz_score'] ) ) {
+		$lines[] = 'Modernization quiz: ' . $data['quiz_score'];
 	}
 	if ( '' !== $data['message'] ) {
 		$lines[] = "Anything else:\n" . $data['message'];
@@ -779,7 +798,7 @@ function kp_project_form_send_hubspot( $data ) {
 
 	$context = array(
 		'pageUri'  => $data['page_url'] ? $data['page_url'] : home_url( '/' ),
-		'pageName' => 'Project form',
+		'pageName' => 'quiz' === $data['form'] ? 'Modernization quiz' : 'Project form',
 	);
 	if ( ! empty( $_COOKIE['hubspotutk'] ) && preg_match( '/^[a-f0-9]{32}$/i', wp_unslash( $_COOKIE['hubspotutk'] ) ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- validated by the pattern
 		$context['hutk'] = wp_unslash( $_COOKIE['hubspotutk'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
