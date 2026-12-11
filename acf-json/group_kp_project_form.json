@@ -1,0 +1,386 @@
+{
+    "key": "group_kp_project_form",
+    "title": "Project form",
+    "fields": [
+        {
+            "key": "field_kp_pf_tab_after",
+            "label": "After someone sends it",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_kp_pf_after_submit",
+            "label": "After a successful submit",
+            "name": "kp_pf_after_submit",
+            "type": "radio",
+            "instructions": "\"Thank-you page\" keeps a Google Ads conversion that fires on the thank-you page view working. Switch to \"Confirmation in place\" once GTM fires the conversion on the generate_lead event.",
+            "required": 0,
+            "choices": {
+                "redirect": "Go to the thank-you page",
+                "inline": "Confirmation in place (no reload)"
+            },
+            "default_value": "redirect",
+            "layout": "vertical",
+            "return_format": "value",
+            "allow_null": 0,
+            "other_choice": 0,
+            "save_other_choice": 0
+        },
+        {
+            "key": "field_kp_pf_thanks_url",
+            "label": "Thank-you page",
+            "name": "kp_pf_thanks_url",
+            "type": "url",
+            "instructions": "Leave empty for /contact-thank-you/.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "https://keypressgroup.com/contact-thank-you/",
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_kp_pf_after_submit",
+                        "operator": "==",
+                        "value": "redirect"
+                    }
+                ]
+            ]
+        },
+        {
+            "key": "field_kp_pf_confirm_heading",
+            "label": "Confirmation heading",
+            "name": "kp_pf_confirm_heading",
+            "type": "text",
+            "instructions": "Shown in place after sending (and without JavaScript). Leave empty for the default.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "Thanks, we'll be in touch within one business day.",
+            "maxlength": 120,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_kp_pf_confirm_text",
+            "label": "Confirmation text",
+            "name": "kp_pf_confirm_text",
+            "type": "text",
+            "instructions": "Leave empty for the default.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "A U.S.-based engineer will reply.",
+            "maxlength": 200,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_kp_pf_tab_notify",
+            "label": "Notifications",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_kp_pf_notify_email",
+            "label": "Email new inquiries to",
+            "name": "kp_pf_notify_email",
+            "type": "text",
+            "instructions": "One or more addresses, separated by commas. Until this is saved, inquiries go to the site admin address. Save it empty to send no email (every inquiry is still stored under Leads, and sent to HubSpot).",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "sales@keypressgroup.com",
+            "maxlength": 300
+        },
+        {
+            "key": "field_kp_pf_hubspot_portal",
+            "label": "HubSpot portal ID",
+            "name": "kp_pf_hubspot_portal",
+            "type": "text",
+            "instructions": "Leave empty for 9491597.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "9491597",
+            "maxlength": 20,
+            "wrapper": {
+                "width": "30",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_kp_pf_hubspot_form",
+            "label": "HubSpot form ID",
+            "name": "kp_pf_hubspot_form",
+            "type": "text",
+            "instructions": "The form submissions are sent to. Leave empty for the current Contact form (5da62cb5-…). Its Last name, Company and \"How can we help?\" fields must not be required.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "5da62cb5-180f-4dfb-bab4-ac43d878e0ec",
+            "maxlength": 60,
+            "wrapper": {
+                "width": "70",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_kp_pf_tab_options",
+            "label": "Answer options",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_kp_pf_need_options",
+            "label": "What can we help with? (step 1, required)",
+            "name": "kp_pf_need_options",
+            "type": "repeater",
+            "instructions": "Visitors must pick one. The code is sent to Google Tag Manager as \"need\" with generate_lead, so Google Ads reports by it. Reword, reorder, add or remove options. Each option gets a code the first time it's saved (shown greyed out); the code never changes, so rewording an option keeps reports consistent. At least one option.",
+            "required": 0,
+            "layout": "table",
+            "min": 1,
+            "max": 8,
+            "collapsed": "",
+            "button_label": "Add option",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_kp_pf_opt_label_need",
+                    "label": "Option",
+                    "name": "label",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 1,
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": 60,
+                    "parent_repeater": "field_kp_pf_need_options",
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_kp_pf_opt_code_need",
+                    "label": "Code",
+                    "name": "code",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "default_value": "",
+                    "placeholder": "set on save",
+                    "maxlength": 30,
+                    "readonly": 1,
+                    "parent_repeater": "field_kp_pf_need_options",
+                    "wrapper": {
+                        "width": "22",
+                        "class": "",
+                        "id": ""
+                    }
+                }
+            ]
+        },
+        {
+            "key": "field_kp_pf_system_options",
+            "label": "What runs things today? (step 2, optional)",
+            "name": "kp_pf_system_options",
+            "type": "repeater",
+            "instructions": "Remove every option to leave this question out. Reword, reorder, add or remove options. Each option gets a code the first time it's saved (shown greyed out); the code never changes, so rewording an option keeps reports consistent.",
+            "required": 0,
+            "layout": "table",
+            "min": 0,
+            "max": 8,
+            "collapsed": "",
+            "button_label": "Add option",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_kp_pf_opt_label_system",
+                    "label": "Option",
+                    "name": "label",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 1,
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": 60,
+                    "parent_repeater": "field_kp_pf_system_options",
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_kp_pf_opt_code_system",
+                    "label": "Code",
+                    "name": "code",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "default_value": "",
+                    "placeholder": "set on save",
+                    "maxlength": 30,
+                    "readonly": 1,
+                    "parent_repeater": "field_kp_pf_system_options",
+                    "wrapper": {
+                        "width": "22",
+                        "class": "",
+                        "id": ""
+                    }
+                }
+            ]
+        },
+        {
+            "key": "field_kp_pf_timeline_options",
+            "label": "When would you like to start? (step 2, optional)",
+            "name": "kp_pf_timeline_options",
+            "type": "repeater",
+            "instructions": "Remove every option to leave this question out. Reword, reorder, add or remove options. Each option gets a code the first time it's saved (shown greyed out); the code never changes, so rewording an option keeps reports consistent.",
+            "required": 0,
+            "layout": "table",
+            "min": 0,
+            "max": 8,
+            "collapsed": "",
+            "button_label": "Add option",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_kp_pf_opt_label_timeline",
+                    "label": "Option",
+                    "name": "label",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 1,
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": 60,
+                    "parent_repeater": "field_kp_pf_timeline_options",
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_kp_pf_opt_code_timeline",
+                    "label": "Code",
+                    "name": "code",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "default_value": "",
+                    "placeholder": "set on save",
+                    "maxlength": 30,
+                    "readonly": 1,
+                    "parent_repeater": "field_kp_pf_timeline_options",
+                    "wrapper": {
+                        "width": "22",
+                        "class": "",
+                        "id": ""
+                    }
+                }
+            ]
+        },
+        {
+            "key": "field_kp_pf_tab_text",
+            "label": "Headings",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_kp_pf_step1_title",
+            "label": "Step 1 heading",
+            "name": "kp_pf_step1_title",
+            "type": "text",
+            "instructions": "Leave empty for the default.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "What can we help with?",
+            "maxlength": 80,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_kp_pf_step2_title",
+            "label": "Step 2 heading",
+            "name": "kp_pf_step2_title",
+            "type": "text",
+            "instructions": "Leave empty for the default.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "A little context",
+            "maxlength": 80,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_kp_pf_step3_title",
+            "label": "Step 3 heading",
+            "name": "kp_pf_step3_title",
+            "type": "text",
+            "instructions": "Leave empty for the default.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "Where should we reach you?",
+            "maxlength": 80,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_kp_pf_submit_label",
+            "label": "Send button",
+            "name": "kp_pf_submit_label",
+            "type": "text",
+            "instructions": "Leave empty for the default.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "Request a call",
+            "maxlength": 40,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "acf-options-site-options"
+            }
+        ]
+    ],
+    "menu_order": 30,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Spec 07: guided project form ([kp_project_form]).",
+    "show_in_rest": 0,
+    "modified": 1765800000
+}

@@ -53,7 +53,7 @@
             "label": "Discuss button link",
             "name": "kp_mbar_cta_url",
             "type": "url",
-            "instructions": "Leave empty to use the header button's link (Site Options > Header), which defaults to the Contact page.",
+            "instructions": "Leave empty to use the header button's link (Site Options > Header), which defaults to the project form on the Contact page (/contact/#start).",
             "required": 0,
             "default_value": "",
             "placeholder": "https://keypressgroup.com/contact/"
