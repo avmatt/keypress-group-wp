@@ -38,7 +38,7 @@
 	    <header id="kp-header" class="kp-header">
 	        <nav class="kp-header__bar navbar navbar-expand-lg navbar-light" aria-label="<?php esc_attr_e( 'Main', 'keypress' ); ?>">
 	            <div class="kp-header__inner">
-	                <a class="kp-header__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><span class="kp-header__logo"><?php esc_html_e( 'Keypress Software Development Group', 'keypress' ); ?></span></a>
+	                <a class="kp-header__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php get_template_part( 'template-parts/logo' ); ?></a>
 
 	                <button class="navbar-toggler kp-header__toggler" type="button" data-toggle="collapse" data-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="<?php esc_attr_e( 'Toggle navigation', 'keypress' ); ?>"><span class="navbar-toggler-icon"></span></button>
 
