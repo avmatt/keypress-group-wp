@@ -10,11 +10,12 @@
  *    technologies are never changed.
  * 3. Flush rewrite rules (the /case-studies/technology/<slug>/ archives) and
  *    W3 Total Cache.
- * 4. Results already published in three case studies' own text (see
- *    kp_migrate_08_results()): fill in the result number and label, only
- *    when the number is still empty. No other figures are filled in.
+ * 4. Figures taken from the case studies' own text (kp_migrate_08_results()),
+ *    only where the result number is still empty: three stated results, and
+ *    four placeholders (client size or scale, not a result) for the client
+ *    to confirm or replace. No figure is made up.
  * 5. Report the case studies that still need a result number, card headline
- *    or industry from the client.
+ *    or industry from the client, and the placeholders still in place.
  *
  * Idempotent.
  *
@@ -89,10 +90,11 @@ function kp_migrate_08( $dry_run = false ) {
 }
 
 /**
- * Result figures each case study already states in its own text, keyed by
- * slug. Only these; everything else comes from the client.
+ * Figures each case study already states in its own text, keyed by slug.
+ * `placeholder`: a size or scale figure rather than a result, shown until
+ * the client supplies a real result (the report lists them).
  *
- * @return array<string, array{number: string, label: string, source: string}>
+ * @return array<string, array{number: string, label: string, source: string, placeholder?: bool}>
  */
 function kp_migrate_08_results() {
 	return array(
@@ -110,6 +112,31 @@ function kp_migrate_08_results() {
 			'number' => '0',
 			'label'  => 'downtime during or after modernization',
 			'source' => '0 down time during or after modernization',
+		),
+		// Placeholders.
+		'custom-bi-software-helps-leadership-keep-pulse-on-organizational-performance' => array(
+			'number'      => '450+',
+			'label'       => 'clinics reporting from one BI app',
+			'source'      => 'managed over 450 audiology clinics … data from each of the 3 EMR systems',
+			'placeholder' => true,
+		),
+		'on-prem-data-warehouse-enables-organization-to-build-power-bi-dashboards' => array(
+			'number'      => '2',
+			'label'       => 'core systems joined in one data warehouse',
+			'source'      => '2 mission critical systems: an on prem ERP, and a custom LIMS application',
+			'placeholder' => true,
+		),
+		'rapid-development-of-a-telehealth-software-platform' => array(
+			'number'      => '200+',
+			'label'       => 'clinics moved to telehealth during COVID',
+			'source'      => 'operating 200+ clinics nationwide … when the COVID-19 Pandemic shuttered their clinics',
+			'placeholder' => true,
+		),
+		'improving-customer-experience-with-custom-software' => array(
+			'number'      => '100K+',
+			'label'       => "calls a year with the caller's account on screen",
+			'source'      => 'call centers receiving over 100K calls annually',
+			'placeholder' => true,
 		),
 	);
 }
@@ -135,7 +162,7 @@ function kp_migrate_08_fill_results( $dry_run ) {
 			continue;
 		}
 
-		WP_CLI::log( sprintf( 'Results: #%d gets "%s %s" (from its text: "%s").', $post->ID, $result['number'], $result['label'], $result['source'] ) );
+		WP_CLI::log( sprintf( 'Results: #%d gets "%s %s"%s (from its text: "%s").', $post->ID, $result['number'], $result['label'], empty( $result['placeholder'] ) ? '' : ' as a placeholder', $result['source'] ) );
 		$changed = true;
 
 		if ( $dry_run ) {
@@ -287,9 +314,19 @@ function kp_migrate_08_report() {
 		)
 	);
 
+	$placeholders = array();
+	foreach ( kp_migrate_08_results() as $slug => $result ) {
+		if ( ! empty( $result['placeholder'] ) ) {
+			$placeholders[ $slug ] = $result['number'];
+		}
+	}
+
 	$rows = array();
 	foreach ( $posts as $post ) {
 		$missing = array();
+		if ( isset( $placeholders[ $post->post_name ] ) && kp_case_study_text( $post->ID, 'kp_cs_result_number' ) === $placeholders[ $post->post_name ] ) {
+			$missing[] = 'real result (placeholder shown)';
+		}
 		foreach (
 			array(
 				'kp_cs_result_number' => 'result number',
@@ -312,7 +349,7 @@ function kp_migrate_08_report() {
 	}
 
 	if ( empty( $rows ) ) {
-		WP_CLI::log( 'Every published case study has its result, headline and industry.' );
+		WP_CLI::log( 'Every published case study has its result, headline and industry, and no placeholders are left.' );
 		return;
 	}
 

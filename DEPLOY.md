@@ -324,6 +324,15 @@ What it does:
   "~6x less manual labor in ticket processing", manual data entry "~40%
   reduction in manual labor", Strangler Fig modernization "0 downtime
   during or after modernization". The client should confirm these.
+- Also fills four **placeholders**: size or scale figures from the case
+  study text, not results. "450+ clinics reporting from one BI app" (BI for
+  the audiology retailer), "2 core systems joined in one data warehouse"
+  (Power BI data warehouse), "200+ clinics moved to telehealth during
+  COVID" (telehealth platform), "100K+ calls a year with the caller's
+  account on screen" (customer experience). The report lists them as
+  "real result (placeholder shown)" until someone replaces the number.
+  The client should replace them with real results, or confirm them as
+  they are (the 200+ label assumes every clinic used the platform).
 - Prints the published case studies that still miss a result number, label,
   card headline or industry. No other figures are filled in.
 
