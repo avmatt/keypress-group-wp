@@ -132,8 +132,9 @@ body { padding-top: var(--kp-header-h); }
 .kp-header--floating .kp-header__inner { min-height: var(--kp-island-row); padding: 0 var(--kp-island-pad); }
 
 /* --- Logo (spec 01: inline SVG, template-parts/logo.php) --- */
-/* Below the buttons and toggle, so the chevron slides out from behind them. */
+/* Below the menu, buttons and toggle, so the chevron slides out from behind them. */
 .kp-header__brand { display: block; margin-right: auto; line-height: 0; position: relative; z-index: 0; }
+.kp-header__menu,
 .kp-header__actions,
 .kp-header__toggler { position: relative; z-index: 1; }
 /*
@@ -151,7 +152,7 @@ body { padding-top: var(--kp-header-h); }
 .kp-header__brand .kp-logo { overflow: visible; } /* beats Bootstrap's svg:not(:root) { overflow: hidden } */
 /* First view of a session: hidden until kp-logo.js renders frame 0 (see template-parts/logo.php).
    Only the drawing groups: hiding the clip paths in <defs> would empty them. */
-.kp-logo-pending .kp-logo > g { visibility: hidden; }
+.kp-logo-pending .kp-header__brand .kp-logo > g { visibility: hidden; }
 .kp-logo__word { fill: var(--kp-navy, #002649); }
 .kp-logo__tag { fill: #000; }
 
