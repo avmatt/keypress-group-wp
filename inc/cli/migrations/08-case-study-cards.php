@@ -10,8 +10,11 @@
  *    technologies are never changed.
  * 3. Flush rewrite rules (the /case-studies/technology/<slug>/ archives) and
  *    W3 Total Cache.
- * 4. Report the case studies that still need a result number, card headline
- *    or industry from the client. No figures are ever filled in.
+ * 4. Results already published in three case studies' own text (see
+ *    kp_migrate_08_results()): fill in the result number and label, only
+ *    when the number is still empty. No other figures are filled in.
+ * 5. Report the case studies that still need a result number, card headline
+ *    or industry from the client.
  *
  * Idempotent.
  *
@@ -70,6 +73,7 @@ function kp_migrate_08( $dry_run = false ) {
 
 	$changed = kp_migrate_08_terms( $dry_run );
 	$changed = kp_migrate_08_assign( $dry_run ) || $changed;
+	$changed = kp_migrate_08_fill_results( $dry_run ) || $changed;
 
 	if ( ! $dry_run ) {
 		flush_rewrite_rules( false );
@@ -82,6 +86,76 @@ function kp_migrate_08( $dry_run = false ) {
 	}
 
 	kp_migrate_08_report();
+}
+
+/**
+ * Result figures each case study already states in its own text, keyed by
+ * slug. Only these; everything else comes from the client.
+ *
+ * @return array<string, array{number: string, label: string, source: string}>
+ */
+function kp_migrate_08_results() {
+	return array(
+		'custom-software-business-process-automation-ticket-processing' => array(
+			'number' => '~6x',
+			'label'  => 'less manual labor in ticket processing',
+			'source' => 'Custom software reduces manual labor by ~6x',
+		),
+		'business-process-automation-software-manual-data-entry-3rd-party-integration' => array(
+			'number' => '~40%',
+			'label'  => 'reduction in manual labor',
+			'source' => 'Manual labor reduction of ~40%',
+		),
+		'in-place-modernization-strangler-fig-of-mission-critical-legacy-software' => array(
+			'number' => '0',
+			'label'  => 'downtime during or after modernization',
+			'source' => '0 down time during or after modernization',
+		),
+	);
+}
+
+/**
+ * Fill in those results where the result number is still empty.
+ *
+ * @param bool $dry_run Report only.
+ * @return bool Whether something changed (or would change).
+ */
+function kp_migrate_08_fill_results( $dry_run ) {
+	$changed = false;
+
+	foreach ( kp_migrate_08_results() as $slug => $result ) {
+		$post = get_page_by_path( $slug, OBJECT, KP_CASE_STUDY_TYPE );
+		if ( ! $post ) {
+			WP_CLI::warning( "Results: no case study with the slug \"{$slug}\"; skipped." );
+			continue;
+		}
+
+		if ( '' !== kp_case_study_text( $post->ID, 'kp_cs_result_number' ) ) {
+			WP_CLI::log( "Results: #{$post->ID} already has a result number; left alone." );
+			continue;
+		}
+
+		WP_CLI::log( sprintf( 'Results: #%d gets "%s %s" (from its text: "%s").', $post->ID, $result['number'], $result['label'], $result['source'] ) );
+		$changed = true;
+
+		if ( $dry_run ) {
+			continue;
+		}
+
+		if ( function_exists( 'update_field' ) ) {
+			update_field( 'field_kp_cs_result_number', $result['number'], $post->ID );
+			if ( '' === kp_case_study_text( $post->ID, 'kp_cs_result_label' ) ) {
+				update_field( 'field_kp_cs_result_label', $result['label'], $post->ID );
+			}
+		} else {
+			update_post_meta( $post->ID, 'kp_cs_result_number', $result['number'] );
+			if ( '' === kp_case_study_text( $post->ID, 'kp_cs_result_label' ) ) {
+				update_post_meta( $post->ID, 'kp_cs_result_label', $result['label'] );
+			}
+		}
+	}
+
+	return $changed;
 }
 
 /**
