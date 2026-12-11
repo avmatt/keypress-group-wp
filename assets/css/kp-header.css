@@ -12,7 +12,6 @@
     --kp-header-dur: .45s;
     --kp-header-line: #dde3ea;
     --kp-header-ink: var(--kp-navy, #002649);
-    --kp-header-muted: #4a5663; /* 7.6:1 on white */
 
     --kp-logo-w: 220px;  /* logo is 634x100 */
     --kp-row-h: 42px;    /* content row inside the bar */
@@ -25,7 +24,10 @@
     --kp-island-pad: 8px;    /* padding inside it, same on all sides */
     --kp-island-max: 1320px; /* widest the island gets */
     --kp-bar-px: 16px;       /* side padding of the full-width bar */
+
+    --kp-header-top: 0px;    /* space above the header (the admin bar) */
 }
+body.admin-bar { --kp-header-top: var(--wp-admin--admin-bar--height, 32px); }
 @media (min-width: 576px) {
     :root { --kp-logo-w: 260px; --kp-island-top: 16px; --kp-island-side: 20px; --kp-island-pad: 10px; --kp-bar-px: 24px; }
 }
@@ -51,16 +53,22 @@ body { padding-top: var(--kp-header-h); }
 /* --- Wrapper: fixed, transparent, full width --- */
 .kp-header {
     position: fixed;
-    top: 0;
+    top: var(--kp-header-top);
     left: 0;
     right: 0;
     z-index: 1030;
     pointer-events: none;
     transition: top var(--kp-header-dur) var(--kp-ease-out);
 }
-body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 @media (max-width: 600px) {
-    /* The admin bar scrolls away at this width. */
+    /*
+     * At this width the admin bar scrolls away with the page. The top-state
+     * header scrolls with it, and the header only floats (fixed, at 0) once
+     * the admin bar is gone.
+     */
+    body.admin-bar .kp-header-sentinel { top: calc(24px + var(--kp-header-top)); }
+    body.admin-bar.js-enabled .kp-header { transition: none; }
+    body.admin-bar.js-enabled .kp-header:not(.kp-header--floating) { position: absolute; }
     body.admin-bar .kp-header--floating { top: 0; }
 }
 
@@ -162,8 +170,7 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 .kp-header__nav .dropdown-item:active { background-color: var(--kp-navy, #002649); color: #fff; }
 
 /* --- Actions --- */
-.kp-header__actions { display: flex; align-items: center; gap: 16px; }
-.kp-header__actions { gap: 10px; }
+.kp-header__actions { display: flex; align-items: center; gap: 10px; }
 
 /*
  * Secondary button: outlined, lighter than the main button. Headset icon plus
@@ -194,7 +201,7 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
     grid-template-columns: 1fr;
     transition: grid-template-columns var(--kp-header-dur) var(--kp-ease-out), opacity var(--kp-header-dur) var(--kp-ease-out);
 }
-.kp-header__remote-label > span { min-width: 0; overflow: hidden; }
+.kp-header__remote-label > span { min-width: 0; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
 /* Icon-only: square, same height as the main button (22.5px line + 16px). */
 .kp-header--floating .kp-header__actions .kp-header__remote { --kp-remote-px: calc((38.5px - 18px) / 2 - 1px); column-gap: 0; }
 .kp-header--floating .kp-header__actions .kp-header__remote-label { grid-template-columns: 0fr; opacity: 0; }
@@ -216,6 +223,10 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
     font-weight: 600;
     line-height: 1.5;
     white-space: nowrap;
+    /* Editable label: never let a long one break the bar. */
+    max-width: 16em;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .kp-header__cta.btn:hover,
 .kp-header__cta.btn:focus { background-color: #0b3d6e; color: #fff; }
@@ -240,8 +251,8 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 .kp-header__bar.navbar-light .kp-header__nav--extra .kp-header__menu-cta:focus { background-color: #0b3d6e; color: #fff; }
 
 /* --- Focus --- */
-.kp-header a:focus,
-.kp-header button:focus { outline: none; }
+.kp-header a:focus:not(:focus-visible),
+.kp-header button:focus:not(:focus-visible) { outline: none; }
 .kp-header a:focus-visible,
 .kp-header button:focus-visible,
 .kp-header .btn:focus-visible {
@@ -258,10 +269,19 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 /* Collapsed: logo, actions, toggle on one row; the menu drops below. */
 @media (max-width: 991.98px) {
     .kp-header__brand { order: 0; }
-    .kp-header__actions { order: 1; margin-left: auto; }
-    .kp-header__toggler { order: 2; margin-left: 12px; padding: .25rem .5rem; border-color: var(--kp-header-line); }
+    /* Basis 0 + min-width 0: a long button label shrinks (ellipsis)
+       instead of wrapping the row and growing the header. */
+    .kp-header__brand { flex: none; }
+    .kp-header__actions { order: 1; flex: 1 1 0; min-width: 0; justify-content: flex-end; margin-left: 12px; }
+    .kp-header__cta.btn { max-width: min(100%, 16em); }
+    .kp-header__toggler { order: 2; flex: none; margin-left: 12px; padding: .25rem .5rem; border-color: var(--kp-header-line); }
     .kp-header__menu { order: 3; flex-basis: 100%; }
-    .kp-header__menu.show { max-height: calc(100vh - var(--kp-header-h) - 20px); overflow-y: auto; }
+    .kp-header__menu.show {
+        --kp-menu-max: calc(var(--kp-header-top) + var(--kp-header-h) + var(--kp-island-top) + 2 * var(--kp-island-pad) + 24px);
+        max-height: calc(100vh - var(--kp-menu-max));
+        max-height: calc(100dvh - var(--kp-menu-max));
+        overflow-y: auto;
+    }
     .kp-header__actions .kp-header__remote { display: none; }
     .kp-header__nav .nav-link { padding: .6rem 0; }
     .kp-header__nav:first-child { margin-top: 8px; border-top: 1px solid var(--kp-header-line); }
