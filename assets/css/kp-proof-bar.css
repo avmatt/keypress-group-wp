@@ -22,7 +22,9 @@
 
 .kp-proof__list {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* One equal column per item, so 1–3 items don't leave empty columns. */
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     margin: 0 auto;
     padding: 0;
     list-style: none;
@@ -80,6 +82,19 @@
     white-space: nowrap;
 }
 
+/* Bootstrap's .sr-only, repeated for the block editor, which has no Bootstrap. */
+.kp-proof .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .kp-proof__sub {
     margin-top: 2px;
     font-size: 0.875rem;
@@ -91,6 +106,7 @@
 /* 2×2 */
 @media (max-width: 991.98px) {
     .kp-proof__list {
+        grid-auto-flow: row;
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 

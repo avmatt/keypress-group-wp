@@ -16,7 +16,7 @@
  *
  * The counting element should be aria-hidden with the final value in
  * visually hidden text next to it, be inline-block, and use tabular numbers;
- * the script fixes its width at the final value's width.
+ * the script fixes its width at the final value's width while it counts.
  *
  * No-JS, no IntersectionObserver or prefers-reduced-motion: the final
  * numbers simply stay as they are.
@@ -65,7 +65,7 @@
 		el.style.width = '';
 		var width = el.getBoundingClientRect().width;
 		if (width) {
-			el.style.width = Math.ceil(width) + 'px';
+			el.style.width = width + 'px'; // exact, not rounded: rounding nudges the text after it
 		}
 	}
 
@@ -102,6 +102,9 @@
 				window.requestAnimationFrame(frame);
 			} else {
 				el.textContent = final; // exactly what the server rendered
+				// Release the lock so the width follows later font or size
+				// changes (web font swap, breakpoint, zoom).
+				el.style.width = '';
 			}
 		}
 
@@ -133,21 +136,6 @@
 				groups[i].push(el);
 			}
 		});
-
-		// Reserve the counting width up front, once the web font is in, so it
-		// doesn't change when counting starts (count() locks it again anyway).
-		var lockAll = function () {
-			Array.prototype.forEach.call(numbers, function (el) {
-				if (!el.kpCounted) {
-					lockWidth(el);
-				}
-			});
-		};
-		if (document.fonts && document.fonts.ready) {
-			document.fonts.ready.then(lockAll);
-		} else {
-			lockAll();
-		}
 
 		var io = new IntersectionObserver(function (entries) {
 			entries.forEach(function (entry) {
