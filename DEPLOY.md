@@ -690,7 +690,9 @@ No migration needed:
 - **Inline project form:** in page content, a Buttons block whose buttons
   all go to /contact/ (the "Yes, let's talk" buttons on 38 case studies,
   articles and pages) shows the project form instead, once per page. The
-  closing band holds the form too. The header, mobile bar and hero
+  closing band holds the form too; below content that ends with the
+  inline form there's no band, and where the form is mid-page (ERP, MS
+  Access, .NET: an FAQ follows) the band keeps its buttons. The header, mobile bar and hero
   "Discuss Your Project" buttons jump to the form on the page when there
   is one. Contact is unchanged.
 - **Home page articles:** compact cards (small photo, title, topic, date),
@@ -709,7 +711,9 @@ No migration needed:
 - Site Options > Closing call to action > **Show the project form in the
   band**: on by default; off brings back the two buttons.
 - Case studies: an **Excerpt** gives the featured card a better summary,
-  and a **Client quote** shows over the photo.
+  and a **Client quote** shows over the photo. Recommended: an Excerpt on
+  the newest case study (Custom BI Software Helps Leadership…), which
+  leads the home page and /case-studies/ (marketing to write it).
 
 **After deploying:** purge W3 Total Cache.
 

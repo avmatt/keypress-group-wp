@@ -8,7 +8,10 @@
  *   is drawn as the project form instead. The sentence above it stays as
  *   the lead-in. Nothing changes in the database. To keep a button as a
  *   button, give its Buttons block the CSS class `kp-keep-button`.
- * - The closing band (inc/site-cta.php) holds the form too.
+ * - The closing band (inc/site-cta.php) holds the form too. Where the form
+ *   is already near the end of the content the band is left out; where it
+ *   is mid-page (a service page with an FAQ below it) the band stays, with
+ *   its buttons, so the page still ends with a way to get in touch.
  * - Header, mobile bar and hero buttons (links to /contact/#start) jump to
  *   the form on the page when there is one (kp-project-form.js).
  *
@@ -33,7 +36,10 @@ function kp_inline_form_is_contact_url( $url ) {
 		return false;
 	}
 	$host = wp_parse_url( $url, PHP_URL_HOST );
-	if ( $host && wp_parse_url( home_url(), PHP_URL_HOST ) !== $host ) {
+	$bare = function ( $h ) {
+		return preg_replace( '/^www\./', '', strtolower( (string) $h ) );
+	};
+	if ( $host && $bare( wp_parse_url( home_url(), PHP_URL_HOST ) ) !== $bare( $host ) ) {
 		return false;
 	}
 	$path = (string) wp_parse_url( $url, PHP_URL_PATH );
@@ -81,21 +87,67 @@ function kp_inline_form_enabled() {
 }
 
 /**
- * Does a post's content have a Buttons block that will become the form?
+ * Has the form been drawn in this page's content (kp_inline_form_render_buttons)?
  *
- * @param WP_Post $post Post.
+ * @param bool|null $set Internal: mark it drawn.
  * @return bool
  */
-function kp_inline_form_in_content( $post ) {
-	$walk = function ( $blocks ) use ( &$walk ) {
+function kp_inline_form_rendered( $set = null ) {
+	static $rendered = false;
+	if ( true === $set ) {
+		$rendered = true;
+	}
+	return $rendered;
+}
+
+/**
+ * How much text follows the first qualifying Buttons block in the post's
+ * content, in reading order (characters, tags stripped)? -1 when there is
+ * none.
+ *
+ * @param WP_Post $post Post.
+ * @return int
+ */
+function kp_inline_form_text_after( $post ) {
+	$after = -1;
+	$count = function ( $html ) {
+		return strlen( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) $html ) ) ) );
+	};
+	$walk  = function ( $blocks ) use ( &$walk, &$after, $count ) {
 		foreach ( $blocks as $block ) {
-			if ( kp_inline_form_is_contact_buttons( $block ) || ( $block['innerBlocks'] && $walk( $block['innerBlocks'] ) ) ) {
-				return true;
+			if ( $after < 0 && kp_inline_form_is_contact_buttons( $block ) ) {
+				$after = 0;
+				continue;
+			}
+			// innerContent: the block's own markup, null where an inner block goes.
+			$inner = 0;
+			foreach ( $block['innerContent'] as $chunk ) {
+				if ( null === $chunk ) {
+					$walk( array( $block['innerBlocks'][ $inner++ ] ) );
+				} elseif ( $after >= 0 ) {
+					$after += $count( $chunk );
+				}
 			}
 		}
-		return false;
 	};
-	return $walk( parse_blocks( $post->post_content ) );
+	$walk( parse_blocks( $post->post_content ) );
+	return $after;
+}
+
+/**
+ * Is the inline form close enough to the end of the content to stand in
+ * for the closing band? A list of related posts below it is fine; an FAQ
+ * isn't.
+ *
+ * @return bool
+ */
+function kp_inline_form_ends_page() {
+	if ( ! kp_inline_form_rendered() ) {
+		return false;
+	}
+	$post  = get_post( get_queried_object_id() );
+	$after = $post ? kp_inline_form_text_after( $post ) : -1;
+	return $after >= 0 && $after <= (int) apply_filters( 'kp_inline_form_end_chars', 600 );
 }
 
 /**
@@ -115,24 +167,32 @@ function kp_inline_form_render_buttons( $html, $block ) {
 		return $html;
 	}
 	$done = true;
+	kp_inline_form_rendered( true );
 
 	return '<div class="kp-inline-form">' . do_shortcode( '[kp_project_form]' ) . '</div>';
 }
 add_filter( 'render_block', 'kp_inline_form_render_buttons', 10, 2 );
 
 /**
- * No closing band (with its own form) below content that already ends in one.
+ * No closing band below content that already ends with the form. The band
+ * runs in the footer, after the content, so the render flag is set by then.
  *
  * @param bool $show Show the band.
  * @return bool
  */
 function kp_inline_form_hide_band( $show ) {
-	if ( $show && kp_inline_form_enabled() ) {
-		$post = get_post( get_queried_object_id() );
-		if ( $post && kp_inline_form_in_content( $post ) ) {
-			return false;
-		}
-	}
-	return $show;
+	return $show && ! kp_inline_form_ends_page();
 }
 add_filter( 'kp_cta_band_show', 'kp_inline_form_hide_band' );
+
+/**
+ * The form is already on the page (mid-content): the band keeps its
+ * buttons, and its primary button jumps to the form (kp-project-form.js).
+ *
+ * @param bool $form The band holds the form.
+ * @return bool
+ */
+function kp_inline_form_band_buttons( $form ) {
+	return $form && ! kp_inline_form_rendered();
+}
+add_filter( 'kp_cta_band_has_form', 'kp_inline_form_band_buttons' );

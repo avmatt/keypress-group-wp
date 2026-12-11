@@ -136,7 +136,7 @@ function kp_cta_band_should_show() {
 function kp_cta_band_has_form() {
 	$raw = get_option( 'options_kp_cta_band_form', false );
 	$on  = false === $raw || '' === $raw || (bool) $raw;
-	return $on && shortcode_exists( 'kp_project_form' );
+	return (bool) apply_filters( 'kp_cta_band_has_form', $on && shortcode_exists( 'kp_project_form' ) );
 }
 
 /**
