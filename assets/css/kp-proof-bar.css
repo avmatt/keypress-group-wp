@@ -3,19 +3,20 @@
  * Four columns with thin dividers; 2×2 below 768px.
  * Full width like the home page's other sections: inside .entry-content the
  * alignfull class gives it the viewport width (style.css). Side padding
- * grows with the screen: 20px on phones, up to 64px on wide screens.
+ * grows with the screen: 20px on phones, up to 64px on wide screens. The
+ * bottom rule sits on the list so it is inset by the same padding.
  */
 
 .kp-proof {
-    padding: 28px clamp(20px, 5vw, 64px);
-    border-bottom: 1px solid #dfe4ea;
+    padding: 28px clamp(20px, 5vw, 64px) 0;
 }
 
 .kp-proof__list {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
-    padding: 0;
+    padding: 0 0 28px;
+    border-bottom: 1px solid #dfe4ea;
     list-style: none;
 }
 
@@ -59,10 +60,10 @@
 @media (max-width: 767.98px) {
     .kp-proof {
         padding-top: 24px;
-        padding-bottom: 24px;
     }
 
     .kp-proof__list {
+        padding-bottom: 24px;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         row-gap: 20px;
     }
