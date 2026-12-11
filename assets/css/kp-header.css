@@ -201,7 +201,7 @@ body { padding-top: var(--kp-header-h); }
     grid-template-columns: 1fr;
     transition: grid-template-columns var(--kp-header-dur) var(--kp-ease-out), opacity var(--kp-header-dur) var(--kp-ease-out);
 }
-.kp-header__remote-label > span { min-width: 0; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
+.kp-header__remote-label > span { min-width: 0; max-width: 12em; overflow: hidden; } /* clipped, not ellipsis: an ellipsis would flash mid-animation */
 /* Icon-only: square, same height as the main button (22.5px line + 16px). */
 .kp-header--floating .kp-header__actions .kp-header__remote { --kp-remote-px: calc((38.5px - 18px) / 2 - 1px); column-gap: 0; }
 .kp-header--floating .kp-header__actions .kp-header__remote-label { grid-template-columns: 0fr; opacity: 0; }
