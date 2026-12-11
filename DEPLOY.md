@@ -696,7 +696,10 @@ No migration needed:
 - **Home page articles:** compact cards (small photo, title, topic, date),
   two by two for four articles, with "View all articles" beside the
   section heading.
-- **Quiz:** the A/B/C letters show from the first question.
+- **Quiz:** the A/B/C letters show from the first question. The home
+  page quiz card's result opens on the quiz page
+  (/modernization-quiz/?from=hero&a=…), where there is room for it;
+  `kp_quiz_complete` fires there, once.
 
 **Content entered by hand (optional)**
 

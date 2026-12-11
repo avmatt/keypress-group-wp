@@ -343,6 +343,8 @@ function kp_quiz_enqueue() {
 		'tokenUrl'    => admin_url( 'admin-ajax.php?action=kp_quiz_token' ),
 		'completeUrl' => admin_url( 'admin-ajax.php' ),
 		'postUrl'     => admin_url( 'admin-post.php' ),
+		// The hero card's result opens on the quiz page (kp-quiz.js).
+		'resultUrl'   => function_exists( 'kp_quiz_page_url' ) ? kp_quiz_page_url() : '',
 	);
 
 	wp_add_inline_script( 'kp-quiz', 'window.kpQuizConfig = ' . wp_json_encode( $data ) . ';', 'before' );
