@@ -43,8 +43,8 @@
 
     .kp-mbar {
         position: fixed;
-        left: var(--kp-mbar-side);
-        right: var(--kp-mbar-side);
+        left: calc(var(--kp-mbar-side) + env(safe-area-inset-left, 0px));
+        right: calc(var(--kp-mbar-side) + env(safe-area-inset-right, 0px));
         bottom: var(--kp-mbar-bottom);
         z-index: 1020; /* under the header (1030) */
         display: grid;
