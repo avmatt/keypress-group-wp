@@ -9,14 +9,16 @@
  *    starter on service pages) and a case study result. The Cover's markup
  *    is kept in post meta `_kp_pre_hero_cover` (and WordPress keeps a
  *    revision) so it can be put back.
- * 2. Turns on "Hide the closing call to action" on pages that already end
- *    with their own call to action.
+ * 2. Turns on "Hide the closing call to action" on every page, article and
+ *    case study whose content already ends with its own call to action: a
+ *    button to the Contact page in its last block.
  * 3. Creates the "Footer legal" menu (Privacy Policy, Terms of Use) in the
  *    new `legal` location and takes those two links out of the footer menu.
- * 4. Sections and tables with the brand blue (#4d93d8) as background get the
- *    action blue (#1f5fbf) instead: white text on the brand blue is 3.2:1,
- *    on the action blue 6.3:1. The block comment and its HTML change
- *    together, so the blocks stay valid.
+ * 4. Sections with the brand blue (#4d93d8) as background and white or light
+ *    grey text get the action blue (#1f5fbf): that text is 3.2:1 on the brand
+ *    blue, 6.3:1 on the action blue. Sections with dark text keep the brand
+ *    blue (4.8:1; it would be 2.5:1 on the action blue). The block comment
+ *    and its HTML change together, so the blocks stay valid.
  *
  * Idempotent: a page whose first block is already the Hero is left alone,
  * an existing legal menu is kept.
@@ -89,19 +91,16 @@ function kp_migrate_11_pages() {
 		'azure-development-and-consulting'                 => $starter + array(
 			'sub'        => 'Build, move and run your business applications and data on Microsoft Azure.',
 			'case_study' => 'rapid-development-of-a-telehealth-software-platform',
-			'hide_cta'   => true,
 		),
 		'sql-development'                                  => $starter + array(
 			'sub'        => 'Database design, performance tuning, reporting and migrations to SQL Server, from developers who build on it every day.',
 			'system'     => 'dotnet',
 			'case_study' => 'on-prem-data-warehouse-enables-organization-to-build-power-bi-dashboards',
-			'hide_cta'   => true,
 		),
 		'microsoft-development-and-consulting'             => $starter + array(
 			'title'      => 'Microsoft Consulting: Software Development on the Microsoft Stack',
 			'sub'        => 'Custom applications, databases and integrations built on .NET, SQL Server, Azure and Power BI.',
 			'case_study' => 'custom-bi-software-helps-leadership-keep-pulse-on-organizational-performance',
-			'hide_cta'   => true,
 		),
 		'case-studies'                                     => array(
 			'sub'            => 'Real projects for real businesses: what was getting in the way, what we built, and what changed.',
@@ -125,6 +124,7 @@ function kp_migrate_11( $dry_run = false ) {
 	foreach ( kp_migrate_11_pages() as $path => $config ) {
 		$changed = kp_migrate_11_hero( $path, $config, $dry_run ) || $changed;
 	}
+	$changed = kp_migrate_11_hide_band_after_cta( $dry_run ) || $changed;
 	$changed = kp_migrate_11_legal_menu( $dry_run ) || $changed;
 	$changed = kp_migrate_11_section_blue( $dry_run ) || $changed;
 
@@ -236,7 +236,7 @@ function kp_migrate_11_hero( $path, $config, $dry_run ) {
 	foreach ( $blocks as $i => $block ) {
 		if ( 'acf/kp-hero' === $block['blockName'] ) {
 			WP_CLI::log( "{$label} (#{$page->ID}): hero already in place." );
-			return kp_migrate_11_hide_cta( $page, $config, $dry_run );
+			return false;
 		}
 		if ( 'core/cover' === $block['blockName'] ) {
 			$index = $i;
@@ -282,7 +282,6 @@ function kp_migrate_11_hero( $path, $config, $dry_run ) {
 	WP_CLI::log( sprintf( '%s (#%d): Cover -> Hero "%s%s" (card: %s).', $label, $page->ID, $title, '' !== $fields['highlight'] ? ' ' . $fields['highlight'] : '', $fields['card'] ) );
 
 	if ( $dry_run ) {
-		kp_migrate_11_hide_cta( $page, $config, true );
 		return true;
 	}
 
@@ -311,28 +310,81 @@ function kp_migrate_11_hero( $path, $config, $dry_run ) {
 		return false;
 	}
 
-	kp_migrate_11_hide_cta( get_post( $page->ID ), $config, false );
 	return true;
 }
 
 /**
- * Turn on "Hide the closing call to action" where the table says so.
+ * Turn on "Hide the closing call to action" where the content already ends
+ * with its own: the last block (spacers and empty paragraphs aside) holds a
+ * button that links to the Contact page.
  *
- * @param WP_Post $page    Page.
- * @param array   $config  Hero content.
- * @param bool    $dry_run Report only.
- * @return bool Whether it changed (or would).
+ * @param bool $dry_run Report only.
+ * @return bool Whether something changed (or would).
  */
-function kp_migrate_11_hide_cta( $page, $config, $dry_run ) {
-	if ( empty( $config['hide_cta'] ) || get_post_meta( $page->ID, 'kp_hide_cta_band', true ) ) {
+function kp_migrate_11_hide_band_after_cta( $dry_run ) {
+	$posts = get_posts(
+		array(
+			'post_type'      => array( 'page', 'article', 'case-study' ),
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- one-off CLI migration.
+				array(
+					'key'     => 'kp_hide_cta_band',
+					'compare' => 'NOT EXISTS',
+				),
+			),
+		)
+	);
+
+	$changed = false;
+	foreach ( $posts as $post ) {
+		$last = null;
+		foreach ( parse_blocks( $post->post_content ) as $block ) {
+			if ( ! $block['blockName'] || 'core/spacer' === $block['blockName'] ) {
+				continue;
+			}
+			if ( 'core/paragraph' === $block['blockName'] && '' === trim( wp_strip_all_tags( $block['innerHTML'] ) ) ) {
+				continue;
+			}
+			$last = $block;
+		}
+		if ( ! $last || ! kp_migrate_11_links_to_contact( render_block( $last ) ) ) {
+			continue;
+		}
+
+		WP_CLI::log( sprintf( 'Hiding the closing call to action on #%d %s/%s: it ends with its own.', $post->ID, $post->post_type, $post->post_name ) );
+		$changed = true;
+		if ( ! $dry_run ) {
+			update_post_meta( $post->ID, 'kp_hide_cta_band', 1 );
+			update_post_meta( $post->ID, '_kp_hide_cta_band', 'field_kp_hide_cta_band' );
+		}
+	}
+
+	if ( ! $changed ) {
+		WP_CLI::log( 'Closing call to action: no more pages to hide it on.' );
+	}
+	return $changed;
+}
+
+/**
+ * Does this HTML hold a button that links to the Contact page?
+ *
+ * @param string $html Rendered block.
+ * @return bool
+ */
+function kp_migrate_11_links_to_contact( $html ) {
+	if ( false === strpos( $html, 'wp-block-button__link' ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
 		return false;
 	}
-	WP_CLI::log( "  #{$page->ID}: hiding the closing call to action (the page ends with its own)." );
-	if ( ! $dry_run ) {
-		update_post_meta( $page->ID, 'kp_hide_cta_band', 1 );
-		update_post_meta( $page->ID, '_kp_hide_cta_band', 'field_kp_hide_cta_band' );
+	$tags = new WP_HTML_Tag_Processor( $html );
+	while ( $tags->next_tag( 'a' ) ) {
+		$class = (string) $tags->get_attribute( 'class' );
+		$path  = (string) wp_parse_url( (string) $tags->get_attribute( 'href' ), PHP_URL_PATH );
+		if ( false !== strpos( $class, 'wp-block-button__link' ) && 0 === strpos( trailingslashit( $path ), '/contact/' ) ) {
+			return true;
+		}
 	}
-	return true;
+	return false;
 }
 
 /**
@@ -410,16 +462,18 @@ function kp_migrate_11_legal_menu( $dry_run ) {
 }
 
 /**
- * Brand-blue section backgrounds -> action blue.
+ * Brand-blue section backgrounds -> action blue, only where the text is light.
+ *
+ * White or light grey text on the brand blue is 3.2:1 (fails AA); on the
+ * action blue it is 6.3:1. Dark text is the other way round (4.8:1 on the
+ * brand blue, 2.5:1 on the action blue), so blocks without a light text
+ * colour keep the brand blue.
  *
  * @param bool $dry_run Report only.
  * @return bool Whether something changed (or would).
  */
 function kp_migrate_11_section_blue( $dry_run ) {
 	global $wpdb;
-
-	$from = array( '"background":"#4d93d8"', 'background-color:#4d93d8' );
-	$to   = array( '"background":"#1f5fbf"', 'background-color:#1f5fbf' );
 
 	$ids = $wpdb->get_col(
 		"SELECT ID FROM {$wpdb->posts}
@@ -430,13 +484,12 @@ function kp_migrate_11_section_blue( $dry_run ) {
 
 	$changed = false;
 	foreach ( $ids as $id ) {
-		$content = get_post_field( 'post_content', (int) $id, 'raw' );
-		$new     = str_ireplace( $from, $to, $content );
-		if ( $new === $content ) {
+		$count   = 0;
+		$blocks  = kp_migrate_11_recolour_blocks( parse_blocks( get_post_field( 'post_content', (int) $id, 'raw' ) ), $count );
+		if ( ! $count ) {
 			continue;
 		}
-		$count = substr_count( strtolower( $content ), '#4d93d8' ) - substr_count( strtolower( $new ), '#4d93d8' );
-		WP_CLI::log( sprintf( 'Brand-blue backgrounds -> action blue: #%d %s (%d).', $id, get_post_field( 'post_name', (int) $id ), $count ) );
+		WP_CLI::log( sprintf( 'Brand-blue backgrounds with light text -> action blue: #%d %s (%d).', $id, get_post_field( 'post_name', (int) $id ), $count ) );
 		$changed = true;
 		if ( $dry_run ) {
 			continue;
@@ -445,14 +498,57 @@ function kp_migrate_11_section_blue( $dry_run ) {
 		wp_update_post(
 			array(
 				'ID'           => (int) $id,
-				'post_content' => wp_slash( $new ),
+				'post_content' => wp_slash( serialize_blocks( $blocks ) ),
 			)
 		);
 		kses_init_filters();
 	}
 
 	if ( ! $changed ) {
-		WP_CLI::log( 'Brand-blue backgrounds: none left.' );
+		WP_CLI::log( 'Brand-blue backgrounds with light text: none left.' );
 	}
 	return $changed;
+}
+
+/**
+ * Does a block set a light text colour (white or light grey)?
+ *
+ * @param array $attrs Block attributes.
+ * @return bool
+ */
+function kp_migrate_11_has_light_text( $attrs ) {
+	if ( isset( $attrs['textColor'] ) && in_array( $attrs['textColor'], array( 'white', 'light-gray' ), true ) ) {
+		return true;
+	}
+	$text = isset( $attrs['style']['color']['text'] ) ? strtolower( (string) $attrs['style']['color']['text'] ) : '';
+	return in_array( $text, array( '#fff', '#ffffff', '#f8f9fa', 'white' ), true );
+}
+
+/**
+ * Walk the blocks; recolour those with the brand blue background and light
+ * text, in the comment attributes and the block's own HTML together.
+ *
+ * @param array $blocks Parsed blocks.
+ * @param int   $count  Incremented per recoloured block.
+ * @return array
+ */
+function kp_migrate_11_recolour_blocks( $blocks, &$count ) {
+	foreach ( $blocks as $i => $block ) {
+		$bg = isset( $block['attrs']['style']['color']['background'] ) ? strtolower( (string) $block['attrs']['style']['color']['background'] ) : '';
+		if ( '#4d93d8' === $bg && kp_migrate_11_has_light_text( $block['attrs'] ) ) {
+			$block['attrs']['style']['color']['background'] = '#1f5fbf';
+			foreach ( $block['innerContent'] as $k => $chunk ) {
+				if ( is_string( $chunk ) ) {
+					$block['innerContent'][ $k ] = str_ireplace( 'background-color:#4d93d8', 'background-color:#1f5fbf', $chunk );
+				}
+			}
+			$block['innerHTML'] = str_ireplace( 'background-color:#4d93d8', 'background-color:#1f5fbf', $block['innerHTML'] );
+			++$count;
+		}
+		if ( ! empty( $block['innerBlocks'] ) ) {
+			$block['innerBlocks'] = kp_migrate_11_recolour_blocks( $block['innerBlocks'], $count );
+		}
+		$blocks[ $i ] = $block;
+	}
+	return $blocks;
 }
