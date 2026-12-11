@@ -319,8 +319,13 @@ What it does:
   never touched. Editors should check them.
 - Flushes rewrite rules (new archives at `/case-studies/technology/<slug>/`)
   and W3 Total Cache.
+- Fills in the three results the case studies already state in their own
+  text, only where the result number is still empty: ticket processing
+  "~6x less manual labor in ticket processing", manual data entry "~40%
+  reduction in manual labor", Strangler Fig modernization "0 downtime
+  during or after modernization". The client should confirm these.
 - Prints the published case studies that still miss a result number, label,
-  card headline or industry. It never fills in figures.
+  card headline or industry. No other figures are filled in.
 
 The rest is theme code: `inc/case-studies.php`,
 `template-parts/case-study-card.php`, `template-parts/case-study-results.php`,
