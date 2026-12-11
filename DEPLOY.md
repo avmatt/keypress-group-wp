@@ -628,13 +628,25 @@ can't find is reported and skipped):
   phones, four on desktop.
 - **Contact:** the blue band around the project form becomes the form beside
   a "Prefer to talk?" panel (`[kp_contact_aside]`) on a light background.
+  Only when that band holds nothing but spacers, columns and the form: if
+  someone added text or an HTML block to it, the migration warns and leaves
+  Contact alone. Then, in the block editor, put a Shortcode block with
+  `[kp_contact_aside]` in a column beside the form, and add the class
+  `kp-contact` to the Group for the light background. The old Contact
+  content is kept in the option `kp_migrate_13_contact_backup`.
 
 Idempotent: a section that already has its class, or a Contact page that
 already has the panel, is left alone.
 
-No migration needed: long checklists on pages (6 or more short items, at the
-top level) are set in two columns from 768px, three for 12 or more very
-short items.
+No migration needed:
+
+- On phones, Getwid icon-box headings set to the editor's "Large" size are
+  1.4rem instead of 36px everywhere (pages, case studies, articles), and
+  icon-left boxes can shrink, so long headings no longer push the page
+  wider than the screen.
+- Long checklists on pages (6 or more short items, at the top level and not
+  inside a column, cover or Getwid block) are set in two columns from
+  768px, three for 12 or more very short items.
 
 **Content entered by hand (optional)**
 
@@ -646,6 +658,7 @@ short items.
   before you commit to anything."
 - Editors can use the same layouts on other pages: in the block editor,
   select a Group of icon boxes (or Columns of icon boxes) and add `kp-steps`
-  (or `kp-capabilities`) under Advanced > Additional CSS class(es).
+  (or `kp-capabilities`) under Advanced > Additional CSS class(es). Both
+  work on navy and on white sections.
 
 **After deploying:** purge W3 Total Cache.

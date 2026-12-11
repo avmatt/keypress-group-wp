@@ -11,7 +11,9 @@
  *
  * Idempotent: a block that already has its class, or a Contact page that
  * already has the panel, is left alone. A section that can't be found is
- * reported and skipped.
+ * reported and skipped. Contact is only rewritten when the Group around the
+ * form holds nothing but spacers, columns and the form; its old content is
+ * kept in the option kp_migrate_13_contact_backup.
  *
  * @package keypress
  */
@@ -72,12 +74,14 @@ function kp_migrate_13( $dry_run = false ) {
 		}
 
 		if ( $changed && ! $dry_run ) {
+			kses_remove_filters(); // The CLI has no user; keep the block markup as-is.
 			wp_update_post(
 				array(
 					'ID'           => $page->ID,
 					'post_content' => wp_slash( serialize_blocks( $blocks ) ),
 				)
 			);
+			kses_init_filters();
 		}
 	}
 
@@ -176,6 +180,12 @@ function kp_migrate_13_contact( $dry_run ) {
 		return;
 	}
 
+	$extra = array();
+	if ( ! kp_migrate_13_is_plain_form_band( $blocks[ $index ], $extra ) ) {
+		WP_CLI::warning( '/contact/: the Group around the form also holds ' . implode( ', ', array_unique( $extra ) ) . '. Left alone so nothing is lost: put [kp_contact_aside] in a column beside the form by hand (see DEPLOY.md).' );
+		return;
+	}
+
 	preg_match( '/\[kp_project_form[^\]]*\]/', serialize_blocks( array( $blocks[ $index ] ) ), $form );
 
 	$markup = '<!-- wp:group {"align":"full","className":"kp-contact","layout":{"type":"constrained"}} -->
@@ -222,11 +232,42 @@ function kp_migrate_13_contact( $dry_run ) {
 		return;
 	}
 
+	// Keep the old content, in case the rewrite needs undoing by hand.
+	update_option( 'kp_migrate_13_contact_backup', $page->post_content, false );
+
 	array_splice( $blocks, $start, $index - $start + 1, $new );
+	kses_remove_filters(); // The CLI has no user; keep the block markup as-is.
 	wp_update_post(
 		array(
 			'ID'           => $page->ID,
 			'post_content' => wp_slash( serialize_blocks( $blocks ) ),
 		)
 	);
+	kses_init_filters();
+}
+
+/**
+ * Is this Group only the old layout around the form (spacers, columns, the
+ * form shortcode, empty columns)? Anything else in it, such as a heading,
+ * text or an HTML block, means it was edited: the migration leaves it alone
+ * rather than delete what someone added.
+ *
+ * @param array $block Parsed block.
+ * @param array $found Block names that don't belong (filled in).
+ * @return bool
+ */
+function kp_migrate_13_is_plain_form_band( $block, &$found ) {
+	$allowed = array( 'core/group', 'core/spacer', 'core/columns', 'core/column', 'core/shortcode' );
+	if ( null === $block['blockName'] ) {
+		return '' === trim( (string) $block['innerHTML'] );
+	}
+	if ( ! in_array( $block['blockName'], $allowed, true ) ) {
+		$found[] = $block['blockName'];
+	} elseif ( 'core/shortcode' === $block['blockName'] && ! preg_match( '/^\s*\[kp_project_form[^\]]*\]\s*$/', (string) $block['innerHTML'] ) ) {
+		$found[] = 'core/shortcode (' . trim( (string) $block['innerHTML'] ) . ')';
+	}
+	foreach ( $block['innerBlocks'] as $inner ) {
+		kp_migrate_13_is_plain_form_band( $inner, $found );
+	}
+	return ! $found;
 }
