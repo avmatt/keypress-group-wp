@@ -7,7 +7,8 @@
  * - Intro → six questions → result. An answer is highlighted, then the next
  *   question slides in (260ms delay, 350ms slide). Back keeps the answers.
  * - Keys A–D answer while the question screen is on screen and focus isn't
- *   in a text field.
+ *   in a text field. On the hero card, before the first answer, only while
+ *   focus is in the quiz.
  * - Result: 1.1s gauge with the score counting up, verdict, up to three risk
  *   flags, "Book a free review" (with need/system/quiz_score for the
  *   project form), "Email me this result", Start over.
@@ -537,10 +538,9 @@
 			if (view !== 'q' || locked || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || isTextField(e.target)) {
 				return;
 			}
-			// Not started yet (hero card): a letter typed while using another
-			// control on the page isn't an answer.
-			var active = document.activeElement;
-			if (instant && !begun && active && active !== document.body && !root.contains(active)) {
+			// Not started yet (hero card): only once the visitor is in the quiz
+			// (focus inside it). A stray key elsewhere isn't an answer.
+			if (instant && !begun && !root.contains(document.activeElement)) {
 				return;
 			}
 			// With the quiz modal open, only the quiz inside it answers.
