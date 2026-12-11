@@ -165,6 +165,7 @@
 		var view = 'intro';
 		var entry = root.getAttribute('data-entry') || 'page';
 		var countTimer = 0;
+		var advanceTimer = 0;
 
 		// The quiz page knows which link brought the visitor (?from=hero).
 		if (entry === 'page') {
@@ -258,7 +259,7 @@
 			});
 			push({ event: 'kp_quiz_answer', q: i + 1 });
 
-			window.setTimeout(function () {
+			advanceTimer = window.setTimeout(function () {
 				locked = false;
 				if (i < N - 1) {
 					i++;
@@ -364,13 +365,21 @@
 			setMsg('', '');
 		}
 
-		function send(retried) {
+		/**
+		 * @param {boolean} retried Second try after an expired nonce.
+		 * @param {string} [started] Start token from the first try. A retry
+		 *   keeps it: a fresh one is seconds old and fails the server's
+		 *   minimum-time check, which silently drops the request as a bot.
+		 */
+		function send(retried, started) {
+			var usedStarted = started;
 			return token(retried).then(function (t) {
 				var body = new FormData(mail);
 				var attr = attribution();
+				usedStarted = started || t.started;
 				body.set('action', 'kp_quiz');
 				body.set('_kpnonce', t.nonce);
-				body.set('kp_started', t.started);
+				body.set('kp_started', usedStarted);
 				body.set('answers', answers.join(','));
 				body.set('entry', entry);
 				body.set('page_url', window.location.origin + window.location.pathname);
@@ -383,7 +392,7 @@
 			}).then(function (r) {
 				return r.json().catch(function () { return { ok: false }; }).then(function (data) {
 					if (!retried && data && data.code === 'expired') {
-						return send(true);
+						return send(true, usedStarted);
 					}
 					return data;
 				});
@@ -464,6 +473,8 @@
 
 		function reset() {
 			window.cancelAnimationFrame(countTimer);
+			// A pending "next question" from before a restart must not run.
+			window.clearTimeout(advanceTimer);
 			i = 0;
 			answers = [];
 			locked = false;
