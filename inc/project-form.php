@@ -13,7 +13,9 @@
  *
  * Without JavaScript the form is a plain single page with a normal submit.
  * Spam: nonce (refreshed by JS, because cached pages hold stale ones),
- * honeypot, minimum time-to-submit and a per-IP rate limit. No CAPTCHA.
+ * honeypot and minimum time-to-submit. Past a per-IP limit, leads are still
+ * saved but not emailed or sent to HubSpot (one notice email instead).
+ * No CAPTCHA.
  *
  * Embed anywhere with [kp_project_form]. The handler is reusable (spec 10):
  * see kp_project_form_save_lead() and the kp_project_form_fields filter.
@@ -27,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const KP_PF_ACTION      = 'kp_project_form';
 const KP_PF_MIN_SECONDS = 3;   // Faster than this is a bot.
-const KP_PF_RATE_LIMIT  = 5;   // Submissions per IP...
+const KP_PF_RATE_LIMIT  = 5;   // Valid submissions per IP sent on normally...
 const KP_PF_RATE_WINDOW = 600; // ...per 10 minutes.
 
 /* ---------------------------------------------------------------------------
@@ -131,15 +133,26 @@ function kp_project_form_fill_codes( $post_id ) {
 			continue;
 		}
 
-		$used    = array();
 		$changed = false;
 		$clean   = array();
 
-		foreach ( $rows as $row ) {
+		// Codes rows already have: the first row with a code keeps it, so a
+		// new row can never take (and so change) an existing option's code.
+		$used  = array();
+		$owner = array();
+		foreach ( $rows as $i => $row ) {
+			$code = isset( $row['field_kp_pf_opt_code_' . $question] ) ? sanitize_key( $row['field_kp_pf_opt_code_' . $question] ) : '';
+			if ( '' !== $code && ! isset( $owner[ $code ] ) ) {
+				$owner[ $code ] = $i;
+				$used[ $code ]  = true;
+			}
+		}
+
+		foreach ( $rows as $i => $row ) {
 			$label = isset( $row['field_kp_pf_opt_label_' . $question] ) ? (string) $row['field_kp_pf_opt_label_' . $question] : '';
 			$code  = isset( $row['field_kp_pf_opt_code_' . $question] ) ? sanitize_key( $row['field_kp_pf_opt_code_' . $question] ) : '';
 
-			if ( '' === $code || isset( $used[ $code ] ) ) {
+			if ( '' === $code || $owner[ $code ] !== $i ) {
 				$code    = kp_project_form_new_code( $label, $used );
 				$changed = true;
 			}
@@ -157,6 +170,62 @@ function kp_project_form_fill_codes( $post_id ) {
 	}
 }
 add_action( 'acf/save_post', 'kp_project_form_fill_codes', 20 );
+
+/**
+ * Until an answer-option list is saved, show the defaults as rows in Site
+ * Options. The Project form shares that page with other groups, so saving
+ * any of them saves these too: without this, a save before
+ * `wp kp migrate 07` would store empty lists (hiding the step 2 questions)
+ * or block on the empty required "need" row.
+ *
+ * @param mixed $value   Loaded value.
+ * @param mixed $post_id ACF post ID.
+ * @param array $field   Repeater field.
+ * @return mixed
+ */
+function kp_project_form_load_default_options( $value, $post_id, $field ) {
+	if ( 'options' !== $post_id || empty( $field['name'] ) ) {
+		return $value;
+	}
+
+	$question = preg_replace( '/^kp_pf_(.+)_options$/', '$1', $field['name'] );
+	$defaults = kp_project_form_default_choices();
+
+	if ( ! isset( $defaults[ $question ] ) || false !== get_option( 'options_' . $field['name'], false ) ) {
+		return $value;
+	}
+
+	$rows = array();
+	foreach ( $defaults[ $question ] as $code => $label ) {
+		$rows[] = array(
+			'field_kp_pf_opt_label_' . $question => $label,
+			'field_kp_pf_opt_code_' . $question  => $code,
+		);
+	}
+
+	return $rows;
+}
+foreach ( array_keys( kp_project_form_default_choices() ) as $kp_pf_question ) {
+	add_filter( 'acf/load_value/key=field_kp_pf_' . $kp_pf_question . '_options', 'kp_project_form_load_default_options', 20, 3 );
+}
+unset( $kp_pf_question );
+
+/**
+ * Until "Email new inquiries to" is saved, show the address that is used
+ * (the site admin's), so saving Site Options for another reason keeps
+ * emails on. Saving it empty on purpose still turns them off.
+ *
+ * @param mixed $value   Loaded value.
+ * @param mixed $post_id ACF post ID.
+ * @return mixed
+ */
+function kp_project_form_load_default_notify_email( $value, $post_id ) {
+	if ( 'options' === $post_id && false === get_option( 'options_kp_pf_notify_email', false ) ) {
+		return kp_project_form_defaults()['notify_email'];
+	}
+	return $value;
+}
+add_filter( 'acf/load_value/key=field_kp_pf_notify_email', 'kp_project_form_load_default_notify_email', 20, 2 );
 
 /**
  * A short code from a label, unique among $used: "Build new software" ->
@@ -798,6 +867,36 @@ function kp_project_form_send_email( $data, $lead_id ) {
 }
 
 /**
+ * Over the rate limit: one email per IP and window saying leads are being
+ * held, instead of one email per lead (so a flood can't fill the inbox).
+ *
+ * @param int $lead_id Held lead.
+ * @return string Status for the lead.
+ */
+function kp_project_form_send_held_notice( $lead_id ) {
+	$key = 'kp_pf_held_' . md5( kp_project_form_ip() );
+	if ( get_transient( $key ) ) {
+		return 'held (rate limit): not emailed, notice already sent';
+	}
+	set_transient( $key, 1, KP_PF_RATE_WINDOW );
+
+	$to = array_filter( array_map( 'trim', explode( ',', kp_project_form_setting( 'notify_email' ) ) ), 'is_email' );
+	if ( empty( $to ) ) {
+		return 'held (rate limit): not emailed (no address set)';
+	}
+
+	$body = sprintf(
+		"More than %d project inquiries came from one IP address within %d minutes, so the rest are saved but not emailed or sent to HubSpot.\n\nReview them under Leads (look for \"held\" in the HubSpot column):\n%s\n\nThe first held lead: %s",
+		KP_PF_RATE_LIMIT,
+		(int) ( KP_PF_RATE_WINDOW / 60 ),
+		admin_url( 'edit.php?post_type=kp_lead' ),
+		admin_url( 'post.php?post=' . (int) $lead_id . '&action=edit' )
+	);
+
+	return wp_mail( $to, 'Project inquiries held: check Leads', $body ) ? 'held (rate limit): notice emailed' : 'held (rate limit): notice failed';
+}
+
+/**
  * Visitor IP for the rate limit and HubSpot context (REMOTE_ADDR only;
  * forwarded headers can be spoofed).
  *
@@ -858,19 +957,6 @@ function kp_project_form_handle() {
 		);
 	}
 
-	if ( kp_project_form_rate_limited() ) {
-		kp_project_form_respond(
-			$ajax,
-			$back,
-			array(
-				'ok'      => false,
-				'code'    => 'rate',
-				'message' => 'Too many tries in a short time. Please wait a few minutes, or call us at 1-855-574-7687.',
-			),
-			429
-		);
-	}
-
 	$errors = kp_project_form_validate( $data );
 
 	if ( $errors ) {
@@ -897,8 +983,16 @@ function kp_project_form_handle() {
 		$lead_id = 0;
 	}
 
-	$hubspot = kp_project_form_send_hubspot( $data );
-	$email   = kp_project_form_send_email( $data, $lead_id );
+	// Over the rate limit (valid submissions only): never drop the lead
+	// (visitors can share an IP behind an office NAT or a proxy). Keep it,
+	// hold the HubSpot and email sends, and tell the inbox once per window.
+	if ( $lead_id && kp_project_form_rate_limited() ) {
+		$hubspot = 'held (rate limit): not sent';
+		$email   = kp_project_form_send_held_notice( $lead_id );
+	} else {
+		$hubspot = kp_project_form_send_hubspot( $data );
+		$email   = kp_project_form_send_email( $data, $lead_id );
+	}
 
 	if ( $lead_id ) {
 		update_post_meta( $lead_id, 'kp_hubspot_status', $hubspot );
@@ -955,8 +1049,13 @@ function kp_project_form_respond( $ajax, $back, $result, $status = 200, $data = 
 	}
 
 	if ( ! empty( $result['ok'] ) && ! empty( $result['redirect'] ) ) {
-		wp_safe_redirect( $result['redirect'], 303 );
-		exit;
+		// A thank-you URL on a host WordPress doesn't allow would send
+		// wp_safe_redirect() to wp-admin: show the confirmation in place instead.
+		$target = wp_validate_redirect( $result['redirect'], '' );
+		if ( '' !== $target ) {
+			wp_safe_redirect( $target, 303 );
+			exit;
+		}
 	}
 
 	$token = wp_generate_password( 20, false );

@@ -269,6 +269,11 @@ cookie, and emailed.
 - **Email new inquiries to:** the sales inbox (Matt / Keypress to supply).
   Until saved, inquiries go to the site admin address. Saved empty = no
   email (leads are still stored and sent to HubSpot).
+- Spam limit: past 5 valid inquiries from one IP address in 10 minutes,
+  further ones are still saved under Leads (HubSpot column "held") but not
+  emailed or sent to HubSpot; the inbox gets one "Project inquiries held"
+  email. If that happens with real leads, the site may be behind a proxy
+  that hides visitor IPs: ask the host to pass the real IP to PHP.
 - Optional, **Answer options** tab: reword, reorder, add or remove the
   options for the three choice questions. Each option gets a fixed code
   when first saved (shown read-only); GTM receives it as `need`, so
