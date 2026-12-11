@@ -1,0 +1,291 @@
+/*
+ * Hero block (UI refresh A): acf/kp-hero. Markup: template-parts/hero.php.
+ *
+ * Light hero: navy headline with a blue highlighted ending, the photo on the
+ * right fading into the background, and an optional navy card (the quiz or
+ * the project starter). Nothing here animates in: the hero is the first
+ * screen (LCP), so it renders in its final state.
+ */
+
+.kp-hero {
+    --kp-hero-bg: #f7fafd;
+    --kp-hero-ink: #0b2a4a;
+    --kp-hero-text: #2b3540;
+    --kp-hero-card: rgba(0, 38, 73, 0.92); /* --kp-navy, slightly see-through */
+
+    position: relative;
+    overflow: hidden;
+    margin-top: 0;
+    margin-bottom: 0;
+    background: var(--kp-hero-bg);
+    color: var(--kp-hero-text);
+    font-size: 18px;
+}
+
+.kp-hero--no-photo {
+    background: linear-gradient(120deg, #f7fafd 0%, #e8f1fb 100%);
+}
+
+/* Photo: right side, fading into the light background on its left. */
+.kp-hero__photo {
+    position: absolute;
+    inset: 0 0 0 38%;
+}
+
+.kp-hero__img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 60% 50%;
+}
+
+.kp-hero__photo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, var(--kp-hero-bg) 0%, rgba(247, 250, 253, 0.85) 22%, rgba(247, 250, 253, 0.15) 60%, rgba(247, 250, 253, 0) 100%);
+}
+
+.kp-hero__inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 56px;
+    align-items: center;
+    max-width: 1240px;
+    min-height: 560px;
+    margin: 0 auto;
+    padding: 56px 32px;
+}
+
+.kp-hero--card-none .kp-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 420px;
+}
+
+.kp-hero--card-none .kp-hero__main {
+    max-width: 760px;
+}
+
+/* --- Text --------------------------------------------------------------- */
+.kp-hero .kp-hero__title {
+    margin: 0;
+    color: var(--kp-hero-ink);
+    font-size: clamp(2.1rem, 1.2rem + 3vw, 3.6rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+}
+
+.kp-hero--card-none .kp-hero__title {
+    font-size: clamp(2rem, 1.25rem + 2.4vw, 3.1rem);
+}
+
+/* #4d93d8 is 3.2:1 on the light background: AA for large text only, which
+   this always is (34px+ at 600). Don't reuse it for body-size text. */
+.kp-hero__title em {
+    color: var(--kp-blue, #4d93d8);
+    font-style: normal;
+}
+
+.kp-hero .kp-hero__sub {
+    max-width: 600px;
+    margin: 20px 0 0;
+    color: var(--kp-hero-text);
+    font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.2rem);
+    font-weight: 400;
+    line-height: 1.55;
+}
+
+.kp-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 30px;
+}
+
+/* One case study result under the buttons. */
+.kp-hero__result {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 26px;
+    padding: 10px 14px;
+    border: 1px solid #d7e1ec;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--kp-hero-ink);
+    font-size: 15px;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.kp-hero__result b {
+    flex: none;
+    color: var(--kp-action, #1f5fbf);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.kp-hero__result > span::after {
+    content: " \2192";
+    color: var(--kp-action, #1f5fbf);
+    font-weight: 600;
+}
+
+.kp-hero__result:hover {
+    border-color: var(--kp-action, #1f5fbf);
+    color: var(--kp-hero-ink);
+    text-decoration: none;
+}
+
+.kp-hero__result:focus-visible {
+    outline: 3px solid var(--kp-action, #1f5fbf);
+    outline-offset: 2px;
+}
+
+/* --- Card on the right ---------------------------------------------------- */
+.kp-hero__card {
+    width: 100%;
+    max-width: 460px;
+    justify-self: end;
+}
+
+/* Project starter. */
+.kp-hcard {
+    padding: 26px;
+    border-radius: 14px;
+    background: var(--kp-hero-card);
+    color: #fff;
+    box-shadow: 0 20px 48px rgba(0, 38, 73, 0.28);
+}
+
+.kp-hcard .kp-hcard__eyebrow {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.kp-hcard .kp-hcard__h {
+    margin: 6px 0 14px;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.kp-hcard__opts {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kp-hcard__opts a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.kp-hcard__opts a::after {
+    content: "\2192";
+}
+
+.kp-hcard__opts a:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    text-decoration: none;
+}
+
+.kp-hcard a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+.kp-hcard .kp-hcard__foot {
+    margin: 14px 0 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14px;
+}
+
+.kp-hcard__foot a {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.kp-hcard__foot a:hover {
+    color: #fff;
+}
+
+/* --- Phones and tablets: one column, photo as a faint background ---------- */
+@media (max-width: 991.98px) {
+    .kp-hero__photo {
+        inset: 0;
+        opacity: 0.16;
+    }
+
+    .kp-hero__photo::before {
+        display: none;
+    }
+
+    .kp-hero__inner,
+    .kp-hero--card-none .kp-hero__inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+        min-height: 0;
+        padding: 36px 20px 32px;
+    }
+
+    .kp-hero__card {
+        max-width: 560px;
+        justify-self: stretch;
+    }
+
+    .kp-hcard {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .kp-hero__ctas {
+        flex-direction: column;
+    }
+
+    .kp-hero__ctas .kp-btn {
+        width: 100%;
+    }
+
+    .kp-hero__result {
+        display: flex;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kp-hcard__opts a {
+        transition: none;
+    }
+}

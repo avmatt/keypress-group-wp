@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero, final direction (UI PR A)</title>
+<link rel="stylesheet" href="../assets/css/kp-fonts.css">
+<style>
+:root {
+	--kp-navy: #002649;
+	--kp-ink: #0b2a4a;
+	--kp-blue: #4d93d8;
+	--kp-action: #1f5fbf;      /* buttons, card: white text 6.1:1 */
+	--kp-action-hover: #184f9f;
+	--kp-link: #2d6fb5;
+	--kp-tint: #eef4fb;
+	--kp-line: #d7e1ec;
+	--kp-muted: #4f5b67;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Raleway', 'Raleway Fallback', sans-serif; font-weight: 300; font-size: 18px; color: #212529; }
+strong { font-weight: 600; }
+
+/* ---------------- Comparison page chrome ---------------- */
+.cmp { max-width: 1760px; margin: 0 auto; padding: 32px 32px 80px; background: #f3f5f8; }
+.cmp h1 { margin: 0 0 8px; color: var(--kp-navy); font-size: 32px; font-weight: 600; }
+.cmp > p { max-width: 980px; margin: 0 0 8px; }
+.cmp__opt { margin-top: 40px; }
+.cmp__opt h2 { margin: 0 0 4px; color: var(--kp-navy); font-size: 26px; font-weight: 600; }
+.cmp__opt > p, .cmp__opt li { max-width: 1100px; font-size: 16px; }
+.cmp__opt ul { margin: 6px 0 14px; padding-left: 20px; }
+.cmp__row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.cmp__frame { flex: none; overflow: hidden; border: 1px solid #c9d2dc; border-radius: 8px; background: #fff; box-shadow: 0 8px 24px rgba(0, 38, 73, .08); }
+.cmp__frame iframe { display: block; border: 0; transform-origin: 0 0; }
+.cmp__desk { width: 1024px; height: 560px; }
+.cmp__desk iframe { width: 1280px; height: 700px; transform: scale(.8); }
+.cmp__mob { width: 300px; height: 760px; }
+.cmp__mob iframe { width: 375px; height: 950px; transform: scale(.8); }
+.cmp__label { margin: 0 0 6px; color: var(--kp-muted); font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.cmp__note { margin-top: 32px; padding: 14px 18px; border-left: 4px solid var(--kp-blue); background: #fff; font-size: 15px; }
+
+/* ---------------- Mock header + proof bar (unchanged) ---------------- */
+.mock-header { position: relative; z-index: 3; display: flex; align-items: center; gap: 24px; height: 65px; padding: 0 20px; background: #fff; box-shadow: 0 1px 0 var(--kp-line); }
+.mock-header img { height: 30px; }
+.mock-header nav { display: flex; gap: 18px; margin: 0 auto; color: var(--kp-navy); font-size: 14px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; }
+.mock-header .btn-sm { padding: 8px 14px; border-radius: 6px; background: var(--kp-navy); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
+.mock-header .burger { display: none; margin-left: auto; width: 44px; height: 36px; border: 1px solid var(--kp-line); border-radius: 6px; }
+.proof { display: grid; grid-template-columns: repeat(4, 1fr); padding: 18px 40px; background: var(--kp-tint); color: var(--kp-navy); font-size: 15px; }
+.proof div { padding: 0 16px; border-left: 1px solid var(--kp-line); }
+.proof div:first-child { border-left: 0; }
+.proof strong { display: block; }
+.proof span { color: var(--kp-muted); font-size: 13px; }
+@media (max-width: 991.98px) {
+	.mock-header nav, .mock-header .btn-sm { display: none; }
+	.mock-header .burger { display: block; }
+	.proof { grid-template-columns: 1fr 1fr; gap: 12px 0; padding: 16px; font-size: 14px; }
+	.proof div:nth-child(3) { border-left: 0; }
+}
+
+/* ---------------- Hero (what PR A builds) ---------------- */
+.hero { position: relative; overflow: hidden; background: #f7fafd; }
+.hero__photo { position: absolute; inset: 0 0 0 38%; }
+.hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+/* Fade the photo into the light background on the left. */
+.hero__photo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #f7fafd 0%, rgba(247, 250, 253, .85) 22%, rgba(247, 250, 253, .15) 60%, rgba(247, 250, 253, 0) 100%); }
+.hero__inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 56px; align-items: center; max-width: 1240px; min-height: 560px; margin: 0 auto; padding: 56px 32px; }
+.hero__title { margin: 0; color: var(--kp-ink); font-size: clamp(2.1rem, 1.2rem + 3vw, 3.6rem); font-weight: 600; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
+.hero__title em { color: var(--kp-blue); font-style: normal; }
+.hero__sub { max-width: 600px; margin: 20px 0 0; color: #2b3540; font-size: clamp(1.05rem, .98rem + .3vw, 1.2rem); line-height: 1.55; font-weight: 400; }
+.hero__ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+.kbtn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 12px 24px; border: 2px solid transparent; border-radius: 8px; font-size: 17px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.kbtn--primary { background: var(--kp-action); color: #fff; }
+.kbtn--primary:hover { background: var(--kp-action-hover); }
+.kbtn--outline { border-color: var(--kp-action); background: rgba(255, 255, 255, .7); color: var(--kp-action); }
+.kbtn--outline:hover { background: #fff; }
+.hero__result { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 26px; padding: 10px 14px; border: 1px solid var(--kp-line); border-radius: 10px; background: rgba(255, 255, 255, .85); color: var(--kp-ink); font-size: 15px; text-decoration: none; }
+.hero__result b { color: var(--kp-action); font-size: 26px; font-weight: 600; line-height: 1; }
+.hero__result span::after { content: " →"; color: var(--kp-action); font-weight: 600; }
+
+/* The card on the right: blue, like the mockup */
+.hcard { padding: 26px; border-radius: 14px; background: rgba(31, 95, 191, .93); color: #fff; box-shadow: 0 20px 48px rgba(0, 38, 73, .28); }
+.hcard__eyebrow { margin: 0; color: rgba(255, 255, 255, .85); font-size: 12px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; }
+.hcard__h { margin: 6px 0 4px; font-size: 22px; font-weight: 600; line-height: 1.25; }
+.hcard__q { margin: 14px 0 10px; font-size: 16px; font-weight: 400; }
+.hcard__opts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hcard__opts button, .hcard__opts a { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 10px 16px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 8px; background: rgba(255, 255, 255, .08); color: #fff; font: inherit; font-size: 16px; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.hcard__opts button::after, .hcard__opts a::after { content: "→"; }
+.hcard__opts button:hover, .hcard__opts a:hover { background: rgba(255, 255, 255, .18); border-color: #fff; }
+.hcard__foot { margin: 14px 0 0; color: rgba(255, 255, 255, .85); font-size: 14px; }
+.hcard__foot a { color: #fff; font-weight: 600; }
+.hcard__prog { display: flex; gap: 4px; margin-top: 14px; }
+.hcard__prog i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .3); }
+.hcard__prog i:first-child { background: #fff; }
+
+@media (max-width: 991.98px) {
+	.hero__photo { inset: 0; opacity: .18; }
+	.hero__photo::before { display: none; }
+	.hero__inner { grid-template-columns: 1fr; gap: 28px; min-height: 0; padding: 36px 20px 32px; }
+	.hero__ctas { flex-direction: column; }
+	.kbtn { width: 100%; }
+	.hcard { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<script>
+(function () {
+	var o = new URLSearchParams(location.search).get('o');
+	if (o) { document.documentElement.setAttribute('data-only', o); }
+})();
+</script>
+<style>
+html[data-only] .cmp { display: none; }
+html:not([data-only]) .page { display: none; }
+html[data-only="home"] .page:not(.page--home), html[data-only="svc"] .page:not(.page--svc) { display: none; }
+</style>
+
+<div class="cmp">
+	<h1>Hero, final direction</h1>
+	<p>Your mockup's light layout, with options B and C folded in: the quiz on the home page, the project starter plus a real result on service pages. No handwriting line. The photo is the current home hero image as a stand-in until there's a photo of people (the slot takes any image).</p>
+
+	<section class="cmp__opt">
+		<h2>Home page</h2>
+		<ul>
+			<li>Headline and subhead from your mockup. The blue part of the headline is a separate “highlighted ending” field.</li>
+			<li>“Discuss Your Project →” goes to the project form; “View Our Work” to Case Studies.</li>
+			<li>The card is the real quiz: its heading and first question, so the first click is already an answer (no “Start” step). The card grows to the next questions and the result in place.</li>
+		</ul>
+		<div class="cmp__row">
+			<div><p class="cmp__label">Desktop 1280</p><div class="cmp__frame cmp__desk"><iframe src="?o=home" title="Home desktop" loading="lazy"></iframe></div></div>
+			<div><p class="cmp__label">Mobile 375</p><div class="cmp__frame cmp__mob"><iframe src="?o=home" title="Home mobile" loading="lazy"></iframe></div></div>
+		</div>
+	</section>
+
+	<section class="cmp__opt">
+		<h2>Service pages (Legacy Software shown)</h2>
+		<ul>
+			<li>Each page keeps its current headline (search rankings). The subhead is a draft from the page's own text, for you to edit.</li>
+			<li>Card: the project form's first question. Each answer opens Contact with that answer chosen, plus the page's system where it has one (the Access page adds “MS Access”).</li>
+			<li>Under the buttons, one result from a case study picked per page, linking to it.</li>
+		</ul>
+		<div class="cmp__row">
+			<div><p class="cmp__label">Desktop 1280</p><div class="cmp__frame cmp__desk"><iframe src="?o=svc" title="Service desktop" loading="lazy"></iframe></div></div>
+			<div><p class="cmp__label">Mobile 375</p><div class="cmp__frame cmp__mob"><iframe src="?o=svc" title="Service mobile" loading="lazy"></iframe></div></div>
+		</div>
+	</section>
+
+	<p class="cmp__note">Case Studies, Articles and About get the same hero without a card. Single case studies and articles, Contact and the quiz page keep theirs. The same blue and outline buttons are used for the closing band above the footer.</p>
+</div>
+
+<template id="t-header">
+	<div class="mock-header"><img src="../assets/images/logo-keypress-sdg-dark.png" alt="Keypress"><nav><span>Services ▾</span><span>Case Studies</span><span>Articles</span><span>About</span></nav><a class="btn-sm" href="#">Discuss Your Project</a><span class="burger" aria-hidden="true"></span></div>
+</template>
+<template id="t-proof">
+	<div class="proof"><div><strong>100% U.S.-Based</strong><span>Development Team</span></div><div><strong>Microsoft-Focused</strong><span>.NET, Azure, SQL Server</span></div><div><strong>20+ Years</strong><span>Experience</span></div><div><strong>77% Repeat Business</strong><span>Long-term client relationships</span></div></div>
+</template>
+<template id="t-photo">
+	<div class="hero__photo"><img src="http://keypressgroup.local/wp-content/uploads/2021/05/1016958952-huge-scaled.jpg" alt=""></div>
+</template>
+
+<!-- ============ Home ============ -->
+<div class="page page--home">
+	<div data-slot="header"></div>
+	<section class="hero">
+		<div data-slot="photo"></div>
+		<div class="hero__inner">
+			<div>
+				<h1 class="hero__title">Custom software for businesses that have <em>outgrown off-the-shelf solutions.</em></h1>
+				<p class="hero__sub">U.S.-based software engineering specializing in custom business applications, legacy modernization, integrations, and business intelligence on the Microsoft stack.</p>
+				<div class="hero__ctas">
+					<a class="kbtn kbtn--primary" href="#">Discuss Your Project →</a>
+					<a class="kbtn kbtn--outline" href="#">View Our Work</a>
+				</div>
+			</div>
+			<div class="hcard">
+				<p class="hcard__eyebrow">60-second quiz</p>
+				<p class="hcard__h">Is your business software holding you back?</p>
+				<div class="hcard__prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+				<p class="hcard__q">1 of 6 · How old is the system at the heart of your business?</p>
+				<ul class="hcard__opts">
+					<li><button type="button">Under 5 years</button></li>
+					<li><button type="button">5 to 10 years</button></li>
+					<li><button type="button">More than 10 years</button></li>
+				</ul>
+				<p class="hcard__foot">Six quick questions, an instant read on your system's health.</p>
+			</div>
+		</div>
+	</section>
+	<div data-slot="proof"></div>
+</div>
+
+<!-- ============ Service page ============ -->
+<div class="page page--svc">
+	<div data-slot="header"></div>
+	<section class="hero">
+		<div data-slot="photo"></div>
+		<div class="hero__inner">
+			<div>
+				<h1 class="hero__title">Custom Legacy Software Updates &amp; <em>Application Modernization Services</em></h1>
+				<p class="hero__sub">Support, extend, migrate or rewrite the software your business runs on, one piece at a time, while it keeps running.</p>
+				<div class="hero__ctas">
+					<a class="kbtn kbtn--primary" href="#">Discuss Your Project →</a>
+					<a class="kbtn kbtn--outline" href="#">View Our Work</a>
+				</div>
+				<a class="hero__result" href="#"><b>0</b><span>downtime during or after modernization</span></a>
+			</div>
+			<div class="hcard">
+				<p class="hcard__eyebrow">Start here</p>
+				<p class="hcard__h">What can we help with?</p>
+				<ul class="hcard__opts" style="margin-top:14px">
+					<li><a href="#">Build new software</a></li>
+					<li><a href="#">Modernize an existing system</a></li>
+					<li><a href="#">Connect our systems</a></li>
+					<li><a href="#">Better reporting</a></li>
+				</ul>
+				<p class="hcard__foot">Not sure yet? <a href="#">Take the 60-second quiz →</a></p>
+			</div>
+		</div>
+	</section>
+	<div data-slot="proof"></div>
+</div>
+
+<script>
+document.querySelectorAll('[data-slot]').forEach(function (slot) {
+	slot.replaceWith(document.getElementById('t-' + slot.getAttribute('data-slot')).content.cloneNode(true));
+});
+</script>
+</body>
+</html>

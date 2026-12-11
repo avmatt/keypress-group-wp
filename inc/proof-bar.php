@@ -338,8 +338,8 @@ function kp_proof_bar_register_assets() {
 add_action( 'wp_enqueue_scripts', 'kp_proof_bar_register_assets', 20 );
 
 /**
- * Put the proof bar right after the hero: the first top-level Cover block of
- * the home page. The hero is block content in the database, so this is done
+ * Put the proof bar right after the hero: the first top-level Cover or Hero
+ * (acf/kp-hero) block of the home page. The hero is block content in the database, so this is done
  * at render time rather than by editing the page. Skipped when someone has
  * also added the Proof bar block to the home page, so it never shows twice.
  *
@@ -350,7 +350,8 @@ add_action( 'wp_enqueue_scripts', 'kp_proof_bar_register_assets', 20 );
 function kp_proof_bar_after_hero( $block_content, $block ) {
 	static $done = false;
 
-	if ( $done || 'core/cover' !== $block['blockName'] || ! is_front_page() || ! in_the_loop() || ! is_main_query() ) {
+	$is_hero = function_exists( 'kp_is_hero_block' ) ? kp_is_hero_block( $block ) : 'core/cover' === $block['blockName'];
+	if ( $done || ! $is_hero || ! is_front_page() || ! in_the_loop() || ! is_main_query() ) {
 		return $block_content;
 	}
 
