@@ -49,9 +49,9 @@
 	                            'theme_location' => 'navigation',
 	                            'container'      => false,
 	                            'menu_class'     => 'nav navbar-nav kp-header__nav',
-	                            'depth'          => 2,
+	                            'depth'          => 3,
 	                            'fallback_cb'    => false,
-	                            'walker'         => new KP_Nav_Walker(),
+	                            'walker'         => new KP_Mega_Walker(),
 	                        )
 	                    );
 	                    ?>
