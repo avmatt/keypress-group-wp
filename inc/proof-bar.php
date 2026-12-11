@@ -187,7 +187,7 @@ function kp_proof_bar_options_page() {
 			'page_title' => 'Site proof',
 			'menu_title' => 'Site proof',
 			'menu_slug'  => 'kp-site-proof',
-			'capability' => 'edit_posts',
+			'capability' => 'edit_pages',
 			'icon_url'   => 'dashicons-awards',
 			'redirect'   => false,
 		)
@@ -262,12 +262,51 @@ function kp_proof_bar_block_editor_assets() {
 }
 
 /**
- * Does the page being viewed contain the Proof bar block?
+ * Does the page being viewed contain the Proof bar block, also nested or
+ * inside a synced pattern (core/block)?
  *
  * @return bool
  */
 function kp_proof_bar_page_has_block() {
-	return is_singular() && has_block( 'acf/kp-proof-bar', get_queried_object_id() );
+	static $has = array();
+
+	if ( ! is_singular() ) {
+		return false;
+	}
+
+	$post_id = get_queried_object_id();
+	if ( ! isset( $has[ $post_id ] ) ) {
+		$post            = get_post( $post_id );
+		$has[ $post_id ] = $post && kp_proof_bar_blocks_have_bar( parse_blocks( $post->post_content ) );
+	}
+
+	return $has[ $post_id ];
+}
+
+/**
+ * Search parsed blocks for the Proof bar block, following synced patterns.
+ *
+ * @param array $blocks Parsed blocks.
+ * @param int   $depth  Synced-pattern nesting depth (guards against loops).
+ * @return bool
+ */
+function kp_proof_bar_blocks_have_bar( $blocks, $depth = 0 ) {
+	foreach ( $blocks as $block ) {
+		if ( 'acf/kp-proof-bar' === $block['blockName'] ) {
+			return true;
+		}
+		if ( 'core/block' === $block['blockName'] && ! empty( $block['attrs']['ref'] ) && $depth < 3 ) {
+			$pattern = get_post( (int) $block['attrs']['ref'] );
+			if ( $pattern && 'wp_block' === $pattern->post_type && kp_proof_bar_blocks_have_bar( parse_blocks( $pattern->post_content ), $depth + 1 ) ) {
+				return true;
+			}
+		}
+		if ( ! empty( $block['innerBlocks'] ) && kp_proof_bar_blocks_have_bar( $block['innerBlocks'], $depth ) ) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /**
