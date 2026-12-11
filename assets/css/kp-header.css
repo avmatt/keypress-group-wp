@@ -23,6 +23,10 @@
     --kp-island-side: 12px;  /* minimum gap beside it */
     --kp-island-pad: 8px;    /* padding inside it, same on all sides */
     --kp-island-max: 1320px; /* widest the island gets */
+    /* Height of the island's row = its tallest item (the menu toggle below
+       992px, the buttons above). An exact value, not 0, so the height
+       animates over the whole transition instead of snapping early. */
+    --kp-island-row: 40px;
     --kp-bar-px: 16px;       /* side padding of the full-width bar */
 
     --kp-header-top: 0px;    /* space above the header (the admin bar) */
@@ -32,7 +36,7 @@ body.admin-bar { --kp-header-top: var(--wp-admin--admin-bar--height, 32px); }
     :root { --kp-logo-w: 260px; --kp-island-top: 16px; --kp-island-side: 20px; --kp-island-pad: 10px; --kp-bar-px: 24px; }
 }
 @media (min-width: 992px) {
-    :root { --kp-logo-w: 250px; --kp-row-h: 44px; }
+    :root { --kp-logo-w: 250px; --kp-row-h: 44px; --kp-island-row: 38.5px; }
 }
 @media (min-width: 1200px) {
     :root { --kp-logo-w: 317px; --kp-row-h: 50px; }
@@ -82,7 +86,7 @@ body { padding-top: var(--kp-header-h); }
     border: 1px solid transparent;
     border-bottom-color: var(--kp-header-line);
     border-radius: 0;
-    box-shadow: 0 0 0 rgba(0, 38, 73, 0);
+    box-shadow: 0 0 0 0 rgba(0, 38, 73, 0), 0 0 0 0 rgba(0, 38, 73, 0); /* same layers as the island, so it fades smoothly */
     font-size: 15px;
     transition:
         margin var(--kp-header-dur) var(--kp-ease-out),
@@ -125,8 +129,7 @@ body { padding-top: var(--kp-header-h); }
     .kp-header--floating .kp-header__bar.navbar { background-color: #fff; }
 }
 /* The row hugs its tallest item, so the padding is the same on all four sides. */
-.kp-header--floating .kp-header__inner { min-height: 0; padding: 0 var(--kp-island-pad); }
-.kp-header--floating .kp-nav-secondary { display: none; }
+.kp-header--floating .kp-header__inner { min-height: var(--kp-island-row); padding: 0 var(--kp-island-pad); }
 
 /* --- Logo (spec 01 will replace the PNG with the inline SVG) --- */
 .kp-header__brand { display: block; margin-right: auto; line-height: 0; }
