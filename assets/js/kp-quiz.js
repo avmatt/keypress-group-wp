@@ -165,8 +165,9 @@
 		var view = 'intro';
 		var entry = root.getAttribute('data-entry') || 'page';
 		// Hero card (UI refresh A): open on the first question. The quiz only
-		// counts as started (kp_quiz_start, start token, letter shortcuts)
-		// once the visitor answers it.
+		// counts as started (kp_quiz_start, start token) once the visitor
+		// answers it. Letter shortcuts work from the first question, but
+		// until then only when focus is in the quiz or on nothing else.
 		var instant = root.hasAttribute('data-kp-quiz-instant');
 		var begun = false;
 		var countTimer = 0;
@@ -241,10 +242,7 @@
 					b.type = 'button';
 					b.className = 'kp-quiz__opt';
 					b.setAttribute('aria-pressed', answers[i] === k ? 'true' : 'false');
-					// Instant mode: letter keys only work once the quiz has begun.
-					if (!instant || begun) {
-						b.setAttribute('aria-keyshortcuts', key);
-					}
+					b.setAttribute('aria-keyshortcuts', key);
 					var label = document.createElement('span');
 					label.textContent = a.label;
 					var kbd = document.createElement('kbd');
@@ -485,7 +483,13 @@
 		});
 
 		document.addEventListener('keydown', function (e) {
-			if (view !== 'q' || locked || (instant && !begun) || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || isTextField(e.target)) {
+			if (view !== 'q' || locked || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || isTextField(e.target)) {
+				return;
+			}
+			// Not started yet (hero card): a letter typed while using another
+			// control on the page isn't an answer.
+			var active = document.activeElement;
+			if (instant && !begun && active && active !== document.body && !root.contains(active)) {
 				return;
 			}
 			// With the quiz modal open, only the quiz inside it answers.

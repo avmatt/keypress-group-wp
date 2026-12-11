@@ -512,12 +512,6 @@ html.kp-js .kp-quiz__nojs {
     font-size: 16px;
 }
 
-/* Letter shortcuts work only once the quiz has begun (kp-quiz.js): until
-   then the hints stay hidden, keeping their space so nothing shifts. */
-.kp-quiz--hero:not(.is-begun) .kp-quiz__opt kbd {
-    visibility: hidden;
-}
-
 .kp-quiz--hero .kp-quiz__head {
     margin-bottom: 14px;
 }
