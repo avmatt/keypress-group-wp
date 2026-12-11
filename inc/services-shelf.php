@@ -44,6 +44,21 @@ function kp_case_study_outcome( $post_id ) {
 }
 
 /**
+ * Can this case study be shown to everyone? Published and not
+ * password-protected: the card shows its excerpt, which would otherwise
+ * leak past the password.
+ *
+ * @param WP_Post|null $post Post.
+ * @return bool
+ */
+function kp_shelf_is_public( $post ) {
+	return $post instanceof WP_Post
+		&& KP_CASE_STUDY_TYPE === $post->post_type
+		&& 'publish' === $post->post_status
+		&& '' === $post->post_password;
+}
+
+/**
  * Data for the featured case study card of a `kp-mega` menu item.
  *
  * Outcome: the menu item's "Outcome line", else the case study's outcome
@@ -63,11 +78,11 @@ function kp_shelf_featured( $menu_item_id ) {
 	$post    = $post_id ? get_post( $post_id ) : null;
 	$default = false;
 
-	if ( ! $post || KP_CASE_STUDY_TYPE !== $post->post_type || 'publish' !== $post->post_status ) {
+	if ( ! kp_shelf_is_public( $post ) ) {
 		$post    = get_page_by_path( $defaults['post_slug'], OBJECT, KP_CASE_STUDY_TYPE );
 		$default = true;
 	}
-	if ( ! $post || 'publish' !== $post->post_status ) {
+	if ( ! kp_shelf_is_public( $post ) ) {
 		return null;
 	}
 
