@@ -21,6 +21,12 @@ strong { font-weight: 600; }
 /* --- Footer --- */
 #menu-footer a { color: rgba(255, 255, 255, 0.8); }
 #menu-footer a:hover { color: rgba(255, 255, 255, 1); }
+/* Phone number (spec 06 migration): looks like the text around it, white on hover/focus. */
+#footer a[href^="tel:"] { color: inherit; text-decoration: none; }
+#footer a[href^="tel:"]:hover,
+#footer a[href^="tel:"]:focus { color: #fff; text-decoration: underline; }
+#footer a[href^="tel:"]:hover .text-muted,
+#footer a[href^="tel:"]:focus .text-muted { color: #fff !important; }
 
 /* --- Typography --- */
 h1 { margin: 20px 0; font-size: 3.2rem; }
