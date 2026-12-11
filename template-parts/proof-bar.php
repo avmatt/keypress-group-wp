@@ -1,7 +1,8 @@
 <?php
 /**
- * Proof bar (spec 05): four facts with numbers that count up once when the
- * bar comes into view (assets/js/kp-countup.js).
+ * Proof bar (spec 05): up to four facts, each an icon, a bold title and an
+ * optional line under it. A number in the title counts up once when the bar
+ * comes into view (assets/js/kp-countup.js).
  *
  * The HTML holds the final numbers, so search engines, screen readers and
  * visitors without JavaScript get them as-is. The visible number is
@@ -30,26 +31,34 @@ wp_enqueue_script( 'kp-countup' );
 ?>
 <section class="kp-proof alignfull" aria-label="<?php esc_attr_e( 'Keypress at a glance', 'keypress' ); ?>">
 	<ul class="kp-proof__list" data-kp-countup>
-		<?php
-		foreach ( $kp_items as $kp_item ) :
-			$kp_number = kp_proof_bar_format_number( $kp_item['number'] );
-			$kp_final  = $kp_item['prefix'] . $kp_number . $kp_item['suffix'];
-			// Reserve the final width so counting never changes it (tabular digits are 1ch).
-			$kp_width = function_exists( 'mb_strlen' ) ? mb_strlen( $kp_final ) : strlen( $kp_final );
-			?>
+		<?php foreach ( $kp_items as $kp_item ) : ?>
 			<li class="kp-proof__item">
-				<span class="kp-proof__value">
-					<span
-						class="kp-proof__num"
-						aria-hidden="true"
-						style="min-width: <?php echo esc_attr( $kp_width ); ?>ch"
-						data-kp-count-to="<?php echo esc_attr( $kp_item['number'] ); ?>"
-						data-kp-count-prefix="<?php echo esc_attr( $kp_item['prefix'] ); ?>"
-						data-kp-count-suffix="<?php echo esc_attr( $kp_item['suffix'] ); ?>"
-					><?php echo esc_html( $kp_final ); ?></span>
-					<span class="sr-only"><?php echo esc_html( $kp_final ); ?></span>
+				<?php
+				$kp_icon = kp_proof_bar_icon( $kp_item['icon'] );
+				if ( $kp_icon ) :
+					?>
+					<span class="kp-proof__icon"><?php echo $kp_icon; // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG from kp_proof_bar_icons() ?></span>
+				<?php endif; ?>
+				<span class="kp-proof__text">
+					<span class="kp-proof__title">
+						<?php
+						if ( '' !== $kp_item['number'] ) :
+							$kp_final = $kp_item['prefix'] . kp_proof_bar_format_number( $kp_item['number'] ) . $kp_item['suffix'];
+							?>
+							<span
+								class="kp-proof__num"
+								aria-hidden="true"
+								data-kp-count-to="<?php echo esc_attr( $kp_item['number'] ); ?>"
+								data-kp-count-prefix="<?php echo esc_attr( $kp_item['prefix'] ); ?>"
+								data-kp-count-suffix="<?php echo esc_attr( $kp_item['suffix'] ); ?>"
+							><?php echo esc_html( $kp_final ); ?></span><span class="sr-only"><?php echo esc_html( $kp_final ); ?></span>
+						<?php endif; ?>
+						<?php echo esc_html( $kp_item['title'] ); ?>
+					</span>
+					<?php if ( '' !== $kp_item['subtitle'] ) : ?>
+						<span class="kp-proof__sub"><?php echo esc_html( $kp_item['subtitle'] ); ?></span>
+					<?php endif; ?>
 				</span>
-				<span class="kp-proof__label"><?php echo esc_html( $kp_item['label'] ); ?></span>
 			</li>
 		<?php endforeach; ?>
 	</ul>

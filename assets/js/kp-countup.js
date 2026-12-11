@@ -15,8 +15,8 @@
  * with an ease-out cubic. A value of 0 doesn't animate.
  *
  * The counting element should be aria-hidden with the final value in
- * visually hidden text next to it, and use tabular numbers so its width
- * stays put; the script also locks its width while it counts.
+ * visually hidden text next to it, be inline-block, and use tabular numbers;
+ * the script fixes its width at the final value's width.
  *
  * No-JS, no IntersectionObserver or prefers-reduced-motion: the final
  * numbers simply stay as they are.
@@ -54,21 +54,18 @@
 	}
 
 	/**
-	 * Fix the element's width at the widest any counting frame can be, so
-	 * nothing moves while it counts. Needed even with tabular-nums: fonts
-	 * without tabular figures (Raleway from Google Fonts) ignore it. Every
-	 * frame has at most as many digits as the final value, so the widest
-	 * frame is the final value with every digit set to the widest digit.
+	 * Fix the element's width at the final value's width, so nothing around
+	 * it moves while it counts and there is no gap once it's done. Fonts
+	 * without tabular figures (Raleway from Google Fonts ignores
+	 * tabular-nums) make some frames a pixel or two wider; that spills into
+	 * the space after the number instead of pushing anything. The element
+	 * should be display: inline-block (or block).
 	 */
-	function lockWidth(el, final) {
-		var widest = 0;
-		for (var d = 0; d <= 9; d++) {
-			el.textContent = final.replace(/\d/g, String(d));
-			widest = Math.max(widest, el.getBoundingClientRect().width);
-		}
-		el.textContent = final;
-		if (widest) {
-			el.style.minWidth = Math.ceil(widest) + 'px';
+	function lockWidth(el) {
+		el.style.width = '';
+		var width = el.getBoundingClientRect().width;
+		if (width) {
+			el.style.width = Math.ceil(width) + 'px';
 		}
 	}
 
@@ -93,7 +90,7 @@
 		var factor = Math.pow(10, decimals);
 		var start = null;
 
-		lockWidth(el, final);
+		lockWidth(el);
 
 		function frame(now) {
 			if (start === null) {
@@ -142,7 +139,7 @@
 		var lockAll = function () {
 			Array.prototype.forEach.call(numbers, function (el) {
 				if (!el.kpCounted) {
-					lockWidth(el, el.textContent);
+					lockWidth(el);
 				}
 			});
 		};

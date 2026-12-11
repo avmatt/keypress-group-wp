@@ -7,9 +7,9 @@
             "label": "Proof bar items",
             "name": "kp_proof_items",
             "type": "repeater",
-            "instructions": "The facts under the home page hero (and on the ad landing pages). Up to 4. Each number counts up from 0 the first time it scrolls into view; 0 stays 0. Leave the list empty to use the defaults: 77% of clients return for more projects, 20+ years building business software, 100% U.S.-based engineering team, 0 offshore hand-offs.",
+            "instructions": "The facts in the light blue bar under the home page hero (and on the ad landing pages). Up to 4. Each has an icon, a bold title and an optional line under it. A number, if given, is shown before the title and counts up from 0 the first time the bar scrolls into view. Leave the list empty to use the defaults.",
             "required": 0,
-            "layout": "table",
+            "layout": "block",
             "min": 0,
             "max": 4,
             "collapsed": "",
@@ -17,58 +17,119 @@
             "rows_per_page": 20,
             "sub_fields": [
                 {
+                    "key": "field_kp_proof_icon",
+                    "label": "Icon",
+                    "name": "icon",
+                    "type": "select",
+                    "required": 0,
+                    "parent_repeater": "field_kp_proof_items",
+                    "instructions": "",
+                    "choices": {
+                        "team": "Team",
+                        "microsoft": "Microsoft",
+                        "trophy": "Trophy",
+                        "chart": "Bar chart",
+                        "shield": "Shield with check",
+                        "clock": "Clock",
+                        "none": "No icon"
+                    },
+                    "default_value": "team",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "ui": 0,
+                    "return_format": "value",
+                    "wrapper": {
+                        "width": "16",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
                     "key": "field_kp_proof_number",
                     "label": "Number",
                     "name": "number",
                     "type": "number",
-                    "instructions": "Digits only, e.g. 77. Up to 2 decimals.",
-                    "required": 1,
+                    "required": 0,
+                    "parent_repeater": "field_kp_proof_items",
+                    "instructions": "Optional. Digits only, e.g. 77.",
                     "default_value": "",
                     "min": 0,
                     "max": "",
                     "step": "any",
                     "placeholder": "77",
-                    "parent_repeater": "field_kp_proof_items",
-                    "wrapper": { "width": "16", "class": "", "id": "" }
+                    "wrapper": {
+                        "width": "12",
+                        "class": "",
+                        "id": ""
+                    }
                 },
                 {
                     "key": "field_kp_proof_prefix",
                     "label": "Prefix",
                     "name": "prefix",
                     "type": "text",
-                    "instructions": "Optional, e.g. $",
                     "required": 0,
+                    "parent_repeater": "field_kp_proof_items",
+                    "instructions": "e.g. $",
                     "default_value": "",
                     "maxlength": 3,
                     "placeholder": "",
-                    "parent_repeater": "field_kp_proof_items",
-                    "wrapper": { "width": "12", "class": "", "id": "" }
+                    "wrapper": {
+                        "width": "10",
+                        "class": "",
+                        "id": ""
+                    }
                 },
                 {
                     "key": "field_kp_proof_suffix",
                     "label": "Suffix",
                     "name": "suffix",
                     "type": "text",
-                    "instructions": "Optional, e.g. % or +",
                     "required": 0,
+                    "parent_repeater": "field_kp_proof_items",
+                    "instructions": "e.g. % or +",
                     "default_value": "",
                     "maxlength": 3,
                     "placeholder": "%",
-                    "parent_repeater": "field_kp_proof_items",
-                    "wrapper": { "width": "12", "class": "", "id": "" }
+                    "wrapper": {
+                        "width": "10",
+                        "class": "",
+                        "id": ""
+                    }
                 },
                 {
-                    "key": "field_kp_proof_label",
-                    "label": "Label",
-                    "name": "label",
+                    "key": "field_kp_proof_title",
+                    "label": "Title",
+                    "name": "title",
                     "type": "text",
-                    "instructions": "Short: about 40 characters.",
                     "required": 1,
-                    "default_value": "",
-                    "maxlength": 60,
-                    "placeholder": "of clients return for more projects",
                     "parent_repeater": "field_kp_proof_items",
-                    "wrapper": { "width": "", "class": "", "id": "" }
+                    "instructions": "Bold, after the number. About 30 characters.",
+                    "default_value": "",
+                    "maxlength": 40,
+                    "placeholder": "Repeat Business",
+                    "wrapper": {
+                        "width": "26",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_kp_proof_subtitle",
+                    "label": "Line under the title",
+                    "name": "subtitle",
+                    "type": "text",
+                    "required": 0,
+                    "parent_repeater": "field_kp_proof_items",
+                    "instructions": "Optional. About 35 characters.",
+                    "default_value": "",
+                    "maxlength": 50,
+                    "placeholder": "Long-term client relationships",
+                    "wrapper": {
+                        "width": "26",
+                        "class": "",
+                        "id": ""
+                    }
                 }
             ]
         }
@@ -91,5 +152,5 @@
     "active": true,
     "description": "Spec 05: proof bar under the home page hero.",
     "show_in_rest": 0,
-    "modified": 1765500000
+    "modified": 1765600000
 }

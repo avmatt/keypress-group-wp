@@ -17,42 +17,54 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Default items, used until someone saves the Site proof page.
  *
- * @return array<int, array{number: string, prefix: string, suffix: string, label: string}>
+ * Each item: an icon (see kp_proof_bar_icons()), an optional number with
+ * prefix/suffix that counts up, a title shown after the number, and an
+ * optional line under it.
+ *
+ * @return array<int, array{icon: string, number: string, prefix: string, suffix: string, title: string, subtitle: string}>
  */
 function kp_proof_bar_defaults() {
 	return array(
 		array(
-			'number' => '77',
-			'prefix' => '',
-			'suffix' => '%',
-			'label'  => 'of clients return for more projects',
+			'icon'     => 'team',
+			'number'   => '100',
+			'prefix'   => '',
+			'suffix'   => '%',
+			'title'    => 'U.S.-Based Development Team',
+			'subtitle' => '',
 		),
 		array(
-			'number' => '20',
-			'prefix' => '',
-			'suffix' => '+',
-			'label'  => 'years building business software',
+			'icon'     => 'microsoft',
+			'number'   => '',
+			'prefix'   => '',
+			'suffix'   => '',
+			'title'    => 'Microsoft-Focused',
+			'subtitle' => '(.NET, Azure, SQL Server)',
 		),
 		array(
-			'number' => '100',
-			'prefix' => '',
-			'suffix' => '%',
-			'label'  => 'U.S.-based engineering team',
+			'icon'     => 'trophy',
+			'number'   => '20',
+			'prefix'   => '',
+			'suffix'   => '+',
+			'title'    => 'Years',
+			'subtitle' => 'Experience',
 		),
 		array(
-			'number' => '0',
-			'prefix' => '',
-			'suffix' => '',
-			'label'  => 'offshore hand-offs',
+			'icon'     => 'chart',
+			'number'   => '77',
+			'prefix'   => '',
+			'suffix'   => '%',
+			'title'    => 'Repeat Business',
+			'subtitle' => 'Long-term client relationships',
 		),
 	);
 }
 
 /**
  * The items to show: the Site proof repeater (max 4), or the defaults when
- * it has no usable rows. A row needs a number and a label.
+ * it has no usable rows. A row needs a title; the number is optional.
  *
- * @return array<int, array{number: string, prefix: string, suffix: string, label: string}>
+ * @return array<int, array{icon: string, number: string, prefix: string, suffix: string, title: string, subtitle: string}>
  */
 function kp_proof_bar_items() {
 	static $items = null;
@@ -63,21 +75,30 @@ function kp_proof_bar_items() {
 
 	$items = array();
 	$rows  = function_exists( 'get_field' ) ? get_field( 'kp_proof_items', 'option' ) : null;
+	$icons = kp_proof_bar_icons();
 
 	if ( is_array( $rows ) ) {
 		foreach ( $rows as $row ) {
-			$number = isset( $row['number'] ) ? trim( (string) $row['number'] ) : '';
-			$label  = isset( $row['label'] ) ? trim( (string) $row['label'] ) : '';
+			$get    = function ( $key ) use ( $row ) {
+				return isset( $row[ $key ] ) && is_scalar( $row[ $key ] ) ? trim( (string) $row[ $key ] ) : '';
+			};
+			$title  = $get( 'title' );
+			$number = $get( 'number' );
 
-			if ( '' === $label || ! is_numeric( $number ) || (float) $number < 0 ) {
+			if ( '' === $title ) {
 				continue;
+			}
+			if ( '' !== $number && ( ! is_numeric( $number ) || (float) $number < 0 ) ) {
+				$number = '';
 			}
 
 			$items[] = array(
-				'number' => $number,
-				'prefix' => isset( $row['prefix'] ) ? trim( (string) $row['prefix'] ) : '',
-				'suffix' => isset( $row['suffix'] ) ? trim( (string) $row['suffix'] ) : '',
-				'label'  => $label,
+				'icon'     => isset( $icons[ $get( 'icon' ) ] ) ? $get( 'icon' ) : '',
+				'number'   => $number,
+				'prefix'   => '' === $number ? '' : $get( 'prefix' ),
+				'suffix'   => '' === $number ? '' : $get( 'suffix' ),
+				'title'    => $title,
+				'subtitle' => $get( 'subtitle' ),
 			);
 		}
 	}
@@ -89,6 +110,37 @@ function kp_proof_bar_items() {
 	$items = array_slice( $items, 0, 4 );
 
 	return $items;
+}
+
+/**
+ * Icons editors can pick (keys match the ACF select choices). Static,
+ * decorative SVG drawn with currentColor.
+ *
+ * @return array<string, string>
+ */
+function kp_proof_bar_icons() {
+	$open  = '<svg class="kp-proof__svg" aria-hidden="true" focusable="false" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">';
+	$close = '</svg>';
+
+	return array(
+		'team'      => $open . '<circle cx="9" cy="7.5" r="3.5"/><path d="M2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4a4.5 4.5 0 0 1 4.5 4.5V20"/><path d="M15.5 4.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.2a4.5 4.5 0 0 1 3.5 4.3V20"/>' . $close,
+		'microsoft' => '<svg class="kp-proof__svg" aria-hidden="true" focusable="false" width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8.3" height="8.3"/><rect x="12.7" y="3" width="8.3" height="8.3"/><rect x="3" y="12.7" width="8.3" height="8.3"/><rect x="12.7" y="12.7" width="8.3" height="8.3"/></svg>',
+		'trophy'    => $open . '<path d="M7 3h10v6a5 5 0 0 1-10 0V3z"/><path d="M7 5H4.5a2.5 2.5 0 0 0 2.6 4.4"/><path d="M17 5h2.5a2.5 2.5 0 0 1-2.6 4.4"/><path d="M12 14v4"/><path d="M8 21h8"/><path d="M9.5 18h5"/>' . $close,
+		'chart'     => $open . '<path d="M3 3v18h18"/><path d="M8 17v-4"/><path d="M12.5 17V9.5"/><path d="M17 17V5.5"/>' . $close,
+		'shield'    => $open . '<path d="M12 21.5s7.5-3.6 7.5-9.5V5.5L12 2.5 4.5 5.5V12c0 5.9 7.5 9.5 7.5 9.5z"/><path d="m9 12 2 2 4-4"/>' . $close,
+		'clock'     => $open . '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' . $close,
+	);
+}
+
+/**
+ * SVG for an icon key, or '' for none/unknown.
+ *
+ * @param string $name Icon key.
+ * @return string Static SVG markup.
+ */
+function kp_proof_bar_icon( $name ) {
+	$icons = kp_proof_bar_icons();
+	return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
 }
 
 /**
