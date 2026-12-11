@@ -1,0 +1,83 @@
+{
+    "key": "group_kp_contact_aside",
+    "title": "Contact page",
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "acf-options-site-options"
+            }
+        ]
+    ],
+    "menu_order": 96,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "UI refresh C: the “Prefer to talk?” panel beside the project form on Contact.",
+    "show_in_rest": 0,
+    "modified": 1765411200,
+    "fields": [
+        {
+            "key": "field_kp_contact_heading",
+            "label": "Heading",
+            "name": "kp_contact_heading",
+            "type": "text",
+            "required": 0,
+            "instructions": "The panel beside the project form on Contact. Leave empty for “Prefer to talk?”.",
+            "maxlength": 60
+        },
+        {
+            "key": "field_kp_contact_text",
+            "label": "Text",
+            "name": "kp_contact_text",
+            "type": "textarea",
+            "required": 0,
+            "instructions": "One sentence under the heading. Leave empty for the default; enter a single dash (-) to show none.",
+            "rows": 2,
+            "new_lines": "",
+            "maxlength": 200
+        },
+        {
+            "key": "field_kp_contact_phone",
+            "label": "Phone number",
+            "name": "kp_contact_phone",
+            "type": "text",
+            "required": 0,
+            "instructions": "Leave empty to use the mobile bar’s number (1-855-574-7687). Letters work: 1-855-KPGROUP.",
+            "maxlength": 30
+        },
+        {
+            "key": "field_kp_contact_phone_label",
+            "label": "Phone as shown",
+            "name": "kp_contact_phone_label",
+            "type": "text",
+            "required": 0,
+            "instructions": "Leave empty to show the phone number (or “1-855-KPGROUP” while it is the main number). When this differs from the number, the digits show underneath.",
+            "maxlength": 30
+        },
+        {
+            "key": "field_kp_contact_next_title",
+            "label": "“What happens next” heading",
+            "name": "kp_contact_next_title",
+            "type": "text",
+            "required": 0,
+            "instructions": "Leave empty for “What happens next”.",
+            "maxlength": 60
+        },
+        {
+            "key": "field_kp_contact_next_steps",
+            "label": "What happens next",
+            "name": "kp_contact_next_steps",
+            "type": "textarea",
+            "required": 0,
+            "instructions": "One step per line, numbered in order. Leave empty for the default three steps (reply within one business day, free 30-minute review, ideas and a rough estimate).",
+            "rows": 4,
+            "new_lines": "",
+            "maxlength": 600
+        }
+    ]
+}
