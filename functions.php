@@ -87,7 +87,11 @@
 		?>
 		<div id="<?php echo esc_attr($id); ?>" class="wp-block-image">
 		    <figure class="<?php echo esc_attr($className); ?>">
-                <img src="<?php the_field('default_image'); ?>" onmouseenter="this.src='<?php the_field('hover_image'); ?>';" onmouseleave="this.src='<?php the_field('default_image'); ?>';" />
+                <?php
+                $kp_default = esc_url( (string) get_field( 'default_image' ) );
+                $kp_hover   = esc_url( (string) get_field( 'hover_image' ) );
+                ?>
+                <img src="<?php echo $kp_default; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?>" alt="" data-kp-default="<?php echo $kp_default; // phpcs:ignore ?>" data-kp-hover="<?php echo $kp_hover; // phpcs:ignore ?>" onmouseenter="this.src=this.dataset.kpHover;" onmouseleave="this.src=this.dataset.kpDefault;" />
 		    </figure>
         </div>
 		<?php
@@ -114,19 +118,20 @@
 			<div class="card-deck d-block d-lg-flex my-5">
 			    <?php if(have_rows('cards')): ?>
     		        <?php while(have_rows('cards')): the_row(); ?>
-        		        <div class="card rounded-md border-<?php the_sub_field('accent_color'); ?> mb-4 mb-lg-0">
+        		        <?php $kp_accent = sanitize_html_class( (string) get_sub_field( 'accent_color' ) ); ?>
+        		        <div class="card rounded-md border-<?php echo esc_attr( $kp_accent ); ?> mb-4 mb-lg-0">
                             <div class="card-body p-0">
-                                <div class="card-title border-bottom p-3 mb-0 text-center"><?php the_sub_field('title'); ?></div>
-                                <div class="card-text pl-4 pt-4 pr-4"><?php the_sub_field('text'); ?></div>
+                                <div class="card-title border-bottom p-3 mb-0 text-center"><?php echo esc_html( (string) get_sub_field( 'title' ) ); ?></div>
+                                <div class="card-text pl-4 pt-4 pr-4"><?php echo wp_kses_post( (string) get_sub_field( 'text' ) ); ?></div>
                             </div>
                             <div class="card-footer border-0 text-center p-2">
                                 <?php if(get_sub_field('icon')): ?>
                                     <div class="pb-4">
-                                        <span class="<?php the_sub_field('icon'); ?> text-<?php the_sub_field('accent_color'); ?> text-center"></span>
+                                        <span class="<?php echo esc_attr( (string) get_sub_field( 'icon' ) ); ?> text-<?php echo esc_attr( $kp_accent ); ?> text-center" aria-hidden="true"></span>
                                     </div>
                                 <?php endif; ?>
                                 <?php if(get_sub_field('link')): ?>
-                                    <a href="<?php the_sub_field('link'); ?>" class="btn btn-primary btn-block bg-<?php the_sub_field('accent_color'); ?> border-0">Read More</a>
+                                    <a href="<?php echo esc_url( (string) get_sub_field( 'link' ) ); ?>" class="btn btn-primary btn-block bg-<?php echo esc_attr( $kp_accent ); ?> border-0">Read More<span class="sr-only">: <?php echo esc_html( (string) get_sub_field( 'title' ) ); ?></span></a>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -193,6 +198,7 @@
 	 * Keypress modernization (specs/). New code is prefixed kp_.
 	 * ------------------------------------------------------------------ */
 
+	require_once get_stylesheet_directory() . '/inc/theme.php';
 	require_once get_stylesheet_directory() . '/inc/class-kp-nav-walker.php';
 	require_once get_stylesheet_directory() . '/inc/class-kp-mega-walker.php';
 	require_once get_stylesheet_directory() . '/inc/case-studies.php';

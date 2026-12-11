@@ -454,3 +454,18 @@ Google Ads conversion listens for every `generate_lead`, filter it on
 
 **Also:** purge the page cache after deploying (the home page and every
 article changed).
+
+## Theme refresh: templates (fix/theme-templates)
+
+**Run:** nothing. No database changes.
+
+**By hand (optional):** Site Options > Page not found: heading and text of
+the 404 page. Defaults are built in.
+
+**Also:**
+- `footer.php` no longer contains the host's "performance monitoring"
+  scripts (`img1.wsimg.com`, pasted in twice after `</body>`). If the host
+  re-adds them on deploy, ask hosting support to turn the monitoring off.
+- Category and tag pages now list articles and case studies (they share
+  those taxonomies). Yoast still marks them noindex.
+- Purge the page cache after deploying (the footer changed on every page).
