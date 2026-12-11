@@ -209,3 +209,79 @@ available") has up to four rows: icon, optional number with prefix/suffix
 
 **Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
 after deploying, since the home page markup changed.
+
+## Spec 07: Guided project form
+
+**Before deploying: HubSpot (someone with HubSpot Marketing access).**
+Submissions go to the existing Contact form in HubSpot, which currently
+requires fields the new form doesn't always have. Without this change,
+inquiries without a last name or company are still saved and emailed, but
+don't reach HubSpot.
+
+1. HubSpot > **Marketing** > **Forms**.
+2. Open the Contact form: its editor URL contains
+   `5da62cb5-180f-4dfb-bab4-ac43d878e0ec`.
+3. Click the **Last name** field and turn **Required** off.
+4. Do the same for **Company name** and **How can we help?**.
+5. **Update** (top right) and confirm.
+
+**Command**
+
+```sh
+wp kp migrate 07 --dry-run
+wp kp migrate 07
+```
+
+What it does:
+
+- Contact page: replaces the HubSpot form embed (the HTML block loading
+  `js.hsforms.net`) with a Shortcode block, `[kp_project_form]`. The blue
+  section and columns around it stay. The previous version stays in the
+  page's revisions. If the page was edited so the embed can't be found
+  exactly once, it warns and changes nothing: replace the block by hand.
+- "Discuss Your Project" links: if Site Options > Header or > Mobile action
+  bar has a saved link to the Contact page, adds `#start`. Unsaved links
+  already use the new default, `/contact/#start`.
+- Flushes W3 Total Cache if it changed anything.
+
+The form itself is theme code (`inc/project-form.php`,
+`template-parts/project-form.php`, `assets/js/kp-project-form.js`,
+`assets/js/kp-attribution.js`, `assets/css/kp-project-form.css`). Each
+submission is saved as a private **Lead** in wp-admin (Editors and
+Administrators only), sent to HubSpot with the visitor's `hubspotutk`
+cookie, and emailed.
+
+**Check on production:**
+
+- HubSpot sending only happens when `wp_get_environment_type()` is
+  `production`, which is the default when `WP_ENVIRONMENT_TYPE` isn't set. A
+  staging site should set it to `staging` so tests don't create contacts.
+  Each lead shows its HubSpot status ("sent", "skipped …" or the error).
+- Send one real test inquiry and check that the email arrives. If the host
+  doesn't deliver `wp_mail()`, the lead is still saved; set up SMTP.
+
+**Content to enter by hand** (Site Options > Project form; field group in
+`acf-json/`, sync it if ACF shows "Sync available"):
+
+- **Email new inquiries to:** the sales inbox (Matt / Keypress to supply).
+  Until saved, inquiries go to the site admin address. Saved empty = no
+  email (leads are still stored and sent to HubSpot).
+- Optional: confirmation heading/text, step headings, button label. Defaults
+  are the spec's wording. Note the confirmation promises "within one
+  business day" while the thank-you page says "usually within ~4 hours";
+  the client should pick one.
+
+**GTM (whoever owns GTM-NB9MFWK):**
+
+- The form pushes `{ event: 'kp_form_step', step }` (1, 2, 3) and, once per
+  successful submit, `{ event: 'generate_lead', form: 'project', need }`.
+- **After submit** is set to "Go to the thank-you page" by default, so a
+  Google Ads conversion that fires on the `/contact-thank-you/` page view
+  keeps working. To move to the spec's in-place confirmation: add a Custom
+  Event trigger for `generate_lead`, fire the Google Ads conversion tag on it
+  (and stop firing it on the thank-you page view, or it counts twice), check
+  it in GTM Preview, then set Site Options > Project form > After a
+  successful submit to "Confirmation in place".
+
+**Also:** purge the page cache and any CDN or host cache after deploying
+(the header link changed on every page).
