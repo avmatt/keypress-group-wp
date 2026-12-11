@@ -82,6 +82,27 @@ function kp_technology_register() {
 add_action( 'init', 'kp_technology_register' );
 
 /**
+ * Hide the block editor's own Technologies panel. Gutenberg ignores
+ * meta_box_cb, and terms picked there would skip the max-3 check and be
+ * overwritten by the ACF field on save. The ACF field is the only picker.
+ *
+ * @param WP_REST_Response $response Taxonomy response.
+ * @param WP_Taxonomy      $taxonomy Taxonomy.
+ * @return WP_REST_Response
+ */
+function kp_technology_hide_editor_panel( $response, $taxonomy ) {
+	if ( KP_TECHNOLOGY_TAX === $taxonomy->name ) {
+		$data = $response->get_data();
+		if ( isset( $data['visibility'] ) ) {
+			$data['visibility']['show_ui'] = false;
+			$response->set_data( $data );
+		}
+	}
+	return $response;
+}
+add_filter( 'rest_prepare_taxonomy', 'kp_technology_hide_editor_panel', 10, 2 );
+
+/**
  * At most three technologies per case study.
  *
  * @param bool|string $valid Current result.
@@ -243,7 +264,12 @@ function kp_case_study_list( $post_ids, $args = array() ) {
 			echo kp_case_study_chips(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		}
 		?>
-		<ul class="wp-block-getwid-custom-post-type__wrapper kp-cs-grid" style="--kp-cs-cols:<?php echo (int) $columns; ?>">
+		<?php
+		// The Getwid list is replaced after spec 03 marked it (render_block runs
+		// before render_block_{name}), so the reveal-group marker goes back on here.
+		$reveal = function_exists( 'kp_reveal_auto_enabled' ) && kp_reveal_auto_enabled();
+		?>
+		<ul class="wp-block-getwid-custom-post-type__wrapper kp-cs-grid" style="--kp-cs-cols:<?php echo (int) $columns; ?>"<?php echo $reveal ? ' data-kp-reveal-group' : ''; ?>>
 			<?php foreach ( $post_ids as $i => $post_id ) : ?>
 				<?php $is_featured = $featured && 0 === $i; ?>
 				<li class="kp-cs-grid__item<?php echo $is_featured ? ' kp-cs-grid__item--featured' : ''; ?>">
