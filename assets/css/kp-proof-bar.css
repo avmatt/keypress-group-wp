@@ -1,10 +1,13 @@
 /*
  * Proof bar (spec 05): template-parts/proof-bar.php.
  * Four columns with thin dividers; 2×2 below 768px.
+ * Full width like the home page's other sections: inside .entry-content the
+ * alignfull class gives it the viewport width (style.css), and the side
+ * padding matches the full-width columns there.
  */
 
 .kp-proof {
-    padding: 28px 0;
+    padding: 28px 20px;
     border-bottom: 1px solid #dfe4ea;
 }
 
@@ -55,7 +58,7 @@
 
 @media (max-width: 767.98px) {
     .kp-proof {
-        padding: 24px 0;
+        padding: 24px 20px;
     }
 
     .kp-proof__list {

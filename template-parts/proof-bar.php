@@ -28,7 +28,7 @@ if ( empty( $kp_items ) ) {
 wp_enqueue_style( 'kp-proof-bar' );
 wp_enqueue_script( 'kp-countup' );
 ?>
-<section class="kp-proof" aria-label="<?php esc_attr_e( 'Keypress at a glance', 'keypress' ); ?>">
+<section class="kp-proof alignfull" aria-label="<?php esc_attr_e( 'Keypress at a glance', 'keypress' ); ?>">
 	<ul class="kp-proof__list" data-kp-countup>
 		<?php
 		foreach ( $kp_items as $kp_item ) :
