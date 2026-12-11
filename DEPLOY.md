@@ -103,3 +103,50 @@ and the home page both changed.
 
 **Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
 after deploying, since the header markup changed on every page.
+
+## Spec 06: Mobile action bar
+
+**Command**
+
+```sh
+wp kp migrate 06 --dry-run
+wp kp migrate 06
+```
+
+What it does: Site Options > Footer center, "Phone" row: wraps the number
+in a `tel:` link (`tel:+18555747687`, taken from the digits in that row) so
+it dials on phones and reports `kp_call_click` with `location: footer`. The
+previous value is saved in the `kp_06_footer_center_backup` option. Flushes
+W3 Total Cache. Running it again prints "already a link".
+
+If the footer text was edited on production and has no "Phone" row, the
+migration warns and changes nothing. By hand instead: Site Options, Footer
+center, select the phone number, insert link `tel:+18555747687`, Update.
+
+The bar itself is theme code (`inc/mobile-bar.php`,
+`assets/css/kp-mobile-bar.css`, `assets/js/kp-mobile-bar.js`,
+`assets/js/kp-track.js`) and needs no database changes.
+
+**Content to enter by hand:** none required. Optional: Site Options >
+Mobile action bar (field group in `acf-json/`; sync it if ACF shows "Sync
+available"):
+
+- On/off switch. Default: on.
+- Phone number. Default: 1-855-574-7687 (dials `tel:+18555747687`).
+- Call label ("Call") and Discuss label ("Discuss Your Project").
+- Discuss link. Default: the header button's link (Site Options > Header),
+  which defaults to the Contact page. **When spec 07 ships**, point the header
+  button (or this field) at the guided form page; the bar then hides on that
+  page automatically.
+
+The bar never shows on the Contact page or on the page the Discuss link
+points to.
+
+**GTM (Matt / whoever owns GTM-NB9MFWK):** the site now pushes
+`{ event: 'kp_call_click', location }` for every `tel:` link (`mobile_bar`,
+`header`, `footer` or `content`) and `{ event: 'kp_cta_click', location:
+'mobile_bar' }`. Add Custom Event triggers for both, plus a Data Layer
+Variable for `location`, before checking them in GTM Preview.
+
+**Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
+after deploying, since every page's markup changed.
