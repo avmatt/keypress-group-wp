@@ -221,6 +221,7 @@
 	require_once get_stylesheet_directory() . '/inc/hero.php';
 	require_once get_stylesheet_directory() . '/inc/site-cta.php';
 	require_once get_stylesheet_directory() . '/inc/articles.php';
+	require_once get_stylesheet_directory() . '/inc/services.php';
 
 	if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		require_once get_stylesheet_directory() . '/inc/cli/class-kp-cli.php';
