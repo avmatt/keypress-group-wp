@@ -330,17 +330,23 @@
     inset: 0;
     border-radius: 14px;
 }
-.kp-service-cards .wp-block-getwid-icon-box :is(h2, h3, h4) a:focus-visible {
-    outline: none;
-}
-.kp-service-cards > .wp-block-column:has(a:focus-visible) {
-    outline: 3px solid var(--kp-action, #1f5fbf);
-    outline-offset: 2px;
+/* The ring goes round the whole card; browsers without :has() keep the
+   link's own outline. */
+@supports selector(:has(*)) {
+    .kp-service-cards .wp-block-getwid-icon-box :is(h2, h3, h4) a:focus-visible {
+        outline: none;
+    }
+    .kp-service-cards > .wp-block-column:has(a:focus-visible) {
+        outline: 3px solid var(--kp-action, #1f5fbf);
+        outline-offset: 2px;
+    }
 }
 
-/* "Learn more" under the title. */
+/* "Learn more" under the title: a visual cue only (the title is the link),
+   so screen readers skip it (empty alt text). */
 .kp-service-cards .wp-block-getwid-icon-box__content::after {
     content: "Learn more \2192";
+    content: "Learn more \2192" / "";
     margin-top: auto;
     padding-top: 14px;
     color: var(--kp-action, #1f5fbf);

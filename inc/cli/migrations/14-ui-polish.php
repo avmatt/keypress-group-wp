@@ -21,9 +21,11 @@ require_once __DIR__ . '/13-service-components.php';
  * @param bool $dry_run Report only.
  */
 function kp_migrate_14( $dry_run = false ) {
-	$page = get_page_by_path( 'home-page-new', OBJECT, 'page' );
+	// The front page; by slug if none is set.
+	$front = (int) get_option( 'page_on_front' );
+	$page  = $front ? get_post( $front ) : get_page_by_path( 'home-page-new', OBJECT, 'page' );
 	if ( ! $page ) {
-		WP_CLI::warning( 'No page /home-page-new/: skipped.' );
+		WP_CLI::warning( 'No front page: skipped.' );
 		return;
 	}
 

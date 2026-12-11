@@ -178,7 +178,7 @@
     display: grid !important; /* a flex Group (stack layout) too */
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 24px;
-    align-items: end;
+    align-items: last baseline;
 }
 :is(.entry-content, .wp-block-group__inner-container, .wp-block-group.is-layout-flex):has(> .kp-article-list--compact) > * {
     grid-column: 1 / -1;
@@ -191,8 +191,7 @@
 }
 .kp-article-list--compact > .kp-article-list__more {
     grid-column: 2;
-    align-self: end;
-    margin-bottom: calc(0.5rem + 2px); /* baseline with the heading */
+    align-self: last baseline; /* on the heading's last line */
 }
 .kp-article-list--compact > .kp-article-compact-grid {
     grid-column: 1 / -1;
