@@ -509,15 +509,20 @@ What it does:
 - The old Cover's markup is saved in the page's `_kp_pre_hero_cover` post
   meta, and WordPress keeps a revision. To undo a page, restore the
   revision before the migration.
-- Turns on "Hide the closing call to action" on Azure, SQL and Microsoft
-  consulting. Those pages already end with a "Need help?" section.
+- Turns on "Hide the closing call to action" on every page, article and
+  case study whose last block has a button to the Contact page ("Need …?
+  Yes, let's talk"). That was 22 locally: most case studies, Pricing, the
+  development process page, and the custom software, Azure, SQL and
+  Microsoft pages. Pages where it is already set either way are skipped.
 - Creates the "Footer legal" menu (Privacy Policy, Terms of Use) in the new
   "Footer legal links" location, and removes those two links from the
   footer menu.
-- Recolours section and table backgrounds set to the brand blue
-  (`#4d93d8`) to the action blue (`#1f5fbf`). White text on the brand blue
-  is 3.2:1, below AA. On the action blue it is 6.3:1. Locally this changed
-  .NET, Contact, ERP and two Access articles.
+- Recolours brand-blue (`#4d93d8`) section backgrounds that have white or
+  light grey text to the action blue (`#1f5fbf`). That text is 3.2:1 on
+  the brand blue (below AA) and 6.3:1 on the action blue. Sections with
+  dark text keep the brand blue, where dark text is 4.8:1 (it would be
+  2.5:1 on the action blue). Locally this changed the two Access articles'
+  testimonial sections.
 - Idempotent. A page whose hero is already in place is skipped, and so is
   an existing legal menu. Pages and case studies are found by slug.
 
@@ -555,7 +560,7 @@ What it does:
 - Site-wide style changes:
   - New heading sizes.
   - 18px body text on phones.
-  - Text links in `#2d6fb5`.
+  - Text links in the action blue (`#1f5fbf`).
   - Block buttons restyled: blue fill, or outline in the section's text
     colour.
   - Article and case study text in a 780px column.
