@@ -177,6 +177,11 @@ The bar itself is theme code (`inc/proof-bar.php`,
 `assets/js/kp-countup.js`). It is added right after the home page hero (the
 first Cover block) at render time; the page content is not edited for that.
 
+Editors can also add it to any page as the **Proof bar** block (Design
+category, once per page). It has no settings: it always shows the Site proof
+items. If someone adds the block to the home page too, the automatic one
+after the hero is skipped, so it never shows twice.
+
 **Content to enter by hand:** none required. **Site proof** (new item in the
 wp-admin menu; field group in `acf-json/`, sync it if ACF shows "Sync
 available") has up to four rows: icon, optional number with prefix/suffix

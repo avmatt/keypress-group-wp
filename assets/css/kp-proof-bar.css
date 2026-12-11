@@ -158,3 +158,11 @@
         font-size: 0.8125rem;
     }
 }
+
+/* Block editor preview only (kp_proof_bar_block_render()). */
+.kp-proof__edit-note {
+    margin: 6px 0 0;
+    font-size: 13px;
+    font-style: italic;
+    color: #4a5562;
+}
