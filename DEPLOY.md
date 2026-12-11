@@ -347,4 +347,20 @@ to run again.
 Google Ads conversion listens for every `generate_lead`, filter it on
 `form` so quiz emails are counted separately if they should be.
 
-**Also:** purge the page cache after deploying.
+**Entry points** (no migration needed; all theme-side):
+
+- Home hero: "Take the 60-second quiz →" under the headline (added at render
+  time; the hero has no button, so the link stands alone).
+- End of every article: a tinted card linking to the quiz page.
+- Slide-in on articles and on every page listed under Services in the main
+  menu: after 50% scroll or 30 seconds, once per session, hidden for 7 days
+  after Close or an answer. Never on Contact, the quiz page, pages with the
+  project form or the quiz, or ad landing pages under `/lp/`. Answering
+  opens the full quiz in a modal at question 2.
+- Ad landing pages (spec 09, not built yet): add the "Modernization quiz
+  (landing page)" block pattern above the form; it reports `entry: 'lp'`.
+- Wording of the link, card and slide-in: `entries` in
+  `inc/quiz-config.php`.
+
+**Also:** purge the page cache after deploying (the home page and every
+article changed).
