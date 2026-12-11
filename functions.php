@@ -218,6 +218,17 @@
 		wp_enqueue_style( 'kp-header', $uri . '/assets/css/kp-header.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-header.css' ) );
 
 		wp_enqueue_script(
+			'kp-logo',
+			$uri . '/assets/js/kp-logo.js',
+			array(),
+			kp_asset_version( 'assets/js/kp-logo.js' ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+
+		wp_enqueue_script(
 			'kp-header',
 			$uri . '/assets/js/kp-header.js',
 			array(),
