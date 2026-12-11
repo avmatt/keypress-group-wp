@@ -2,7 +2,9 @@
 /**
  * "Is it time to modernize?" quiz (spec 10).
  *
- * - Content and scoring: inc/quiz-config.php (kp_quiz_config()).
+ * - Content and scoring: defaults in inc/quiz-config.php, wording and
+ *   points editable in Site Options > Modernization quiz
+ *   (inc/quiz-settings.php); read both with kp_quiz_config().
  * - Markup: template-parts/quiz.php, placed with [kp_modernization_quiz]
  *   (or the "Modernization quiz" block pattern). Behaviour:
  *   assets/js/kp-quiz.js, which plays the three screens in the browser.
@@ -42,10 +44,25 @@ function kp_quiz_config() {
 	static $config = null;
 
 	if ( null === $config ) {
-		$config = apply_filters( 'kp_quiz_config', require get_stylesheet_directory() . '/inc/quiz-config.php' );
+		$config = apply_filters( 'kp_quiz_config', kp_quiz_apply_settings( kp_quiz_defaults() ) );
 	}
 
 	return $config;
+}
+
+/**
+ * The defaults in inc/quiz-config.php, before Site Options.
+ *
+ * @return array
+ */
+function kp_quiz_defaults() {
+	static $defaults = null;
+
+	if ( null === $defaults ) {
+		$defaults = require get_stylesheet_directory() . '/inc/quiz-config.php';
+	}
+
+	return $defaults;
 }
 
 /**

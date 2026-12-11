@@ -316,9 +316,15 @@ to run again.
 
 **Content and settings:**
 
-- Questions, points, flags, results and screen text live in
-  `inc/quiz-config.php` (a developer edits them; no wp-admin screen yet).
-  Booking link: empty there = the project form on the Contact page, with
+- **Site Options > Modernization quiz** (field group in `acf-json/`; sync
+  it if ACF shows "Sync available"): wording and points of every question
+  and answer, results, risk flags, screen text, entry-point text, the
+  result email and the booking link. Optional: every field shows its
+  default (from `inc/quiz-config.php`) and an empty field uses it. Adding,
+  removing or reordering questions/answers, score bands and colours stay in
+  `inc/quiz-config.php`. Reword, don't repurpose: the counts and stored
+  leads refer to answers by position.
+  Booking link: empty = the project form on the Contact page, with
   `?need=modernize&system=…&quiz_score=N#start`, which pre-selects the
   answers in that form and adds the quiz score to the inquiry.
 - Quiz leads use the spec 07 settings: notifications go to Site Options >
@@ -359,8 +365,8 @@ Google Ads conversion listens for every `generate_lead`, filter it on
   opens the full quiz in a modal at question 2.
 - Ad landing pages (spec 09, not built yet): add the "Modernization quiz
   (landing page)" block pattern above the form; it reports `entry: 'lp'`.
-- Wording of the link, card and slide-in: `entries` in
-  `inc/quiz-config.php`.
+- Wording of the link, card and slide-in: Site Options > Modernization
+  quiz > Where it shows up.
 
 **Also:** purge the page cache after deploying (the home page and every
 article changed).
