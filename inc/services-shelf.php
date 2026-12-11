@@ -23,7 +23,6 @@ function kp_shelf_defaults() {
 	return array(
 		'post_slug' => 'in-place-modernization-strangler-fig-of-mission-critical-legacy-software',
 		'eyebrow'   => 'Case study',
-		'more'      => 'Read the case study',
 	);
 }
 
@@ -46,7 +45,7 @@ function kp_shelf_is_public( $post ) {
  * The featured case study of a `kp-mega` menu item and the card's labels.
  *
  * @param int $menu_item_id Menu item ID.
- * @return array{post_id:int,eyebrow:string,more:string}|null
+ * @return array{post_id:int,eyebrow:string}|null
  *         Unescaped values; null when there is no published case study to show.
  */
 function kp_shelf_featured( $menu_item_id ) {
@@ -67,11 +66,9 @@ function kp_shelf_featured( $menu_item_id ) {
 	}
 
 	$eyebrow = (string) $field( 'kp_shelf_eyebrow' );
-	$more    = (string) $field( 'kp_shelf_more' );
 
 	return array(
 		'post_id' => (int) $post->ID,
 		'eyebrow' => '' !== $eyebrow ? $eyebrow : $defaults['eyebrow'],
-		'more'    => '' !== $more ? $more : $defaults['more'],
 	);
 }

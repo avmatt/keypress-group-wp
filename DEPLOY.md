@@ -53,7 +53,8 @@ study", in `acf-json/`; sync it if ACF shows "Sync available"):
 
 - Featured case study. Default: In-place Modernization (Strangler Fig) of
   Mission Critical Legacy Software.
-- Label above the title ("Case study") and link text ("Read the case study").
+- Label above the title ("Case study"). The whole card is the link, so it
+  has no separate "Read the case study" line.
 
 **Pending client decision:** add Customizable ERP (`/erp/`) under Build new.
 If they agree: Pages box, add "Keypress ERP – Configurable & Customizable ERP

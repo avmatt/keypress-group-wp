@@ -145,7 +145,6 @@ class KP_Mega_Walker extends KP_Nav_Walker {
 					'variant'     => 'shelf',
 					'heading_tag' => 'span',
 					'eyebrow'     => $featured['eyebrow'],
-					'more'        => $featured['more'],
 				)
 			);
 			$html .= ob_get_clean();

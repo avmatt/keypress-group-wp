@@ -31,17 +31,6 @@
             "default_value": "",
             "placeholder": "Case study",
             "maxlength": 30
-        },
-        {
-            "key": "field_kp_shelf_more",
-            "label": "Link text",
-            "name": "kp_shelf_more",
-            "type": "text",
-            "instructions": "Shown at the bottom of the card. Leave empty for the default.",
-            "required": 0,
-            "default_value": "",
-            "placeholder": "Read the case study",
-            "maxlength": 30
         }
     ],
     "location": [
@@ -62,5 +51,5 @@
     "active": true,
     "description": "Spec 02: featured case study in the Services shelf.",
     "show_in_rest": 0,
-    "modified": 1797100000
+    "modified": 1797005591
 }
