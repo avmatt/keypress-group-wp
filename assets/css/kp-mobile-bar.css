@@ -1,0 +1,137 @@
+/*
+ * Spec 06: mobile action bar. Below 768px only.
+ *
+ * Without JS the bar is simply there. With JS (body.js-enabled) it waits
+ * off-screen until kp-mobile-bar.js adds .kp-mbar--shown (after 200px of
+ * scrolling), then slides up in 300ms (the spec says 200ms; lengthened,
+ * with a gentler curve, so it doesn't pop). .kp-mbar--hidden takes it away
+ * while the mobile menu is open or a text field has focus.
+ *
+ * The footer always reserves the bar's height at its bottom on pages that
+ * have it, so its content is never covered, the extra space is the
+ * footer's own dark background, and nothing shifts when the bar appears.
+ *
+ * Styled as the floating island header's twin (kp-header.css): same
+ * radius, border, shadow, frosted background, padding, side gaps (its top
+ * gap becomes the bottom gap), button radius, type and focus ring. Those
+ * values come from the header's variables, so the two stay in step.
+ * Deliberate differences: 48px buttons (touch target; the header row is
+ * 40px) and the spec's tint/blue colours.
+ */
+
+:root {
+    --kp-mbar-dur: .3s;
+    --kp-mbar-ease: cubic-bezier(.25, .1, .25, 1); /* CSS "ease": spreads the movement evenly */
+    /* Island header values (kp-header.css), with fallbacks. */
+    --kp-mbar-side: var(--kp-island-side, 12px);
+    --kp-mbar-pad: var(--kp-island-pad, 8px);
+    --kp-mbar-btn-h: 48px; /* >= 44px touch target */
+    --kp-mbar-h: calc(var(--kp-mbar-btn-h) + 2 * var(--kp-mbar-pad) + 2px); /* + 1px border top and bottom */
+    --kp-mbar-bottom: calc(var(--kp-island-top, 12px) + env(safe-area-inset-bottom, 0px));
+    --kp-mbar-tint: #e8f1fb;
+    --kp-mbar-tint-hover: #d6e6f7;
+    /* Brand blue, darkened so white text passes WCAG AA (5.2:1). #4d93d8 is 3.2:1. */
+    --kp-mbar-blue: #2a6fb5;
+    --kp-mbar-blue-hover: #225d99;
+}
+
+.kp-mbar { display: none; }
+
+@media (max-width: 767.98px) {
+    /* On top of the footer's own 3rem (Bootstrap .pb-5, which is !important). */
+    body.kp-has-mbar #footer { padding-bottom: calc(3rem + var(--kp-mbar-h) + var(--kp-mbar-bottom)) !important; }
+
+    .kp-mbar {
+        position: fixed;
+        left: calc(var(--kp-mbar-side) + env(safe-area-inset-left, 0px));
+        right: calc(var(--kp-mbar-side) + env(safe-area-inset-right, 0px));
+        bottom: var(--kp-mbar-bottom);
+        z-index: 1020; /* under the header (1030) */
+        display: grid;
+        grid-template-columns: 2fr 3fr; /* 40 / 60 */
+        gap: var(--kp-mbar-pad);
+        height: var(--kp-mbar-h);
+        padding: var(--kp-mbar-pad);
+        border: 1px solid var(--kp-header-line, #dde3ea);
+        border-radius: 14px;
+        /* Same frosted background and shadow as the island. The shadow is
+           flipped to fall upward, onto the page above the bar. */
+        background-color: rgba(255, 255, 255, .72);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 -10px 30px -12px rgba(0, 38, 73, .28), 0 -2px 6px rgba(0, 38, 73, .06);
+        transition: transform var(--kp-mbar-dur) var(--kp-mbar-ease), visibility 0s linear 0s;
+    }
+
+    /* JS on: off-screen until revealed, and while hidden. */
+    body.js-enabled .kp-mbar:not(.kp-mbar--shown),
+    body.js-enabled .kp-mbar.kp-mbar--hidden {
+        transform: translateY(calc(100% + var(--kp-mbar-bottom) + 8px));
+        visibility: hidden;
+        /* Stay visible while sliding out, then leave the tab order. */
+        transition: transform var(--kp-mbar-dur) var(--kp-mbar-ease), visibility 0s linear var(--kp-mbar-dur);
+    }
+
+    .kp-mbar__btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 0;
+        min-height: var(--kp-mbar-btn-h);
+        padding: 0 10px;
+        border-radius: 8px; /* header buttons */
+        font-family: 'Raleway', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .kp-mbar__btn:hover,
+    .kp-mbar__btn:focus { text-decoration: none; }
+
+    /* Editable labels: one line, never taller than the bar. */
+    .kp-mbar__label {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .kp-mbar__icon { flex: none; }
+
+    .kp-mbar__call { background: var(--kp-mbar-tint); color: var(--kp-navy, #002649); }
+    .kp-mbar__call:hover,
+    .kp-mbar__call:focus { background: var(--kp-mbar-tint-hover); color: var(--kp-navy, #002649); }
+
+    .kp-mbar__cta { background: var(--kp-mbar-blue); color: #fff; }
+    .kp-mbar__cta:hover,
+    .kp-mbar__cta:focus { background: var(--kp-mbar-blue-hover); color: #fff; }
+
+    .kp-mbar__btn:focus:not(:focus-visible) { outline: none; }
+    .kp-mbar__btn:focus-visible {
+        outline: 2px solid var(--kp-blue, #4d93d8); /* header focus ring */
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .kp-mbar { background-color: #fff; }
+}
+
+@media (max-width: 359.98px) {
+    .kp-mbar__btn { font-size: 14px; gap: 6px; padding: 0 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kp-mbar,
+    body.js-enabled .kp-mbar:not(.kp-mbar--shown),
+    body.js-enabled .kp-mbar.kp-mbar--hidden { transition: none; }
+}
+
+@media print {
+    .kp-mbar { display: none !important; }
+    body.kp-has-mbar #footer { padding-bottom: 3rem !important; }
+}
