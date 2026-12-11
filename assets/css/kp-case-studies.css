@@ -17,7 +17,10 @@
 }
 
 /* --- Lists --- */
-.kp-cs-list { margin: 24px 0; }
+/* Getwid's block class sets overflow: hidden, which would clip the cards'
+   focus ring and hover shadow. */
+.kp-cs-list,
+.kp-cs-list.wp-block-getwid-custom-post-type { margin: 24px 0; overflow: visible; }
 
 .kp-cs-grid {
     display: grid;
@@ -180,7 +183,7 @@ a.kp-cs-tags__tag:focus-visible { outline: 3px solid var(--kp-blue); outline-off
 .kp-cs-card--shelf { background-color: var(--kp-cs-tint); border-color: transparent; font-size: 15px; }
 .kp-cs-card--shelf:hover { border-color: var(--kp-blue); box-shadow: none; transform: none; }
 .kp-cs-card--shelf .kp-cs-card__body { gap: 8px; padding: 14px 16px 16px; }
-.kp-cs-card--shelf .kp-cs-card__number { font-size: 32px; }
+.kp-cs-card--shelf .kp-cs-card__number { font-size: 32px; color: #2d6fb5; } /* 4.6:1 on the tint; --kp-blue is 2.9:1 */
 .kp-cs-card--shelf .kp-cs-card__title { font-size: 16px; }
 .kp-cs-card--shelf .kp-cs-tags__tag { background-color: #fff; }
 /* The menu panel is short: a wider, flatter image there. */
