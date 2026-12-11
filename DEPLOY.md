@@ -364,3 +364,93 @@ The migration's output lists what is still missing per case study.
 (the Services shelf in every page's header changed). If
 `/case-studies/technology/power-bi/` gives a 404, re-save Settings >
 Permalinks.
+
+## Spec 10: "Is it time to modernize?" quiz
+
+**Run:**
+
+```
+wp kp migrate 10 --dry-run
+wp kp migrate 10
+```
+
+**What it does:** creates and publishes the page `/modernization-quiz/`,
+holding a navy section with `[kp_modernization_quiz entry="page"
+heading="h1"]` and a Yoast meta description. If a page with that slug
+already exists it is left alone (with a warning if it lacks the quiz). Safe
+to run again.
+
+**Content and settings:**
+
+- **Site Options > Modernization quiz** (field group in `acf-json/`; sync
+  it if ACF shows "Sync available"): wording and points of every question
+  and answer, results, risk flags, screen text, entry-point text, the
+  result email and the booking link. Optional: every field shows its
+  default (from `inc/quiz-config.php`) and an empty field uses it. Adding,
+  removing or reordering questions/answers, score bands and colours stay in
+  `inc/quiz-config.php`. Reword, don't repurpose: the counts and stored
+  leads refer to answers by position.
+  Booking link: empty = the project form on the Contact page, with
+  `?need=modernize&system=…&quiz_score=N#start`, which pre-selects the
+  answers in that form and adds the quiz score to the inquiry.
+- Quiz leads use the spec 07 settings: notifications go to Site Options >
+  Project form > "Email new inquiries to" (subject
+  `Quiz lead: {verdict} ({email})`), and they're saved under Leads (title
+  "Quiz: …", source "Quiz").
+- **HubSpot:** quiz leads are sent to the same HubSpot form as project
+  inquiries (production only), with only an email address and the quiz
+  summary in "How can we help?". If **First name** is required in that
+  HubSpot form, HubSpot rejects them: the lead's HubSpot status shows the
+  error. Make First name optional, or tell us to stop sending quiz leads.
+- **Email delivery (SMTP), before launch:** the quiz result email (to the
+  visitor) and the "Quiz lead" and project-form notifications (to Keypress)
+  all go through WordPress's `wp_mail()`. The site has no SMTP plugin, so
+  on production they go out through the host's PHP mail, usually from
+  `wordpress@keypressgroup.com`, without SPF/DKIM. Visitors' inboxes are
+  likely to put them in spam or drop them.
+  1. Install an SMTP plugin (e.g. WP Mail SMTP or FluentSMTP; a plugin
+     setting, not theme code).
+  2. Connect it to a real sending service the domain controls (Microsoft
+     365, Google Workspace, SendGrid, Postmark…) and send from an address
+     on keypressgroup.com, e.g. `hello@keypressgroup.com`.
+  3. Add the service's SPF and DKIM records (and a DMARC record) to the
+     keypressgroup.com DNS.
+  4. Test: take the quiz on production and email yourself the result
+     (check it reaches a Gmail and an Outlook inbox, not spam), and check
+     the "Quiz lead" notification arrives. The lead's "Result email to
+     visitor" field shows "sent" or "failed"; "sent" only means the server
+     accepted it.
+  Leads are saved under Leads and sent to HubSpot even when email fails.
+  Locally, Local catches all mail in Mailpit (Local > Tools > Mailpit).
+- Spam: at most 5 emailed results per IP address per hour; after that the
+  visitor is asked to try later or call, and nothing is sent or saved.
+- Completed quizzes (with or without email) are counted anonymously per
+  result: Leads > Quiz results.
+- To add the quiz anywhere else: the "Modernization quiz" block pattern
+  (Keypress category), or a Shortcode block with `[kp_modernization_quiz]`.
+
+**GTM (whoever owns GTM-NB9MFWK):** new events, visible in GTM Preview:
+`kp_quiz_start { entry }` (page, hero, article, slidein, lp),
+`kp_quiz_answer { q }` (1–6), `kp_quiz_complete { score, verdict }` (score
+0–12; verdict good, aging or modernize), `kp_quiz_book_click`, and
+`generate_lead { form: 'quiz' }` when a result is emailed. If the existing
+Google Ads conversion listens for every `generate_lead`, filter it on
+`form` so quiz emails are counted separately if they should be.
+
+**Entry points** (no migration needed; all theme-side):
+
+- Home hero: "Take the 60-second quiz →" under the headline (added at render
+  time; the hero has no button, so the link stands alone).
+- End of every article: a tinted card linking to the quiz page.
+- Slide-in on articles and on every page listed under Services in the main
+  menu: after 50% scroll or 30 seconds, once per session, hidden for 7 days
+  after Close or an answer. Never on Contact, the quiz page, pages with the
+  project form or the quiz, or ad landing pages under `/lp/`. Answering
+  opens the full quiz in a modal at question 2.
+- Ad landing pages (spec 09, not built yet): add the "Modernization quiz
+  (landing page)" block pattern above the form; it reports `entry: 'lp'`.
+- Wording of the link, card and slide-in: Site Options > Modernization
+  quiz > Where it shows up.
+
+**Also:** purge the page cache after deploying (the home page and every
+article changed).
