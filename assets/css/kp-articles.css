@@ -1,0 +1,79 @@
+/*
+ * UI refresh B: article cards and the line under an article's headline.
+ * Markup: template-parts/article-card.php, inc/articles.php. The card's base
+ * look (border, image, hover, grid) comes from kp-case-studies.css.
+ */
+
+/* Topic tag and reading time. */
+.kp-article-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.kp-article-card__time {
+    color: var(--kp-cs-muted, #44566b);
+    font-size: 13px;
+}
+
+.kp-article-card .kp-cs-tags__tag {
+    border-color: transparent;
+    background-color: var(--kp-tint, #eaf2fb);
+    color: var(--kp-navy, #002649);
+}
+
+/* Summary: three lines at most, so cards in a row stay close in height. */
+.kp-article-card__summary {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--kp-cs-muted, #44566b); /* 7.4:1 */
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+.kp-article-card--featured .kp-article-card__summary {
+    font-size: 16px;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+}
+
+/* Article cards are shorter than case study cards: a wider image. */
+.kp-article-card .kp-cs-card__media {
+    aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 768px) {
+    .kp-article-card--featured .kp-cs-card__media {
+        aspect-ratio: auto;
+    }
+}
+
+/* --- Under the article headline (inside the hero Cover) ----------------- */
+.kp-article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+    margin: 14px 0 0;
+    color: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    opacity: 0.92;
+}
+
+.kp-article-meta__topic {
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-size: 13px;
+    align-self: center;
+}
+
+.kp-article-meta__sep {
+    opacity: 0.7;
+}
