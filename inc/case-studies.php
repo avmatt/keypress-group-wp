@@ -1,0 +1,466 @@
+<?php
+/**
+ * Results-first case study cards (spec 08).
+ *
+ * - Fields on case studies (ACF Local JSON, acf-json/group_kp_case_study.json):
+ *   result number + label, card headline, industry, technologies, quote.
+ * - Taxonomy `kp_technology` (Case Studies > Technologies), archive at
+ *   /case-studies/technology/<slug>/ (taxonomy-kp_technology.php).
+ * - One card, template-parts/case-study-card.php, used everywhere a case
+ *   study is listed: the Getwid "Custom Post Type" lists of case studies
+ *   (home, /case-studies/, service pages) are re-rendered with it here, and
+ *   the Services shelf (inc/class-kp-mega-walker.php) includes it.
+ * - A results strip under the hero of each case study
+ *   (template-parts/case-study-results.php).
+ *
+ * Figures come from the client only: with no result number, a card shows
+ * its technologies and headline without one.
+ *
+ * @package keypress
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Post type slug of case studies (registered in CPT UI). */
+const KP_CASE_STUDY_TYPE = 'case-study';
+
+/** Technology taxonomy. */
+const KP_TECHNOLOGY_TAX = 'kp_technology';
+
+/** Most technologies shown or saved per case study. */
+const KP_CS_MAX_TECH = 3;
+
+/**
+ * Seed technologies, in display order: when a case study has several, the
+ * more specific ones come first on its card. Terms added later in wp-admin
+ * come after these, by name.
+ *
+ * @return array<string, string> slug => name
+ */
+function kp_technology_seed() {
+	return array(
+		'power-bi'     => 'Power BI',
+		'ms-access'    => 'MS Access',
+		'dynamics-365' => 'Dynamics 365',
+		'hubspot'      => 'HubSpot',
+		'azure'        => 'Azure',
+		'sql-server'   => 'SQL Server',
+		'dotnet'       => '.NET',
+	);
+}
+
+function kp_technology_register() {
+	register_taxonomy(
+		KP_TECHNOLOGY_TAX,
+		array( KP_CASE_STUDY_TYPE ),
+		array(
+			'labels'            => array(
+				'name'          => __( 'Technologies', 'keypress' ),
+				'singular_name' => __( 'Technology', 'keypress' ),
+				'menu_name'     => __( 'Technologies', 'keypress' ),
+				'all_items'     => __( 'All technologies', 'keypress' ),
+				'edit_item'     => __( 'Edit technology', 'keypress' ),
+				'add_new_item'  => __( 'Add technology', 'keypress' ),
+				'search_items'  => __( 'Search technologies', 'keypress' ),
+				'not_found'     => __( 'No technologies found.', 'keypress' ),
+			),
+			'public'            => true,
+			'hierarchical'      => false,
+			'show_in_rest'      => true,
+			'show_admin_column' => true,
+			// Edited with the "Technologies" field (max 3), not a second box.
+			'meta_box_cb'       => false,
+			'rewrite'           => array(
+				'slug'       => 'case-studies/technology',
+				'with_front' => false,
+			),
+		)
+	);
+}
+add_action( 'init', 'kp_technology_register' );
+
+/**
+ * Hide the block editor's own Technologies panel. Gutenberg ignores
+ * meta_box_cb, and terms picked there would skip the max-3 check and be
+ * overwritten by the ACF field on save. The ACF field is the only picker.
+ *
+ * @param WP_REST_Response $response Taxonomy response.
+ * @param WP_Taxonomy      $taxonomy Taxonomy.
+ * @return WP_REST_Response
+ */
+function kp_technology_hide_editor_panel( $response, $taxonomy ) {
+	if ( KP_TECHNOLOGY_TAX === $taxonomy->name ) {
+		$data = $response->get_data();
+		if ( isset( $data['visibility'] ) ) {
+			$data['visibility']['show_ui'] = false;
+			$response->set_data( $data );
+		}
+	}
+	return $response;
+}
+add_filter( 'rest_prepare_taxonomy', 'kp_technology_hide_editor_panel', 10, 2 );
+
+/**
+ * At most three technologies per case study.
+ *
+ * @param bool|string $valid Current result.
+ * @param mixed       $value Selected term IDs.
+ * @return bool|string
+ */
+function kp_cs_validate_technologies( $valid, $value ) {
+	if ( true === $valid && is_array( $value ) && count( array_filter( $value ) ) > KP_CS_MAX_TECH ) {
+		/* translators: %d: maximum number of technologies. */
+		return sprintf( __( 'Choose up to %d technologies.', 'keypress' ), KP_CS_MAX_TECH );
+	}
+	return $valid;
+}
+add_filter( 'acf/validate_value/key=field_kp_cs_technologies', 'kp_cs_validate_technologies', 10, 2 );
+
+/**
+ * Sort technologies: seed terms in seed order, then the rest by name.
+ *
+ * @param WP_Term[] $terms Terms.
+ * @return WP_Term[]
+ */
+function kp_technology_sort( $terms ) {
+	$order = array_flip( array_keys( kp_technology_seed() ) );
+	usort(
+		$terms,
+		function ( $a, $b ) use ( $order ) {
+			$ra = isset( $order[ $a->slug ] ) ? $order[ $a->slug ] : PHP_INT_MAX;
+			$rb = isset( $order[ $b->slug ] ) ? $order[ $b->slug ] : PHP_INT_MAX;
+			return $ra === $rb ? strcasecmp( $a->name, $b->name ) : $ra <=> $rb;
+		}
+	);
+
+	return $terms;
+}
+
+/**
+ * A case study's technologies, in display order, at most three.
+ *
+ * @param int $post_id Case study ID.
+ * @return WP_Term[]
+ */
+function kp_case_study_technologies( $post_id ) {
+	$terms = get_the_terms( $post_id, KP_TECHNOLOGY_TAX );
+	if ( ! is_array( $terms ) ) {
+		return array();
+	}
+
+	return array_slice( kp_technology_sort( $terms ), 0, KP_CS_MAX_TECH );
+}
+
+/**
+ * A text field of a case study, trimmed. Reads post meta directly so it also
+ * works when ACF is inactive.
+ *
+ * @param int    $post_id Case study ID.
+ * @param string $name    Field name.
+ * @return string
+ */
+function kp_case_study_text( $post_id, $name ) {
+	$value = get_post_meta( $post_id, $name, true );
+	return is_scalar( $value ) ? trim( (string) $value ) : '';
+}
+
+/**
+ * Everything a card or the results strip shows. Unescaped values.
+ *
+ * @param int|WP_Post $post Case study.
+ * @return array{id:int,url:string,headline:string,number:string,label:string,industry:string,technologies:WP_Term[],quote:string,quote_by:string,thumbnail_id:int}|null
+ */
+function kp_case_study_data( $post ) {
+	$post = get_post( $post );
+	if ( ! $post || KP_CASE_STUDY_TYPE !== $post->post_type ) {
+		return null;
+	}
+
+	$id       = (int) $post->ID;
+	$number   = kp_case_study_text( $id, 'kp_cs_result_number' );
+	$headline = kp_case_study_text( $id, 'kp_cs_card_headline' );
+	$quote    = kp_case_study_text( $id, 'kp_cs_quote' );
+
+	if ( '' === $headline ) {
+		$headline = wp_strip_all_tags( html_entity_decode( get_the_title( $post ), ENT_QUOTES, get_bloginfo( 'charset' ) ) );
+	}
+
+	return array(
+		'id'           => $id,
+		'url'          => get_permalink( $post ),
+		'headline'     => $headline,
+		'number'       => $number,
+		// A label alone ("faster order processing") makes no sense without its number.
+		'label'        => '' === $number ? '' : kp_case_study_text( $id, 'kp_cs_result_label' ),
+		'industry'     => kp_case_study_text( $id, 'kp_cs_industry' ),
+		'technologies' => kp_case_study_technologies( $id ),
+		'quote'        => $quote,
+		'quote_by'     => '' === $quote ? '' : kp_case_study_text( $id, 'kp_cs_quote_by' ),
+		'thumbnail_id' => (int) get_post_thumbnail_id( $post ),
+	);
+}
+
+/**
+ * Card / strip stylesheet. On every page: the Services shelf in the header
+ * shows a card.
+ */
+function kp_case_studies_enqueue() {
+	wp_enqueue_style(
+		'kp-case-studies',
+		get_stylesheet_directory_uri() . '/assets/css/kp-case-studies.css',
+		array( 'kp-style' ),
+		kp_asset_version( 'assets/css/kp-case-studies.css' )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'kp_case_studies_enqueue' );
+
+/**
+ * Columns for a list of $count cards on wide screens: 3, except that 4 cards
+ * make 2 rows of 2 and 1 or 2 cards don't stretch over the whole row.
+ *
+ * @param int $count Number of (non-featured) cards.
+ * @return int
+ */
+function kp_case_study_columns( $count ) {
+	return in_array( $count, array( 1, 2, 4 ), true ) ? 2 : 3;
+}
+
+/**
+ * Render a list of case study cards.
+ *
+ * @param int[] $post_ids Case studies, in order.
+ * @param array $args     {
+ *     @type bool   $featured     First card as the wide featured card.
+ *     @type bool   $chips        Technology filter chips above the list.
+ *     @type string $wrapper_class Extra classes for the outer element.
+ * }
+ * @return string
+ */
+function kp_case_study_list( $post_ids, $args = array() ) {
+	$args = wp_parse_args(
+		$args,
+		array(
+			'featured'      => false,
+			'chips'         => false,
+			'wrapper_class' => '',
+		)
+	);
+
+	$post_ids = array_values( array_filter( array_map( 'intval', $post_ids ) ) );
+	if ( empty( $post_ids ) ) {
+		return '';
+	}
+
+	$featured = $args['featured'] && count( $post_ids ) > 1;
+	$columns  = kp_case_study_columns( count( $post_ids ) - ( $featured ? 1 : 0 ) );
+
+	ob_start();
+	?>
+	<div class="<?php echo esc_attr( trim( 'kp-cs-list ' . $args['wrapper_class'] ) ); ?>">
+		<?php
+		if ( $args['chips'] ) {
+			echo kp_case_study_chips(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		}
+		?>
+		<?php
+		// The Getwid list is replaced after spec 03 marked it (render_block runs
+		// before render_block_{name}), so the reveal-group marker goes back on here.
+		$reveal = function_exists( 'kp_reveal_auto_enabled' ) && kp_reveal_auto_enabled();
+		?>
+		<ul class="wp-block-getwid-custom-post-type__wrapper kp-cs-grid" style="--kp-cs-cols:<?php echo (int) $columns; ?>"<?php echo $reveal ? ' data-kp-reveal-group' : ''; ?>>
+			<?php foreach ( $post_ids as $i => $post_id ) : ?>
+				<?php $is_featured = $featured && 0 === $i; ?>
+				<li class="kp-cs-grid__item<?php echo $is_featured ? ' kp-cs-grid__item--featured' : ''; ?>">
+					<?php
+					get_template_part(
+						'template-parts/case-study-card',
+						null,
+						array(
+							'post'    => $post_id,
+							'variant' => $is_featured ? 'featured' : 'default',
+						)
+					);
+					?>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+/**
+ * Technology filter chips: "All" plus every technology with a published case
+ * study. Plain links to the taxonomy archives, no JS.
+ *
+ * @return string
+ */
+function kp_case_study_chips() {
+	$terms = get_terms(
+		array(
+			'taxonomy'   => KP_TECHNOLOGY_TAX,
+			'hide_empty' => true,
+		)
+	);
+	if ( ! is_array( $terms ) || empty( $terms ) ) {
+		return '';
+	}
+
+	$terms = kp_technology_sort( $terms );
+
+	$current  = is_tax( KP_TECHNOLOGY_TAX ) ? get_queried_object_id() : 0;
+	$all_page = get_page_by_path( 'case-studies' );
+	$all_url  = $all_page ? get_permalink( $all_page ) : home_url( '/case-studies/' );
+
+	$html  = '<nav class="kp-cs-chips" aria-label="' . esc_attr__( 'Filter case studies by technology', 'keypress' ) . '"><ul class="kp-cs-chips__list">';
+	$html .= '<li><a class="kp-cs-chips__chip" href="' . esc_url( $all_url ) . '"' . ( $current ? '' : ' aria-current="page"' ) . '>' . esc_html__( 'All', 'keypress' ) . '</a></li>';
+	foreach ( $terms as $term ) {
+		$html .= '<li><a class="kp-cs-chips__chip" href="' . esc_url( get_term_link( $term ) ) . '"' . ( $current === $term->term_id ? ' aria-current="page"' : '' ) . '>' . esc_html( $term->name ) . '</a></li>';
+	}
+	$html .= '</ul></nav>';
+
+	return $html;
+}
+
+/**
+ * Re-render Getwid "Custom Post Type" blocks that list case studies with the
+ * results-first card. Getwid's own query builder is used, so the block's
+ * settings in the editor (count, order, category/tag filter) still apply.
+ *
+ * - Home page: the first list's first card is the featured card.
+ * - The /case-studies/ page: technology chips above an unfiltered list.
+ * - Lists with pagination are left to Getwid.
+ *
+ * @param string        $content  Getwid's output.
+ * @param array         $block    Parsed block.
+ * @param WP_Block|null $instance Block instance (attributes with defaults).
+ * @return string
+ */
+function kp_case_study_render_getwid_list( $content, $block, $instance = null ) {
+	static $featured_done = false;
+
+	$attrs = $instance instanceof WP_Block ? $instance->attributes : ( isset( $block['attrs'] ) ? $block['attrs'] : array() );
+
+	if ( ! isset( $attrs['postType'] ) || KP_CASE_STUDY_TYPE !== $attrs['postType'] || ! empty( $attrs['pagination'] ) || ! function_exists( 'getwid_build_custom_post_type_query' ) ) {
+		return $content;
+	}
+
+	$query_args                  = getwid_build_custom_post_type_query( $attrs );
+	$query_args['fields']        = 'ids';
+	$query_args['no_found_rows'] = true;
+	$query_args['has_password']  = false;
+
+	$query = new WP_Query( $query_args );
+	if ( empty( $query->posts ) ) {
+		return $content;
+	}
+
+	$featured = false;
+	if ( ! $featured_done && is_front_page() ) {
+		$featured      = true;
+		$featured_done = true;
+	}
+
+	$unfiltered = empty( $attrs['terms'] ) && empty( $attrs['filterById'] );
+	$chips      = $unfiltered && is_page() && 'case-studies' === get_post_field( 'post_name', get_queried_object_id() );
+
+	$class = 'wp-block-getwid-custom-post-type custom-post-type-case-study';
+	if ( ! empty( $attrs['align'] ) ) {
+		$class .= ' align' . $attrs['align'];
+	}
+	if ( ! empty( $attrs['className'] ) ) {
+		$class .= ' ' . $attrs['className'];
+	}
+
+	return kp_case_study_list(
+		$query->posts,
+		array(
+			'featured'      => $featured,
+			'chips'         => (bool) apply_filters( 'kp_case_study_chips', $chips, $attrs ),
+			'wrapper_class' => $class,
+		)
+	);
+}
+add_filter( 'render_block_getwid/custom-post-type', 'kp_case_study_render_getwid_list', 5, 3 );
+
+/**
+ * Taxonomy archive: every case study with that technology, newest first.
+ *
+ * @param WP_Query $query Query.
+ */
+function kp_technology_archive_query( $query ) {
+	if ( ! is_admin() && $query->is_main_query() && $query->is_tax( KP_TECHNOLOGY_TAX ) ) {
+		$query->set( 'post_type', KP_CASE_STUDY_TYPE );
+		$query->set( 'posts_per_page', -1 );
+		$query->set( 'has_password', false );
+	}
+}
+add_action( 'pre_get_posts', 'kp_technology_archive_query' );
+
+/* --- Results strip on a single case study ------------------------------ */
+
+/**
+ * Results strip markup for the case study being viewed ('' when it has
+ * nothing to show).
+ *
+ * @return string
+ */
+function kp_case_study_results_html() {
+	ob_start();
+	get_template_part( 'template-parts/case-study-results', null, array( 'post' => get_the_ID() ) );
+	return ob_get_clean();
+}
+
+/**
+ * Is this the main content of a single case study?
+ *
+ * @return bool
+ */
+function kp_case_study_is_single_main() {
+	return is_singular( KP_CASE_STUDY_TYPE ) && in_the_loop() && is_main_query();
+}
+
+/** Whether the strip was printed on this request. */
+function kp_case_study_results_printed( $set = false ) {
+	static $printed = false;
+	if ( $set ) {
+		$printed = true;
+	}
+	return $printed;
+}
+
+/**
+ * Put the strip right after the hero (the first Cover block, which holds the
+ * page's <h1>). The content in the database is not changed.
+ *
+ * @param string $block_content Rendered block.
+ * @param array  $block         Parsed block.
+ * @return string
+ */
+function kp_case_study_results_after_hero( $block_content, $block ) {
+	if ( 'core/cover' !== $block['blockName'] || kp_case_study_results_printed() || ! kp_case_study_is_single_main() ) {
+		return $block_content;
+	}
+
+	kp_case_study_results_printed( true );
+	return $block_content . kp_case_study_results_html();
+}
+add_filter( 'render_block', 'kp_case_study_results_after_hero', 10, 2 );
+
+/**
+ * A case study without a Cover block gets the strip at the top instead.
+ *
+ * @param string $content Post content.
+ * @return string
+ */
+function kp_case_study_results_fallback( $content ) {
+	if ( kp_case_study_results_printed() || ! kp_case_study_is_single_main() ) {
+		return $content;
+	}
+
+	kp_case_study_results_printed( true );
+	return kp_case_study_results_html() . $content;
+}
+add_filter( 'the_content', 'kp_case_study_results_fallback', 20 );

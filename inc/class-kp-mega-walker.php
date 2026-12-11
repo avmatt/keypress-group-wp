@@ -136,14 +136,19 @@ class KP_Mega_Walker extends KP_Nav_Walker {
 		$featured = function_exists( 'kp_shelf_featured' ) ? kp_shelf_featured( $item_id ) : null;
 		if ( $featured ) {
 			$html .= '<div class="kp-shelf__col kp-shelf__feature" style="--kp-i:' . (int) $i . '">';
-			$html .= '<a class="kp-shelf__card" href="' . esc_url( $featured['url'] ) . '">';
-			$html .= '<span class="kp-shelf__eyebrow">' . esc_html( $featured['eyebrow'] ) . '</span>';
-			$html .= '<span class="kp-shelf__card-title">' . esc_html( $featured['title'] ) . '</span>';
-			if ( '' !== $featured['outcome'] ) {
-				$html .= '<span class="kp-shelf__card-text">' . esc_html( $featured['outcome'] ) . '</span>';
-			}
-			$html .= '<span class="kp-shelf__card-more" aria-hidden="true">' . esc_html( $featured['more'] ) . ' &rarr;</span>';
-			$html .= '</a></div>';
+			ob_start();
+			get_template_part(
+				'template-parts/case-study-card',
+				null,
+				array(
+					'post'        => $featured['post_id'],
+					'variant'     => 'shelf',
+					'heading_tag' => 'span',
+					'eyebrow'     => $featured['eyebrow'],
+				)
+			);
+			$html .= ob_get_clean();
+			$html .= '</div>';
 		}
 
 		$html .= '</div></div></div></li>';

@@ -7,7 +7,7 @@
             "label": "Featured case study",
             "name": "kp_shelf_case_study",
             "type": "post_object",
-            "instructions": "Only used on the menu item with the CSS class kp-mega (Services). Shown beside the service links. Leave empty for the default: In-place Modernization (Strangler Fig) of Mission Critical Legacy Software.",
+            "instructions": "Only used on the menu item with the CSS class kp-mega (Services). Shown beside the service links as a case study card (result, technologies, card headline: edit those on the case study). Leave empty for the default: In-place Modernization (Strangler Fig) of Mission Critical Legacy Software.",
             "required": 0,
             "post_type": [
                 "case-study"
@@ -22,17 +22,6 @@
             "ui": 1
         },
         {
-            "key": "field_kp_shelf_outcome",
-            "label": "Outcome line",
-            "name": "kp_shelf_outcome",
-            "type": "text",
-            "instructions": "One short sentence on the result, under the title. Leave empty to use the case study's excerpt.",
-            "required": 0,
-            "default_value": "",
-            "placeholder": "Replaced one module at a time while the business kept running.",
-            "maxlength": 120
-        },
-        {
             "key": "field_kp_shelf_eyebrow",
             "label": "Label above the title",
             "name": "kp_shelf_eyebrow",
@@ -41,17 +30,6 @@
             "required": 0,
             "default_value": "",
             "placeholder": "Case study",
-            "maxlength": 30
-        },
-        {
-            "key": "field_kp_shelf_more",
-            "label": "Link text",
-            "name": "kp_shelf_more",
-            "type": "text",
-            "instructions": "Shown at the bottom of the card. Leave empty for the default.",
-            "required": 0,
-            "default_value": "",
-            "placeholder": "Read the case study",
             "maxlength": 30
         }
     ],
@@ -73,5 +51,5 @@
     "active": true,
     "description": "Spec 02: featured case study in the Services shelf.",
     "show_in_rest": 0,
-    "modified": 1797000000
+    "modified": 1797005591
 }

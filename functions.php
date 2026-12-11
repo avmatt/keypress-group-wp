@@ -195,6 +195,7 @@
 
 	require_once get_stylesheet_directory() . '/inc/class-kp-nav-walker.php';
 	require_once get_stylesheet_directory() . '/inc/class-kp-mega-walker.php';
+	require_once get_stylesheet_directory() . '/inc/case-studies.php';
 	require_once get_stylesheet_directory() . '/inc/services-shelf.php';
 	require_once get_stylesheet_directory() . '/inc/header.php';
 	require_once get_stylesheet_directory() . '/inc/mobile-bar.php';
