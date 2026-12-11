@@ -149,6 +149,18 @@ return array(
 		'nojs_link'     => 'Talk to an engineer',
 	),
 
+	// Entry points (inc/quiz-entries.php). The slide-in asks question 1 with
+	// its `short` wording and each answer's `chip` label.
+	'entries'   => array(
+		'hero_link'       => 'Take the 60-second quiz →',
+		'article_title'   => 'Still running on Access or an older .NET app?',
+		'article_link'    => "See if it's time to modernize →",
+		'slidein_eyebrow' => 'Quick question',
+		'slidein_close'   => 'No thanks, close',
+		'modal_label'     => '60-second modernization quiz',
+		'modal_close'     => 'Close the quiz',
+	),
+
 	// The email the visitor gets ("Email me this result").
 	'email'     => array(
 		'subject' => 'Your modernization quiz result: %s',
