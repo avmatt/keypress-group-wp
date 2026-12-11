@@ -15,7 +15,7 @@
 		<!-- End Microsoft UET -->
 		
     	<meta charset="utf-8">
-    	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
     	<meta http-equiv="x-ua-compatible" content="ie=edge">
         
 		<link rel="icon" type="image/png" href="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/icon-keypress-lightblue.png' ); ?>">
