@@ -572,19 +572,35 @@ function kp_quiz_handle() {
 	$result = kp_quiz_score( $answers );
 	$data   = kp_quiz_lead_data( $post, $email, $answers, $result );
 
-	$lead_id = kp_project_form_save_lead( $data );
-	if ( is_wp_error( $lead_id ) ) {
-		$lead_id = 0;
+	// The same email and answers again within the window (typically a retry
+	// after the result email failed): resend the result only, so a retry
+	// doesn't create another lead, notification and HubSpot submission.
+	$repeat_key = 'kp_quiz_lead_' . md5( strtolower( $email ) . '|' . implode( ',', $answers ) );
+	$repeat     = get_transient( $repeat_key );
+
+	if ( false === $repeat ) {
+		$lead_id = kp_project_form_save_lead( $data );
+		if ( is_wp_error( $lead_id ) ) {
+			$lead_id = 0;
+		}
+
+		$notify  = kp_quiz_send_notification( $data, $result, $lead_id );
+		$hubspot = kp_project_form_send_hubspot( $data );
+
+		if ( $lead_id ) {
+			update_post_meta( $lead_id, 'kp_email_status', $notify );
+			update_post_meta( $lead_id, 'kp_hubspot_status', $hubspot );
+		}
+
+		set_transient( $repeat_key, (int) $lead_id, KP_QUIZ_RATE_WINDOW );
+	} else {
+		$lead_id = (int) $repeat;
 	}
 
 	$visitor = kp_quiz_send_result_email( $email, $result );
-	$notify  = kp_quiz_send_notification( $data, $result, $lead_id );
-	$hubspot = kp_project_form_send_hubspot( $data );
 
 	if ( $lead_id ) {
 		update_post_meta( $lead_id, 'kp_result_email_status', $visitor ? 'sent' : 'failed' );
-		update_post_meta( $lead_id, 'kp_email_status', $notify );
-		update_post_meta( $lead_id, 'kp_hubspot_status', $hubspot );
 	}
 
 	if ( ! $visitor ) {
