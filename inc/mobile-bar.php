@@ -164,7 +164,7 @@ function kp_mobile_bar_enqueue() {
 
 	$uri = get_stylesheet_directory_uri();
 
-	wp_enqueue_style( 'kp-mobile-bar', $uri . '/assets/css/kp-mobile-bar.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-mobile-bar.css' ) );
+	wp_enqueue_style( 'kp-mobile-bar', $uri . '/assets/css/kp-mobile-bar.css', array( 'kp-header' ), kp_asset_version( 'assets/css/kp-mobile-bar.css' ) );
 	wp_enqueue_script(
 		'kp-mobile-bar',
 		$uri . '/assets/js/kp-mobile-bar.js',

@@ -9,16 +9,24 @@
  *
  * The body always reserves the bar's height at the bottom on pages that have
  * it, so the footer is never covered and nothing shifts when it appears.
+ *
+ * Styled as the floating island header's twin (kp-header.css): same
+ * radius, border, shadow, frosted background, padding, side gaps (its top
+ * gap becomes the bottom gap), button radius, type and focus ring. Those
+ * values come from the header's variables, so the two stay in step.
+ * Deliberate differences: 48px buttons (touch target; the header row is
+ * 40px) and the spec's tint/blue colours.
  */
 
 :root {
     --kp-mbar-dur: .3s;
     --kp-mbar-ease: cubic-bezier(.25, .1, .25, 1); /* CSS "ease": spreads the movement evenly */
-    --kp-mbar-inset: 8px;
-    --kp-mbar-pad: 6px;
+    /* Island header values (kp-header.css), with fallbacks. */
+    --kp-mbar-side: var(--kp-island-side, 12px);
+    --kp-mbar-pad: var(--kp-island-pad, 8px);
     --kp-mbar-btn-h: 48px; /* >= 44px touch target */
     --kp-mbar-h: calc(var(--kp-mbar-btn-h) + 2 * var(--kp-mbar-pad) + 2px); /* + 1px border top and bottom */
-    --kp-mbar-bottom: calc(var(--kp-mbar-inset) + env(safe-area-inset-bottom, 0px));
+    --kp-mbar-bottom: calc(var(--kp-island-top, 12px) + env(safe-area-inset-bottom, 0px));
     --kp-mbar-tint: #e8f1fb;
     --kp-mbar-tint-hover: #d6e6f7;
     /* Brand blue, darkened so white text passes WCAG AA (5.2:1). #4d93d8 is 3.2:1. */
@@ -33,8 +41,8 @@
 
     .kp-mbar {
         position: fixed;
-        left: var(--kp-mbar-inset);
-        right: var(--kp-mbar-inset);
+        left: var(--kp-mbar-side);
+        right: var(--kp-mbar-side);
         bottom: var(--kp-mbar-bottom);
         z-index: 1020; /* under the header (1030) */
         display: grid;
@@ -44,8 +52,12 @@
         padding: var(--kp-mbar-pad);
         border: 1px solid var(--kp-header-line, #dde3ea);
         border-radius: 14px;
-        background: #fff;
-        box-shadow: 0 6px 24px rgba(0, 38, 73, .14), 0 1px 3px rgba(0, 38, 73, .08);
+        /* Same frosted background and shadow as the island. The shadow is
+           flipped to fall upward, onto the page above the bar. */
+        background-color: rgba(255, 255, 255, .72);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 -10px 30px -12px rgba(0, 38, 73, .28), 0 -2px 6px rgba(0, 38, 73, .06);
         transition: transform var(--kp-mbar-dur) var(--kp-mbar-ease), visibility 0s linear 0s;
     }
 
@@ -66,9 +78,9 @@
         min-width: 0;
         min-height: var(--kp-mbar-btn-h);
         padding: 0 10px;
-        border-radius: 9px;
+        border-radius: 8px; /* header buttons */
         font-family: 'Raleway', sans-serif;
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 600;
         line-height: 1.2;
         text-align: center;
@@ -97,13 +109,18 @@
 
     .kp-mbar__btn:focus:not(:focus-visible) { outline: none; }
     .kp-mbar__btn:focus-visible {
-        outline: 2px solid var(--kp-navy, #002649);
+        outline: 2px solid var(--kp-blue, #4d93d8); /* header focus ring */
         outline-offset: 2px;
+        box-shadow: none;
     }
 }
 
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .kp-mbar { background-color: #fff; }
+}
+
 @media (max-width: 359.98px) {
-    .kp-mbar__btn { font-size: 15px; gap: 6px; padding: 0 8px; }
+    .kp-mbar__btn { font-size: 14px; gap: 6px; padding: 0 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
