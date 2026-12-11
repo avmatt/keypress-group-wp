@@ -182,10 +182,24 @@ a.kp-cs-tags__tag:focus-visible { outline: 3px solid var(--kp-blue); outline-off
 /* --- Services shelf (spec 02) --- */
 .kp-cs-card--shelf { background-color: var(--kp-cs-tint); border-color: transparent; font-size: 15px; }
 .kp-cs-card--shelf:hover { border-color: var(--kp-blue); box-shadow: none; transform: none; }
-/* The menu panel is short, so the shelf card is compact: no image (the
-   template leaves it out), number beside its label, no technology chips,
-   title up to 3 lines. */
-.kp-cs-card--shelf .kp-cs-card__body { gap: 6px; padding: 14px 16px; }
+/* The menu panel is short, so the shelf card is compact: a 3:1 banner
+   image with the "Case study" label on it, number beside its label, no
+   technology chips, title up to 3 lines. */
+.kp-cs-card--shelf { position: relative; }
+.kp-cs-card--shelf .kp-cs-card__body { gap: 6px; padding: 12px 16px 14px; }
+.kp-cs-card--shelf .kp-cs-card__media { aspect-ratio: 3 / 1; }
+.kp-cs-card--shelf .kp-cs-card__eyebrow {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background-color: #fff;
+    color: var(--kp-navy, #002649);
+    font-size: 11px;
+    line-height: 1.3;
+    box-shadow: 0 1px 2px rgba(0, 38, 73, 0.15);
+}
 .kp-cs-card--shelf .kp-cs-tags { display: none; }
 .kp-cs-card--shelf .kp-cs-card__result { flex-direction: row; align-items: center; gap: 10px; }
 .kp-cs-card--shelf .kp-cs-card__number { flex: none; font-size: 26px; line-height: 1; color: #2d6fb5; } /* 4.6:1 on the tint; --kp-blue is 2.9:1 */

@@ -11,8 +11,7 @@
  * Args:
  * - post        Case study ID or WP_Post. Required.
  * - variant     'default', 'featured' (wide, with the client quote; the
- *               home page's first card) or 'shelf' (Services shelf: no
- *               image, to keep the menu panel short).
+ *               home page's first card) or 'shelf' (Services shelf).
  * - heading_tag 'h3' (default) or 'span' (where a heading doesn't fit,
  *               e.g. inside the menu).
  * - eyebrow     Optional small label above the card body (shelf: "Case study").
@@ -49,12 +48,12 @@ $kp_tag     = 'span' === $kp_args['heading_tag'] ? 'span' : 'h3';
 $kp_sizes   = array(
 	'default'  => '(min-width: 1200px) 360px, (min-width: 576px) 50vw, 100vw',
 	'featured' => '(min-width: 1200px) 585px, (min-width: 768px) 50vw, 100vw',
+	'shelf'    => '(min-width: 992px) 320px, 100vw',
 );
 
 $kp_classes = 'kp-cs-card kp-cs-card--' . $kp_variant . ( '' === $kp_cs['number'] ? ' kp-cs-card--no-result' : '' );
 ?>
 <a class="<?php echo esc_attr( $kp_classes ); ?>" href="<?php echo esc_url( $kp_cs['url'] ); ?>">
-	<?php if ( 'shelf' !== $kp_variant ) : ?>
 	<div class="kp-cs-card__media">
 		<?php
 		if ( $kp_cs['thumbnail_id'] ) {
@@ -73,7 +72,6 @@ $kp_classes = 'kp-cs-card kp-cs-card--' . $kp_variant . ( '' === $kp_cs['number'
 		}
 		?>
 	</div>
-	<?php endif; ?>
 	<div class="kp-cs-card__body">
 		<?php if ( '' !== $kp_args['eyebrow'] ) : ?>
 			<span class="kp-cs-card__eyebrow"><?php echo esc_html( $kp_args['eyebrow'] ); ?></span>
