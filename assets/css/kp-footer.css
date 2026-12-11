@@ -5,8 +5,8 @@
 
 /* --- Closing call to action ------------------------------------------- */
 .kp-cta-band {
-    background: #eaf2fb;
-    border-top: 1px solid #d5e3f3;
+    background: var(--kp-tint, #eaf2fb);
+    border-top: 1px solid var(--kp-line, #d6e1ee);
 }
 
 .kp-cta-band__inner {
@@ -27,7 +27,7 @@
 
 .kp-cta-band .kp-cta-band__title {
     margin: 0 0 10px;
-    color: var(--kp-ink, #0b2a4a);
+    color: var(--kp-ink, #002649);
     font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.2rem);
     line-height: 1.2;
 }
@@ -58,6 +58,7 @@
 
 /* --- Footer ------------------------------------------------------------- */
 .kp-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.12); /* separates it from a navy section above */
     background: var(--kp-navy, #002649);
     color: rgba(255, 255, 255, 0.86); /* 12:1 on navy */
     font-size: 16px;

@@ -8,8 +8,8 @@
  */
 
 .kp-hero {
-    --kp-hero-bg: #f7fafd;
-    --kp-hero-ink: #0b2a4a;
+    --kp-hero-bg: var(--kp-surface, #f7fafd); /* the photo fade below uses the same value */
+    --kp-hero-ink: var(--kp-ink, #002649);
     --kp-hero-text: #2b3540;
     --kp-hero-card: rgba(0, 38, 73, 0.92); /* --kp-navy, slightly see-through */
 
@@ -23,7 +23,7 @@
 }
 
 .kp-hero--no-photo {
-    background: linear-gradient(120deg, #f7fafd 0%, #e8f1fb 100%);
+    background: linear-gradient(120deg, var(--kp-surface, #f7fafd) 0%, var(--kp-tint, #eaf2fb) 100%);
 }
 
 /* Photo: right side, fading into the light background on its left. */
@@ -115,7 +115,7 @@
     gap: 10px;
     margin-top: 26px;
     padding: 10px 14px;
-    border: 1px solid #d7e1ec;
+    border: 1px solid var(--kp-line, #d6e1ee);
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.88);
     color: var(--kp-hero-ink);

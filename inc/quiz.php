@@ -719,15 +719,15 @@ function kp_quiz_send_result_email( $email, $result ) {
 	foreach ( kp_quiz_flag_rows( $result ) as $flag ) {
 		$tag    = $flag['high'] ? 'background:#c2412d;color:#ffffff;' : 'background:#eaf2fb;color:#002649;';
 		$flags .= '<tr><td style="padding:0 0 10px;">'
-			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #cfd8e3;border-radius:8px;"><tr>'
+			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d6e1ee;border-radius:8px;"><tr>'
 			. '<td style="padding:10px 12px;' . $font . 'font-size:15px;line-height:1.45;color:#002649;">'
 			. '<span style="display:inline-block;padding:2px 7px;border-radius:4px;font-family:Menlo,Consolas,monospace;font-size:11px;letter-spacing:.06em;' . $tag . '">' . esc_html( $flag['label'] ) . '</span><br>'
 			. esc_html( $flag['text'] )
 			. '</td></tr></table></td></tr>';
 	}
 
-	$html = '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f3f6fa;">'
-		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f6fa;"><tr><td align="center" style="padding:24px 12px;">'
+	$html = '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f7fafd;">'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7fafd;"><tr><td align="center" style="padding:24px 12px;">'
 		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;">'
 		. '<tr><td style="padding:28px 28px 8px;' . $font . 'color:#002649;">'
 		. '<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#4a5562;">' . esc_html( $config['email']['intro'] ) . '</p>'

@@ -12,9 +12,9 @@
 .kp-quiz {
     --kp-quiz-ink: var(--kp-navy, #002649);
     --kp-quiz-muted: #4a5562;   /* 7.4:1 on white */
-    --kp-quiz-line: #cfd8e3;
-    --kp-quiz-tint: #eaf2fb;
-    --kp-quiz-accent: #2f74c0;  /* 4.9:1 on white */
+    --kp-quiz-line: var(--kp-line, #d6e1ee);
+    --kp-quiz-tint: var(--kp-tint, #eaf2fb);
+    --kp-quiz-accent: var(--kp-action, #1f5fbf);
     --kp-quiz-ok: #1e7f5c;
     --kp-quiz-error: #b42318;
     --kp-quiz-high: #c2412d;
@@ -136,9 +136,9 @@ html.kp-js .kp-quiz__nojs {
     justify-content: center;
     min-height: 48px;
     padding: 10px 24px;
-    border: 1px solid var(--kp-quiz-ink);
+    border: 1px solid var(--kp-action, #1f5fbf);
     border-radius: 8px;
-    background: var(--kp-quiz-ink);
+    background: var(--kp-action, #1f5fbf);
     color: #fff;
     font: inherit;
     font-size: 1rem;
@@ -150,7 +150,8 @@ html.kp-js .kp-quiz__nojs {
 
 .kp-quiz__btn:hover,
 .kp-quiz__btn:focus {
-    background: #0b3a66;
+    border-color: var(--kp-action-hover, #184f9f);
+    background: var(--kp-action-hover, #184f9f);
     color: #fff;
     text-decoration: none;
 }
@@ -496,7 +497,7 @@ html.kp-js .kp-quiz__nojs {
     --kp-quiz-muted: rgba(255, 255, 255, 0.82);
     --kp-quiz-line: rgba(255, 255, 255, 0.4);
     --kp-quiz-tint: rgba(255, 255, 255, 0.12);
-    --kp-quiz-accent: #8cc4f5;   /* 8.4:1 on the card */
+    --kp-quiz-accent: var(--kp-blue-light, #8cbee8); /* 6:1 on the card */
     --kp-quiz-ok: #7fd8b2;
     --kp-quiz-error: #ffb4a8;
 
@@ -562,7 +563,7 @@ html.kp-js .kp-quiz__nojs {
 
 .kp-quiz--hero .kp-quiz__btn:hover,
 .kp-quiz--hero .kp-quiz__btn:focus {
-    background: #e3eefa;
+    background: var(--kp-tint, #eaf2fb);
     color: var(--kp-navy, #002649);
 }
 

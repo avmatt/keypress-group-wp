@@ -13,6 +13,10 @@
  *    with their own call to action.
  * 3. Creates the "Footer legal" menu (Privacy Policy, Terms of Use) in the
  *    new `legal` location and takes those two links out of the footer menu.
+ * 4. Sections and tables with the brand blue (#4d93d8) as background get the
+ *    action blue (#1f5fbf) instead: white text on the brand blue is 3.2:1,
+ *    on the action blue 6.3:1. The block comment and its HTML change
+ *    together, so the blocks stay valid.
  *
  * Idempotent: a page whose first block is already the Hero is left alone,
  * an existing legal menu is kept.
@@ -122,6 +126,7 @@ function kp_migrate_11( $dry_run = false ) {
 		$changed = kp_migrate_11_hero( $path, $config, $dry_run ) || $changed;
 	}
 	$changed = kp_migrate_11_legal_menu( $dry_run ) || $changed;
+	$changed = kp_migrate_11_section_blue( $dry_run ) || $changed;
 
 	if ( $changed && ! $dry_run && function_exists( 'w3tc_flush_all' ) ) {
 		w3tc_flush_all();
@@ -402,4 +407,52 @@ function kp_migrate_11_legal_menu( $dry_run ) {
 	}
 
 	return true;
+}
+
+/**
+ * Brand-blue section backgrounds -> action blue.
+ *
+ * @param bool $dry_run Report only.
+ * @return bool Whether something changed (or would).
+ */
+function kp_migrate_11_section_blue( $dry_run ) {
+	global $wpdb;
+
+	$from = array( '"background":"#4d93d8"', 'background-color:#4d93d8' );
+	$to   = array( '"background":"#1f5fbf"', 'background-color:#1f5fbf' );
+
+	$ids = $wpdb->get_col(
+		"SELECT ID FROM {$wpdb->posts}
+		WHERE post_type IN ('page','post','article','case-study','wp_block')
+		AND post_status IN ('publish','draft','pending','private','future')
+		AND LOWER(post_content) LIKE '%background%#4d93d8%'"
+	);
+
+	$changed = false;
+	foreach ( $ids as $id ) {
+		$content = get_post_field( 'post_content', (int) $id, 'raw' );
+		$new     = str_ireplace( $from, $to, $content );
+		if ( $new === $content ) {
+			continue;
+		}
+		$count = substr_count( strtolower( $content ), '#4d93d8' ) - substr_count( strtolower( $new ), '#4d93d8' );
+		WP_CLI::log( sprintf( 'Brand-blue backgrounds -> action blue: #%d %s (%d).', $id, get_post_field( 'post_name', (int) $id ), $count ) );
+		$changed = true;
+		if ( $dry_run ) {
+			continue;
+		}
+		kses_remove_filters();
+		wp_update_post(
+			array(
+				'ID'           => (int) $id,
+				'post_content' => wp_slash( $new ),
+			)
+		);
+		kses_init_filters();
+	}
+
+	if ( ! $changed ) {
+		WP_CLI::log( 'Brand-blue backgrounds: none left.' );
+	}
+	return $changed;
 }

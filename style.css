@@ -9,12 +9,23 @@ Text Domain: keypress
 */
 
 :root {
-    --kp-navy: #002649;
-    --kp-blue: #4d93d8;      /* 3.2:1 on white: large text and graphics only */
-    --kp-ink: #0b2a4a;       /* headings */
-    --kp-action: #1f5fbf;    /* buttons, 6.3:1 with white text */
+    /*
+     * Blues: the whole palette. Components use these, not their own values.
+     * Navy: headings, dark surfaces, outline buttons. Action blue: every
+     * primary button, text link and accent on light backgrounds. Brand blue:
+     * the logo, large highlighted text, graphics.
+     */
+    --kp-navy: #002649;          /* 15.6:1 on white */
+    --kp-ink: var(--kp-navy);    /* headings */
+    --kp-blue: #4d93d8;          /* brand: 3.2:1 on white, large text and graphics only */
+    --kp-blue-light: #8cbee8;    /* brand blue, lightened: accents on navy (6:1) */
+    --kp-action: #1f5fbf;        /* 6.3:1 with white; 5.6:1 on --kp-tint */
     --kp-action-hover: #184f9f;
-    --kp-link: #2d6fb5;      /* links in text, 5.2:1 on white */
+    --kp-link: var(--kp-action);
+    --kp-surface: #f7fafd;       /* light section backgrounds */
+    --kp-tint: #eaf2fb;          /* cards, chips, selected answers */
+    --kp-tint-strong: #d6e6f7;   /* hover on a tint */
+    --kp-line: #d6e1ee;          /* borders and rules */
     /* Viewport width minus the iPhone notch areas (0 everywhere else). */
     --kp-safe-vw: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
 }
@@ -50,8 +61,8 @@ strong { font-weight: 600; }
 .kp-search { display: flex; gap: 8px; max-width: 520px; }
 .kp-search__input { flex: 1 1 auto; min-width: 0; height: auto; padding: 10px 14px; border: 1px solid #c4cdd8; border-radius: 8px; font-size: 18px; }
 .kp-search__input:focus { border-color: var(--kp-blue); box-shadow: 0 0 0 3px rgba(77, 147, 216, 0.35); }
-.kp-search__button { flex: none; padding: 10px 18px; border: 0; border-radius: 8px; background-color: var(--kp-navy); color: #fff; font-size: 18px; font-weight: 600; }
-.kp-search__button:hover { background-color: #0b3a66; }
+.kp-search__button { flex: none; padding: 10px 18px; border: 0; border-radius: 8px; background-color: var(--kp-action); color: #fff; font-size: 18px; font-weight: 600; }
+.kp-search__button:hover { background-color: var(--kp-action-hover); }
 .kp-search__button:focus-visible { outline: 3px solid var(--kp-blue); outline-offset: 2px; }
 
 /* --- Listing: search results, categories, tags (index.php) --- */
@@ -305,3 +316,8 @@ h5 { font-size: 1.1rem; }
 .font-weight-normal { font-weight: 300; }
 .letter-spaced { letter-spacing: 2px; }
 .is-layout-flex { display: flex; }
+/* Cookie Notice plugin button: its colour is set in Customizer > Additional
+   CSS as the brand blue, which is 3.2:1 with white text. The action blue
+   matches the site's other buttons and passes AA. */
+#cookie-notice .cn-button.bootstrap,
+#cookie-notice .cn-button.bootstrap:hover { background-color: var(--kp-action) !important; color: #fff !important; }

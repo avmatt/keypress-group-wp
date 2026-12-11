@@ -19,7 +19,7 @@
     --kp-shelf-close: .35s;  /* kp-shelf.js waits this long before a new open */
     --kp-shelf-heading: #3d5a78; /* 6.9:1 on white */
     --kp-shelf-text: #33475b;    /* 9.6:1 on white, 8.6:1 on the card tint */
-    --kp-shelf-tint: #eef4fb;
+    --kp-shelf-tint: var(--kp-tint, #eaf2fb);
 }
 
 /* --- Toggle --- */

@@ -514,6 +514,10 @@ What it does:
 - Creates the "Footer legal" menu (Privacy Policy, Terms of Use) in the new
   "Footer legal links" location, and removes those two links from the
   footer menu.
+- Recolours section and table backgrounds set to the brand blue
+  (`#4d93d8`) to the action blue (`#1f5fbf`). White text on the brand blue
+  is 3.2:1, below AA. On the action blue it is 6.3:1. Locally this changed
+  .NET, Contact, ERP and two Access articles.
 - Idempotent. A page whose hero is already in place is skipped, and so is
   an existing legal menu. Pages and case studies are found by slug.
 
@@ -535,6 +539,18 @@ What it does:
 
 **Also:**
 
+- **One set of blues**, defined in `:root` in `style.css`. Every component
+  now uses these:
+  - Navy `#002649`: headings and dark surfaces.
+  - Action blue `#1f5fbf`: every primary button (the header CTA included),
+    links and accents. Hover is `#184f9f`.
+  - Brand blue `#4d93d8`: the logo, large highlighted text and graphics.
+  - Tint `#eaf2fb`, surface `#f7fafd` and line `#d6e1ee`: light
+    backgrounds and borders.
+- The block editor's colour palette offers these blues.
+- The Cookie Notice button is overridden to the action blue. The brand blue
+  rule in Customizer > Additional CSS (`.cn-button.bootstrap`) can be
+  deleted on production (optional).
 - The footer is navy, with a light logo (`assets/images/logo-keypress-light.svg`).
 - Site-wide style changes:
   - New heading sizes.

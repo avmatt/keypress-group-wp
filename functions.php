@@ -16,7 +16,14 @@
         add_theme_support('title-tag');
         add_theme_support('post-thumbnails');
         add_theme_support('align-wide');
+        // The site's blues (see :root in style.css), so editors pick them instead of typing hex values.
         add_theme_support( 'editor-color-palette', array(
+        	array( 'name' => 'Navy', 'slug' => 'navy', 'color' => '#002649' ),
+        	array( 'name' => 'Action blue (buttons, links)', 'slug' => 'action-blue', 'color' => '#1f5fbf' ),
+        	array( 'name' => 'Brand blue (large text, graphics)', 'slug' => 'brand-blue', 'color' => '#4d93d8' ),
+        	array( 'name' => 'Light blue tint', 'slug' => 'tint', 'color' => '#eaf2fb' ),
+        	array( 'name' => 'Light blue surface', 'slug' => 'surface', 'color' => '#f7fafd' ),
+        	array( 'name' => 'White', 'slug' => 'white', 'color' => '#ffffff' ),
         	array(
         		'name'  => 'Light gray',
         		'slug'  => 'light-gray',
