@@ -336,8 +336,26 @@ to run again.
   summary in "How can we help?". If **First name** is required in that
   HubSpot form, HubSpot rejects them: the lead's HubSpot status shows the
   error. Make First name optional, or tell us to stop sending quiz leads.
-- The visitor's result email comes from the site's default `wp_mail()`
-  address; check it's delivered (SMTP) by sending yourself a result.
+- **Email delivery (SMTP), before launch:** the quiz result email (to the
+  visitor) and the "Quiz lead" and project-form notifications (to Keypress)
+  all go through WordPress's `wp_mail()`. The site has no SMTP plugin, so
+  on production they go out through the host's PHP mail, usually from
+  `wordpress@keypressgroup.com`, without SPF/DKIM. Visitors' inboxes are
+  likely to put them in spam or drop them.
+  1. Install an SMTP plugin (e.g. WP Mail SMTP or FluentSMTP; a plugin
+     setting, not theme code).
+  2. Connect it to a real sending service the domain controls (Microsoft
+     365, Google Workspace, SendGrid, Postmark…) and send from an address
+     on keypressgroup.com, e.g. `hello@keypressgroup.com`.
+  3. Add the service's SPF and DKIM records (and a DMARC record) to the
+     keypressgroup.com DNS.
+  4. Test: take the quiz on production and email yourself the result
+     (check it reaches a Gmail and an Outlook inbox, not spam), and check
+     the "Quiz lead" notification arrives. The lead's "Result email to
+     visitor" field shows "sent" or "failed"; "sent" only means the server
+     accepted it.
+  Leads are saved under Leads and sent to HubSpot even when email fails.
+  Locally, Local catches all mail in Mailpit (Local > Tools > Mailpit).
 - Spam: at most 5 emailed results per IP address per hour; after that the
   visitor is asked to try later or call, and nothing is sent or saved.
 - Completed quizzes (with or without email) are counted anonymously per
