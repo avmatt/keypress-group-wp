@@ -33,3 +33,13 @@ loads automatically; if ACF shows "Sync available" under Field Groups, sync it.
 
 **Also:** purge any CDN or host cache after deploying, since the header markup
 and the home page both changed.
+
+## Spec 01: Animated logo
+
+**Command:** none. No database changes; the logo is theme markup
+(`template-parts/logo.php`) and `assets/js/kp-logo.js`.
+
+**Content to enter by hand:** none.
+
+**Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
+after deploying, since the header markup changed on every page.
