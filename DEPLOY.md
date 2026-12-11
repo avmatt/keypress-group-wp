@@ -3,6 +3,66 @@
 Run each spec's migration after deploying the theme. Migrations are idempotent:
 run `wp kp migrate NN --dry-run` first to see what will change.
 
+## Spec 02: Services shelf (mega menu)
+
+**Command**
+
+```sh
+wp kp migrate 02 --dry-run
+wp kp migrate 02
+```
+
+What it does, in the menu at the "Navigation Menu" location:
+
+- Services: sets its CSS class to `kp-mega` (drops the old unused icon
+  classes). That class is what turns it into the shelf.
+- Adds four headings under Services (Custom Links, URL `#`): Build new,
+  Modernize, Connect & report, Microsoft stack. It reuses any that exist.
+- Moves the 12 service pages under their heading, in the spec's order. Pages
+  are found by slug. A page that isn't in the menu gets a warning instead of
+  being added.
+- Renumbers the menu order. Case Studies, Articles and About stay after
+  Services.
+- Flushes W3 Total Cache if it changed anything.
+
+It never deletes menu items. Running it again prints "already grouped".
+
+**The same steps by hand** (Appearance > Menus, Navigation Menu), for
+example if the menu was edited on production and the migration warns:
+
+1. Screen Options (top right): tick **CSS Classes**.
+2. Services item: set **CSS Classes** to `kp-mega`. Leave the URL as `#`.
+3. Custom Links: URL `#`, Link Text `Build new`, Add to Menu. Repeat for
+   `Modernize`, `Connect & report`, `Microsoft stack`.
+4. Nest the four headings one level under Services, in that order.
+5. Nest the pages two levels in, under their heading:
+   - Build new: Custom Software Development, Custom Web App Development,
+     Business Process Automation
+   - Modernize: Legacy Software Updates & Application Modernization,
+     MS Access Modernization & Migration, Business Process Improvement
+   - Connect & report: 3rd Party App Integration, Business Intelligence
+   - Microsoft stack: .NET Consulting & Development, Azure Development,
+     Microsoft SQL Development, Microsoft Development & Consulting
+6. Save Menu.
+
+**Content to enter by hand:** none required. Optional, on the Services menu
+item in Appearance > Menus (field group "Services menu: featured case
+study", in `acf-json/`; sync it if ACF shows "Sync available"):
+
+- Featured case study. Default: In-place Modernization (Strangler Fig) of
+  Mission Critical Legacy Software.
+- Outcome line. Default: the case study's excerpt. For the default case study
+  with no excerpt: "Replaced one module at a time while the business kept
+  running." The client should confirm that wording.
+- Label above the title ("Case study") and link text ("Read the case study").
+
+**Pending client decision:** add Customizable ERP (`/erp/`) under Build new.
+If they agree: Pages box, add "Keypress ERP – Configurable & Customizable ERP
+Software", put it last under Build new, Navigation Label `Customizable ERP`.
+
+**Also:** purge any CDN or host cache after deploying (header markup changed
+on every page).
+
 ## Spec 04: Floating island header
 
 **Command**
