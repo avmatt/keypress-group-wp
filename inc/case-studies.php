@@ -203,6 +203,84 @@ function kp_case_study_data( $post ) {
 }
 
 /**
+ * A short summary for the featured card: the Excerpt if one was written,
+ * else the first full paragraph under the "Solution" heading (what we
+ * did), else under "Problem" / "Challenge", else the first paragraph.
+ *
+ * @param int|WP_Post $post  Case study.
+ * @param int         $words Word limit.
+ * @return string Plain text.
+ */
+function kp_case_study_summary( $post, $words = 34 ) {
+	$post = get_post( $post );
+	if ( ! $post ) {
+		return '';
+	}
+	$excerpt = trim( (string) $post->post_excerpt );
+	if ( '' !== $excerpt ) {
+		return wp_trim_words( $excerpt, $words, '…' );
+	}
+
+	$found = array();
+	$under = '';
+	foreach ( parse_blocks( $post->post_content ) as $block ) {
+		$text = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( str_replace( '&nbsp;', ' ', wp_strip_all_tags( (string) $block['innerHTML'] ) ), ENT_QUOTES, 'UTF-8' ) ) );
+		if ( 'core/heading' === $block['blockName'] ) {
+			$under = strtolower( $text );
+			continue;
+		}
+		// Skip lead-ins ("…that:") and the second half of a split sentence.
+		if ( 'core/paragraph' !== $block['blockName'] || mb_strlen( $text ) < 60 || ':' === substr( $text, -1 ) || preg_match( '/^\p{Ll}/u', $text ) ) {
+			continue;
+		}
+		foreach ( array( 'solution', 'problem', 'challenge', '' ) as $key ) {
+			if ( ! isset( $found[ $key ] ) && ( '' === $key || false !== strpos( $under, $key ) ) ) {
+				$found[ $key ] = $text;
+			}
+		}
+	}
+	foreach ( array( 'solution', 'problem', 'challenge', '' ) as $key ) {
+		if ( isset( $found[ $key ] ) ) {
+			return wp_trim_words( $found[ $key ], $words, '…' );
+		}
+	}
+	return '';
+}
+
+/**
+ * A small line icon for a technology on the featured card (24px grid,
+ * currentColor). Unknown technologies get a generic chip.
+ *
+ * @param WP_Term $term Technology.
+ * @return string SVG markup (static, decorative).
+ */
+function kp_case_study_tech_icon( $term ) {
+	$paths = array(
+		'cloud'    => '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z"/>',
+		'database' => '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12c0 1.66 3.13 3 7 3s7-1.34 7-3"/>',
+		'code'     => '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+		'chart'    => '<path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/>',
+		'table'    => '<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 10h16M10 10v9"/>',
+		'link'     => '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+		'grid'     => '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+		'chip'     => '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+	);
+	$by_slug = array(
+		'azure'        => 'cloud',
+		'sql-server'   => 'database',
+		'dotnet'       => 'code',
+		'power-bi'     => 'chart',
+		'ms-access'    => 'table',
+		'hubspot'      => 'link',
+		'dynamics-365' => 'grid',
+	);
+	$slug = $term instanceof WP_Term ? $term->slug : '';
+	$icon = isset( $by_slug[ $slug ] ) ? $by_slug[ $slug ] : 'chip';
+
+	return '<svg class="kp-cs-feature__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[ $icon ] . '</svg>';
+}
+
+/**
  * Card / strip stylesheet. On every page: the Services shelf in the header
  * shows a card.
  */
@@ -232,7 +310,7 @@ function kp_case_study_columns( $count ) {
  *
  * @param int[] $post_ids Case studies, in order.
  * @param array $args     {
- *     @type bool   $featured     First card as the wide featured card.
+ *     @type bool   $featured     First case study as the featured card (also when it's the only one).
  *     @type bool   $chips        Technology filter chips above the list.
  *     @type string $wrapper_class Extra classes for the outer element.
  * }
@@ -253,7 +331,7 @@ function kp_case_study_list( $post_ids, $args = array() ) {
 		return '';
 	}
 
-	$featured = $args['featured'] && count( $post_ids ) > 1;
+	$featured = (bool) $args['featured'];
 	$columns  = kp_case_study_columns( count( $post_ids ) - ( $featured ? 1 : 0 ) );
 
 	ob_start();
@@ -274,14 +352,11 @@ function kp_case_study_list( $post_ids, $args = array() ) {
 				<?php $is_featured = $featured && 0 === $i; ?>
 				<li class="kp-cs-grid__item<?php echo $is_featured ? ' kp-cs-grid__item--featured' : ''; ?>">
 					<?php
-					get_template_part(
-						'template-parts/case-study-card',
-						null,
-						array(
-							'post'    => $post_id,
-							'variant' => $is_featured ? 'featured' : 'default',
-						)
-					);
+					if ( $is_featured ) {
+						get_template_part( 'template-parts/case-study-feature', null, array( 'post' => $post_id ) );
+					} else {
+						get_template_part( 'template-parts/case-study-card', null, array( 'post' => $post_id ) );
+					}
 					?>
 				</li>
 			<?php endforeach; ?>
@@ -329,7 +404,8 @@ function kp_case_study_chips() {
  * results-first card. Getwid's own query builder is used, so the block's
  * settings in the editor (count, order, category/tag filter) still apply.
  *
- * - Home page: the first list's first card is the featured card.
+ * - Every list leads with its first case study as the featured card
+ *   (template-parts/case-study-feature.php); a list of one is just that.
  * - The /case-studies/ page: technology chips above an unfiltered list.
  * - Lists with pagination are left to Getwid.
  *
@@ -339,8 +415,6 @@ function kp_case_study_chips() {
  * @return string
  */
 function kp_case_study_render_getwid_list( $content, $block, $instance = null ) {
-	static $featured_done = false;
-
 	$attrs = $instance instanceof WP_Block ? $instance->attributes : ( isset( $block['attrs'] ) ? $block['attrs'] : array() );
 
 	if ( ! isset( $attrs['postType'] ) || KP_CASE_STUDY_TYPE !== $attrs['postType'] || ! empty( $attrs['pagination'] ) || ! function_exists( 'getwid_build_custom_post_type_query' ) ) {
@@ -357,11 +431,7 @@ function kp_case_study_render_getwid_list( $content, $block, $instance = null ) 
 		return $content;
 	}
 
-	$featured = false;
-	if ( ! $featured_done && is_front_page() ) {
-		$featured      = true;
-		$featured_done = true;
-	}
+	$featured = (bool) apply_filters( 'kp_case_study_list_featured', true, $attrs );
 
 	$unfiltered = empty( $attrs['terms'] ) && empty( $attrs['filterById'] );
 	$chips      = $unfiltered && is_page() && 'case-studies' === get_post_field( 'post_name', get_queried_object_id() );

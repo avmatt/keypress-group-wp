@@ -10,8 +10,8 @@
  *
  * Args:
  * - post        Case study ID or WP_Post. Required.
- * - variant     'default', 'featured' (wide, with the client quote; the
- *               home page's first card) or 'shelf' (Services shelf).
+ * - variant     'default' or 'shelf' (Services shelf). The first card of a
+ *               list is template-parts/case-study-feature.php instead.
  * - heading_tag 'h3' (default) or 'span' (where a heading doesn't fit,
  *               e.g. inside the menu).
  * - eyebrow     Optional small label above the card body (shelf: "Case study").
@@ -43,11 +43,10 @@ if ( ! $kp_cs ) {
 	return;
 }
 
-$kp_variant = in_array( $kp_args['variant'], array( 'default', 'featured', 'shelf' ), true ) ? $kp_args['variant'] : 'default';
+$kp_variant = in_array( $kp_args['variant'], array( 'default', 'shelf' ), true ) ? $kp_args['variant'] : 'default';
 $kp_tag     = 'span' === $kp_args['heading_tag'] ? 'span' : 'h3';
 $kp_sizes   = array(
 	'default'  => '(min-width: 1200px) 360px, (min-width: 576px) 50vw, 100vw',
-	'featured' => '(min-width: 1200px) 585px, (min-width: 768px) 50vw, 100vw',
 	'shelf'    => '(min-width: 992px) 320px, 100vw',
 );
 
@@ -98,15 +97,6 @@ $kp_classes = 'kp-cs-card kp-cs-card--' . $kp_variant . ( '' === $kp_cs['number'
 		<?php endif; ?>
 
 		<<?php echo $kp_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 'h3' or 'span'. ?> class="kp-cs-card__title"><?php echo esc_html( $kp_cs['headline'] ); ?></<?php echo $kp_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-
-		<?php if ( 'featured' === $kp_variant && '' !== $kp_cs['quote'] ) : ?>
-			<div class="kp-cs-card__quote">
-				<span class="kp-cs-card__quote-text">&ldquo;<?php echo esc_html( $kp_cs['quote'] ); ?>&rdquo;</span>
-				<?php if ( '' !== $kp_cs['quote_by'] ) : ?>
-					<span class="kp-cs-card__quote-by"><?php echo esc_html( $kp_cs['quote_by'] ); ?></span>
-				<?php endif; ?>
-			</div>
-		<?php endif; ?>
 
 		<?php if ( '' !== $kp_args['more'] ) : ?>
 			<span class="kp-cs-card__more" aria-hidden="true"><?php echo esc_html( $kp_args['more'] ); ?> &rarr;</span>
