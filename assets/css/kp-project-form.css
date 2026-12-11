@@ -1,0 +1,425 @@
+/*
+ * Guided project form (spec 07): template-parts/project-form.php.
+ *
+ * Without JS (.kp-pf without .kp-pf--js) every step shows, one after the
+ * other, with a single submit button. kp-project-form.js adds .kp-pf--js and
+ * shows one step at a time.
+ */
+
+.kp-pf {
+    --kp-pf-line: #cfd8e3;
+    --kp-pf-tint: #eaf2fb;
+    --kp-pf-ink: var(--kp-navy, #002649);
+    --kp-pf-muted: #4a5562;
+    --kp-pf-accent: #2f74c0;   /* 4.9:1 on white */
+    --kp-pf-error: #b42318;    /* 6.4:1 on white */
+    --kp-pf-ok: #1e7f5c;
+
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px;
+    color: var(--kp-pf-ink);
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0, 38, 73, 0.06), 0 8px 24px rgba(0, 38, 73, 0.08);
+    font-size: 1rem;
+    line-height: 1.45;
+    scroll-margin-top: 110px; /* clear the floating header when jumping to #start */
+}
+
+.kp-pf__form {
+    display: grid;
+    gap: 24px;
+}
+
+/* Honeypot: off-screen, not display:none (some bots skip hidden fields). */
+.kp-pf__hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* Progress: three segments. */
+.kp-pf__progress {
+    display: flex;
+    gap: 6px;
+}
+
+.kp-pf__progress[hidden] {
+    display: none;
+}
+
+.kp-pf__progress i {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--kp-pf-line);
+    transition: background-color 0.3s;
+}
+
+.kp-pf__progress i.is-on {
+    background: var(--kp-pf-accent);
+}
+
+/* Steps */
+.kp-pf__step,
+.kp-pf__group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.kp-pf__step {
+    display: grid;
+    gap: 20px;
+}
+
+.kp-pf__step[hidden] {
+    display: none;
+}
+
+.kp-pf__step--enter {
+    animation: kp-pf-in 350ms ease-out both;
+}
+
+@keyframes kp-pf-in {
+    from { opacity: 0; transform: translateX(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kp-pf__step--enter { animation: none; }
+    .kp-pf__progress i { transition: none; }
+}
+
+.kp-pf__legend {
+    display: block;
+    float: left; /* lets the legend sit in the grid like a normal block */
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    outline: none;
+}
+
+.kp-pf__legend + * {
+    clear: both;
+}
+
+.kp-pf__eyebrow {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--kp-pf-accent);
+}
+
+.kp-pf__title {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.kp-pf__legend:focus-visible .kp-pf__title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.kp-pf__group {
+    display: grid;
+    gap: 10px;
+}
+
+.kp-pf__label {
+    float: none;
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--kp-pf-ink);
+}
+
+.kp-pf__optional {
+    font-weight: 300;
+    color: var(--kp-pf-muted);
+}
+
+/* Option chips (radios). The radio stays in the DOM and focusable. */
+.kp-pf__opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.kp-pf__opt {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+
+.kp-pf__opt input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.kp-pf__opt span {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 10px 18px;
+    border: 1px solid var(--kp-pf-line);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 1rem;
+    font-weight: 300;
+    line-height: 1.3;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.kp-pf__opt:hover span {
+    border-color: var(--kp-pf-accent);
+}
+
+.kp-pf__opt input:checked + span {
+    border-color: var(--kp-pf-accent);
+    background: var(--kp-pf-tint);
+    box-shadow: inset 0 0 0 1px var(--kp-pf-accent);
+    font-weight: 600;
+}
+
+.kp-pf__opt input:focus-visible + span {
+    outline: 2px solid var(--kp-pf-accent);
+    outline-offset: 2px;
+}
+
+.kp-pf__opt input[aria-invalid="true"] + span {
+    border-color: var(--kp-pf-error);
+}
+
+/* Step 1 has the big chips. */
+.kp-pf__step[data-step="1"] .kp-pf__opt span {
+    min-height: 56px;
+    padding: 14px 20px;
+    font-size: 1.0625rem;
+}
+
+/* Text fields */
+.kp-pf__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start; /* an error under one field doesn't stretch its neighbour */
+    gap: 16px;
+}
+
+.kp-pf__field {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.kp-pf input[type="text"],
+.kp-pf input[type="email"],
+.kp-pf input[type="tel"],
+.kp-pf textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid #8a97a8; /* 3:1 against white for the field edge */
+    border-radius: 8px;
+    background: #fff;
+    color: var(--kp-pf-ink);
+    font: inherit;
+    font-size: 1rem; /* 16px: no zoom on iOS */
+    font-weight: 300;
+}
+
+.kp-pf textarea {
+    min-height: 0;
+    resize: vertical;
+}
+
+.kp-pf input:focus,
+.kp-pf textarea:focus {
+    outline: 2px solid var(--kp-pf-accent);
+    outline-offset: 1px;
+    border-color: var(--kp-pf-accent);
+}
+
+.kp-pf input[aria-invalid="true"] {
+    border-color: var(--kp-pf-error);
+}
+
+/* Errors */
+.kp-pf__error {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--kp-pf-error);
+}
+
+.kp-pf__error[hidden] {
+    display: none;
+}
+
+.kp-pf__alert {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--kp-pf-error);
+}
+
+.kp-pf__alert:empty {
+    display: none;
+}
+
+/* Field errors already show under each field: announce the summary only. */
+.kp-pf__alert--sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Buttons */
+.kp-pf__nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.kp-pf__nav [data-kp-pf-back] {
+    margin-right: auto;
+}
+
+.kp-pf__btn {
+    min-height: 48px;
+    padding: 10px 24px;
+    border: 1px solid var(--kp-pf-ink);
+    border-radius: 8px;
+    background: var(--kp-pf-ink);
+    color: #fff;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kp-pf__btn:hover {
+    background: #0b3a66;
+}
+
+.kp-pf__btn:focus-visible {
+    outline: 2px solid var(--kp-pf-accent);
+    outline-offset: 2px;
+}
+
+.kp-pf__btn[hidden] {
+    display: none;
+}
+
+.kp-pf__btn[aria-disabled="true"],
+.kp-pf__btn:disabled {
+    border-color: #c5ccd6;
+    background: #c5ccd6;
+    color: #33404f; /* 7:1 on the grey: still readable */
+    cursor: not-allowed;
+}
+
+.kp-pf__btn--ghost {
+    background: #fff;
+    color: var(--kp-pf-ink);
+    border-color: var(--kp-pf-line);
+}
+
+.kp-pf__btn--ghost:hover {
+    background: var(--kp-pf-tint);
+}
+
+/* Without JS: all steps stacked on one page, separated by a rule. */
+.kp-pf:not(.kp-pf--js) .kp-pf__step + .kp-pf__step {
+    padding-top: 24px;
+    border-top: 1px solid var(--kp-pf-line);
+}
+
+/* Confirmation */
+.kp-pf__done {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+}
+
+.kp-pf__done[hidden] {
+    display: none;
+}
+
+.kp-pf__tick {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--kp-pf-ok);
+    color: #fff;
+}
+
+.kp-pf__done-title {
+    margin: 4px 0 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--kp-pf-ink);
+    outline: none;
+}
+
+.kp-pf__done-title:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.kp-pf__done-text {
+    margin: 0;
+    color: var(--kp-pf-muted);
+}
+
+@media (max-width: 575.98px) {
+    .kp-pf {
+        padding: 20px 16px;
+        border-radius: 10px;
+    }
+
+    .kp-pf__row {
+        grid-template-columns: 1fr;
+    }
+
+    .kp-pf__title,
+    .kp-pf__done-title {
+        font-size: 1.25rem;
+    }
+
+    /* Step 1 chips: full width, easy to tap. */
+    .kp-pf__step[data-step="1"] .kp-pf__opt {
+        flex: 1 1 100%;
+    }
+
+    .kp-pf__nav .kp-pf__btn:not([data-kp-pf-back]) {
+        flex: 1;
+    }
+}
