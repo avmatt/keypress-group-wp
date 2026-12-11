@@ -194,6 +194,8 @@
 	 * ------------------------------------------------------------------ */
 
 	require_once get_stylesheet_directory() . '/inc/class-kp-nav-walker.php';
+	require_once get_stylesheet_directory() . '/inc/class-kp-mega-walker.php';
+	require_once get_stylesheet_directory() . '/inc/services-shelf.php';
 	require_once get_stylesheet_directory() . '/inc/header.php';
 
 	if ( defined( 'WP_CLI' ) && WP_CLI ) {
