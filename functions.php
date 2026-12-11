@@ -218,6 +218,7 @@
 
 		wp_enqueue_style( 'kp-style', get_stylesheet_uri(), array(), kp_asset_version( 'style.css' ) );
 		wp_enqueue_style( 'kp-header', $uri . '/assets/css/kp-header.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-header.css' ) );
+		wp_enqueue_style( 'kp-shelf', $uri . '/assets/css/kp-shelf.css', array( 'kp-header' ), kp_asset_version( 'assets/css/kp-shelf.css' ) );
 
 		wp_enqueue_script(
 			'kp-logo',
@@ -235,6 +236,17 @@
 			$uri . '/assets/js/kp-header.js',
 			array(),
 			kp_asset_version( 'assets/js/kp-header.js' ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+
+		wp_enqueue_script(
+			'kp-shelf',
+			$uri . '/assets/js/kp-shelf.js',
+			array(),
+			kp_asset_version( 'assets/js/kp-shelf.js' ),
 			array(
 				'strategy'  => 'defer',
 				'in_footer' => true,
