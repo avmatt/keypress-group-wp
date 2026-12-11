@@ -150,3 +150,16 @@ Variable for `location`, before checking them in GTM Preview.
 
 **Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
 after deploying, since every page's markup changed.
+
+## Spec 03: Scroll reveal
+
+**Command:** none. No database changes. The markers come from theme code
+(`inc/reveal.php`, a `render_block` filter on Pages) plus
+`assets/js/kp-reveal.js` and `assets/css/kp-reveal.css`.
+
+**Content to enter by hand:** none. Optional: editors can make any block ease
+in by adding `kp-reveal` (or `kp-reveal-group`, so its children stagger) in
+the block's Advanced > Additional CSS class(es).
+
+**Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
+after deploying, since every page's markup changed.
