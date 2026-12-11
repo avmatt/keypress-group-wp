@@ -36,7 +36,7 @@
     line-clamp: 3;
 }
 
-.kp-article-card--featured .kp-article-card__summary {
+.kp-article-card.kp-cs-card--featured .kp-article-card__summary {
     font-size: 16px;
     -webkit-line-clamp: 4;
     line-clamp: 4;
@@ -48,7 +48,7 @@
 }
 
 @media (min-width: 768px) {
-    .kp-article-card--featured .kp-cs-card__media {
+    .kp-article-card.kp-cs-card--featured .kp-cs-card__media {
         aspect-ratio: auto;
     }
 }

@@ -62,10 +62,11 @@ function kp_article_topic( $post_id ) {
 		return trim( $topic );
 	}
 
-	$tags = wp_get_post_terms( $post_id, 'post_tag', array( 'fields' => 'slugs' ) );
-	if ( is_wp_error( $tags ) || ! $tags ) {
+	$terms = get_the_terms( $post_id, 'post_tag' ); // Cached, unlike wp_get_post_terms().
+	if ( is_wp_error( $terms ) || ! $terms ) {
 		return '';
 	}
+	$tags = wp_list_pluck( $terms, 'slug' );
 	foreach ( kp_article_topic_map() as $label => $slugs ) {
 		if ( array_intersect( $slugs, $tags ) ) {
 			return $label;
@@ -75,26 +76,62 @@ function kp_article_topic( $post_id ) {
 }
 
 /**
- * Reading time in minutes (230 words a minute), cached per revision.
+ * Reading time in minutes (230 words a minute).
+ *
+ * Stored in `_kp_read_min` when an article is saved (and by `wp kp migrate
+ * 12` for existing ones). A missing or stale value is worked out in memory
+ * for this request only: the front end never writes to the database.
  *
  * @param WP_Post $post Article.
  * @return int At least 1.
  */
 function kp_article_minutes( $post ) {
-	$key    = '_kp_read_min';
-	$cached = get_post_meta( $post->ID, $key, true );
-	$stamp  = $post->post_modified_gmt;
-	if ( is_array( $cached ) && isset( $cached['at'], $cached['min'] ) && $cached['at'] === $stamp ) {
-		return (int) $cached['min'];
+	$stored = get_post_meta( $post->ID, '_kp_read_min', true );
+	if ( is_array( $stored ) && isset( $stored['at'], $stored['min'] ) && $stored['at'] === $post->post_modified_gmt ) {
+		return (int) $stored['min'];
 	}
 
-	$text    = wp_strip_all_tags( kp_article_block_text( $post->post_content ) );
-	$words   = count( preg_split( '/\s+/u', trim( html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) ), -1, PREG_SPLIT_NO_EMPTY ) );
-	$minutes = max( 1, (int) ceil( $words / 230 ) );
-
-	update_post_meta( $post->ID, $key, array( 'at' => $stamp, 'min' => $minutes ) );
-	return $minutes;
+	$key     = 'kp_read_min_' . $post->ID . '_' . $post->post_modified_gmt;
+	$minutes = wp_cache_get( $key, 'kp' );
+	if ( false === $minutes ) {
+		$minutes = kp_article_count_minutes( $post );
+		wp_cache_set( $key, $minutes, 'kp' );
+	}
+	return (int) $minutes;
 }
+
+/**
+ * Count the minutes from the content.
+ *
+ * @param WP_Post $post Article.
+ * @return int
+ */
+function kp_article_count_minutes( $post ) {
+	$text  = wp_strip_all_tags( kp_article_block_text( $post->post_content ) );
+	$words = count( preg_split( '/\s+/u', trim( html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) ), -1, PREG_SPLIT_NO_EMPTY ) );
+	return max( 1, (int) ceil( $words / 230 ) );
+}
+
+/**
+ * Store the reading time when an article is saved.
+ *
+ * @param int     $post_id Post ID.
+ * @param WP_Post $post    Post.
+ */
+function kp_article_store_minutes( $post_id, $post ) {
+	if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+		return;
+	}
+	update_post_meta(
+		$post_id,
+		'_kp_read_min',
+		array(
+			'at'  => $post->post_modified_gmt,
+			'min' => kp_article_count_minutes( $post ),
+		)
+	);
+}
+add_action( 'save_post_' . KP_ARTICLE_TYPE, 'kp_article_store_minutes', 10, 2 );
 
 /**
  * HTML of the content's paragraphs, headings, list items, quotes and tables
@@ -188,14 +225,24 @@ function kp_article_read_label( $minutes ) {
  * Render a list of article cards.
  *
  * @param int[] $post_ids Articles, in order.
- * @param array $args     featured (bool): first card wide; wrapper_class (string).
+ * @param array $args     featured (bool): first card wide; wrapper_class (string);
+ *                        heading (string): a visually hidden h2 above the
+ *                        cards, where the page has no heading for the list.
  * @return string
  */
 function kp_article_list( $post_ids, $args = array() ) {
-	$args     = wp_parse_args( $args, array( 'featured' => false, 'wrapper_class' => '' ) );
+	$args     = wp_parse_args( $args, array( 'featured' => false, 'wrapper_class' => '', 'heading' => '' ) );
 	$post_ids = array_values( array_filter( array_map( 'intval', $post_ids ) ) );
 	if ( ! $post_ids ) {
 		return '';
+	}
+
+	// Load the posts, their meta and tags, then their images, in a few
+	// queries instead of several per card.
+	_prime_post_caches( $post_ids, true, true );
+	$thumbs = array_filter( array_map( 'get_post_thumbnail_id', $post_ids ) );
+	if ( $thumbs ) {
+		_prime_post_caches( array_map( 'intval', $thumbs ), false, true );
 	}
 
 	$featured = $args['featured'] && count( $post_ids ) > 2;
@@ -206,6 +253,9 @@ function kp_article_list( $post_ids, $args = array() ) {
 	ob_start();
 	?>
 	<div class="<?php echo esc_attr( trim( 'kp-cs-list kp-article-list ' . $args['wrapper_class'] ) ); ?>">
+		<?php if ( '' !== $args['heading'] ) : ?>
+			<h2 class="sr-only"><?php echo esc_html( $args['heading'] ); ?></h2>
+		<?php endif; ?>
 		<ul class="wp-block-getwid-custom-post-type__wrapper kp-cs-grid" style="--kp-cs-cols:<?php echo (int) $columns; ?>"<?php echo $reveal ? ' data-kp-reveal-group' : ''; ?>>
 			<?php foreach ( $post_ids as $i => $post_id ) : ?>
 				<?php $is_featured = $featured && 0 === $i; ?>
@@ -229,36 +279,45 @@ function kp_article_list( $post_ids, $args = array() ) {
 }
 
 /**
- * Re-render Getwid "Custom Post Type" blocks that list articles. Getwid's
- * own query builder is used, so the block's settings (count, order, the
- * picked IDs, tag filter, "exclude current post") still apply. Lists with
- * pagination are left to Getwid. On /articles/ the newest is the wide
- * featured card.
+ * Draw Getwid "Custom Post Type" blocks that list articles as cards. Runs
+ * on pre_render_block, so Getwid doesn't query and render its own version
+ * first. Getwid's query builder is used, so the block's settings (count,
+ * picked IDs, tag filter, "exclude current post") still apply; picked
+ * articles keep the order they were picked in unless an order was chosen.
+ * Lists with pagination are left to Getwid. On /articles/ the newest is
+ * the wide featured card.
  *
- * @param string        $content  Getwid's output.
- * @param array         $block    Parsed block.
- * @param WP_Block|null $instance Block instance.
- * @return string
+ * @param string|null $pre   Output so far (null: render normally).
+ * @param array       $block Parsed block.
+ * @return string|null
  */
-function kp_article_render_getwid_list( $content, $block, $instance = null ) {
-	$attrs = $instance instanceof WP_Block ? $instance->attributes : ( isset( $block['attrs'] ) ? $block['attrs'] : array() );
-
-	if ( ! isset( $attrs['postType'] ) || KP_ARTICLE_TYPE !== $attrs['postType'] || ! empty( $attrs['pagination'] ) || ! function_exists( 'getwid_build_custom_post_type_query' ) ) {
-		return $content;
+function kp_article_pre_render_getwid_list( $pre, $block ) {
+	if ( null !== $pre || 'getwid/custom-post-type' !== $block['blockName'] ) {
+		return $pre;
 	}
+
+	$saved = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+	if ( ! isset( $saved['postType'] ) || KP_ARTICLE_TYPE !== $saved['postType'] || ! empty( $saved['pagination'] ) || ! function_exists( 'getwid_build_custom_post_type_query' ) ) {
+		return $pre;
+	}
+
+	// The query builder expects every attribute, defaults included.
+	$type  = WP_Block_Type_Registry::get_instance()->get_registered( 'getwid/custom-post-type' );
+	$attrs = $type ? $type->prepare_attributes_for_render( $saved ) : $saved;
 
 	$query_args                  = getwid_build_custom_post_type_query( $attrs );
 	$query_args['fields']        = 'ids';
 	$query_args['no_found_rows'] = true;
 	$query_args['has_password']  = false;
-	// Hand-picked lists keep the order they were picked in.
-	if ( ! empty( $attrs['filterById'] ) && empty( $attrs['orderBy'] ) ) {
+	// Getwid defaults to newest first; picked articles keep the picked order
+	// unless the editor chose an order.
+	if ( ! empty( $saved['filterById'] ) && empty( $saved['orderBy'] ) ) {
 		$query_args['orderby'] = 'post__in';
 	}
 
 	$query = new WP_Query( $query_args );
 	if ( empty( $query->posts ) ) {
-		return $content;
+		return $pre;
 	}
 
 	$on_articles_page = is_page() && 'articles' === get_post_field( 'post_name', get_queried_object_id() );
@@ -276,10 +335,12 @@ function kp_article_render_getwid_list( $content, $block, $instance = null ) {
 		array(
 			'featured'      => (bool) apply_filters( 'kp_article_list_featured', $on_articles_page, $attrs ),
 			'wrapper_class' => $class,
+			// /articles/ goes from its h1 straight to the cards' h3s.
+			'heading'       => $on_articles_page ? __( 'All articles', 'keypress' ) : '',
 		)
 	);
 }
-add_filter( 'render_block_getwid/custom-post-type', 'kp_article_render_getwid_list', 5, 3 );
+add_filter( 'pre_render_block', 'kp_article_pre_render_getwid_list', 10, 2 );
 
 /**
  * Topic and reading time under the headline of each article's hero (its

@@ -31,7 +31,8 @@ $kp_sizes   = array(
 	'featured' => '(min-width: 1200px) 585px, (min-width: 768px) 50vw, 100vw',
 );
 ?>
-<a class="kp-cs-card kp-article-card kp-cs-card--<?php echo esc_attr( $kp_variant ); ?>" href="<?php echo esc_url( $kp_article['url'] ); ?>">
+<?php $kp_title_id = wp_unique_id( 'kp-article-card-' ); ?>
+<a class="kp-cs-card kp-article-card kp-cs-card--<?php echo esc_attr( $kp_variant ); ?>" href="<?php echo esc_url( $kp_article['url'] ); ?>" aria-labelledby="<?php echo esc_attr( $kp_title_id ); ?>">
 	<div class="kp-cs-card__media">
 		<?php
 		if ( $kp_article['thumbnail_id'] ) {
@@ -58,7 +59,7 @@ $kp_sizes   = array(
 			<span class="kp-article-card__time"><?php echo esc_html( kp_article_read_label( $kp_article['minutes'] ) ); ?></span>
 		</span>
 
-		<h3 class="kp-cs-card__title"><?php echo esc_html( $kp_article['title'] ); ?></h3>
+		<h3 class="kp-cs-card__title" id="<?php echo esc_attr( $kp_title_id ); ?>"><?php echo esc_html( $kp_article['title'] ); ?></h3>
 
 		<?php if ( '' !== $kp_article['summary'] ) : ?>
 			<p class="kp-article-card__summary"><?php echo esc_html( $kp_article['summary'] ); ?></p>
