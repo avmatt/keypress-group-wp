@@ -164,6 +164,11 @@
 		var locked = false;
 		var view = 'intro';
 		var entry = root.getAttribute('data-entry') || 'page';
+		// Hero card (UI refresh A): open on the first question. The quiz only
+		// counts as started (kp_quiz_start, start token, letter shortcuts)
+		// once the visitor answers it.
+		var instant = root.hasAttribute('data-kp-quiz-instant');
+		var begun = false;
 		var countTimer = 0;
 		var advanceTimer = 0;
 
@@ -211,7 +216,12 @@
 			window.setTimeout(function () { live.textContent = text; }, 50);
 		}
 
-		function ask() {
+		/**
+		 * @param {boolean} [quiet] Render without the slide-in animation or a
+		 *                          screen reader announcement (instant mode,
+		 *                          before the visitor has done anything).
+		 */
+		function ask(quiet) {
 			var q = C.questions[i];
 			var position = format(C.text.count, i + 1, N);
 
@@ -244,8 +254,19 @@
 				});
 			}, textEl);
 
-			slideIn(screens.q);
-			announce(position + ': ' + q.text);
+			if (!quiet) {
+				slideIn(screens.q);
+				announce(position + ': ' + q.text);
+			}
+		}
+
+		// Instant mode: show the first question, nothing started yet.
+		function prime() {
+			i = 0;
+			answers = [];
+			locked = false;
+			begun = false;
+			ask(true);
 		}
 
 		function choose(k, b) {
@@ -253,6 +274,11 @@
 				return;
 			}
 			locked = true;
+			if (instant && !begun) {
+				begun = true;
+				push({ event: 'kp_quiz_start', entry: entry });
+				token().catch(function () { /* Retried when sending. */ });
+			}
 			answers[i] = k;
 			Array.prototype.forEach.call(optsEl.children, function (x) {
 				x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
@@ -443,7 +469,10 @@
 
 		$('[data-kp-quiz-restart]').addEventListener('click', function () {
 			reset();
-			$('[data-kp-quiz-start]').focus();
+			// Instant mode: reset() already moved focus to the first question.
+			if (!instant) {
+				$('[data-kp-quiz-start]').focus();
+			}
 		});
 
 		$('[data-kp-quiz-start]').addEventListener('click', function () {
@@ -451,7 +480,7 @@
 		});
 
 		document.addEventListener('keydown', function (e) {
-			if (view !== 'q' || locked || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || isTextField(e.target)) {
+			if (view !== 'q' || locked || (instant && !begun) || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || isTextField(e.target)) {
 				return;
 			}
 			// With the quiz modal open, only the quiz inside it answers.
@@ -479,7 +508,11 @@
 			answers = [];
 			locked = false;
 			resetMail();
-			show('intro');
+			if (instant) {
+				prime();
+			} else {
+				show('intro');
+			}
 		}
 
 		/**
@@ -487,6 +520,7 @@
 		 */
 		function start(opts) {
 			reset();
+			begun = true;
 			if (opts.entry && ENTRIES.indexOf(opts.entry) > -1) {
 				entry = opts.entry;
 			}
@@ -501,6 +535,10 @@
 			i = answers.length;
 			ask();
 			token().catch(function () { /* Retried when sending. */ });
+		}
+
+		if (instant) {
+			prime();
 		}
 
 		return { start: start, reset: reset, root: root };
