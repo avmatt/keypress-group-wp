@@ -25,6 +25,20 @@ $kp_data    = $kp_flash && ! empty( $kp_flash['data'] ) ? $kp_flash['data'] : ar
 $kp_errors  = ! empty( $kp_result['errors'] ) ? $kp_result['errors'] : array();
 $kp_done    = ! empty( $kp_result['ok'] );
 
+// Pre-fill from the link that brought the visitor here, e.g. the
+// modernization quiz's "Book a free review" (spec 10):
+// ?need=modernize&system=spreadsheets&quiz_score=8. Only known answer codes;
+// a page with a query string is its own cache entry.
+if ( ! $kp_flash ) {
+	foreach ( array( 'need', 'system', 'timeline' ) as $kp_key ) {
+		$kp_get = isset( $_GET[ $kp_key ] ) && is_string( $_GET[ $kp_key ] ) ? sanitize_key( wp_unslash( $_GET[ $kp_key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- pre-fill only
+		if ( isset( $kp_choices[ $kp_key ][ $kp_get ] ) ) {
+			$kp_data[ $kp_key ] = $kp_get;
+		}
+	}
+}
+$kp_quiz_score = isset( $_GET['quiz_score'] ) && is_string( $_GET['quiz_score'] ) && ctype_digit( wp_unslash( $_GET['quiz_score'] ) ) ? (int) $_GET['quiz_score'] : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- digits only
+
 $kp_value = function ( $key ) use ( $kp_data ) {
 	return isset( $kp_data[ $key ] ) ? (string) $kp_data[ $key ] : '';
 };
@@ -112,6 +126,9 @@ $kp_invalid = function ( $field ) use ( $kp_p, $kp_errors ) {
 		<?php // Coming back with errors, the answers are already filled in: an immediate resend is not a bot. ?>
 		<input type="hidden" name="kp_started" value="<?php echo esc_attr( kp_project_form_started_token( $kp_flash ? time() - KP_PF_MIN_SECONDS : null ) ); ?>">
 		<input type="hidden" name="form_id" value="project">
+		<?php if ( '' !== $kp_quiz_score ) : ?>
+			<input type="hidden" name="quiz_score" value="<?php echo esc_attr( $kp_quiz_score ); ?>">
+		<?php endif; ?>
 		<input type="hidden" name="page_url" value="<?php echo esc_url( $kp_here ); ?>">
 		<?php foreach ( $kp_attr as $kp_key => $kp_val ) : ?>
 			<input type="hidden" name="<?php echo esc_attr( $kp_key ); ?>" value="<?php echo esc_attr( $kp_val ); ?>" data-kp-attr>

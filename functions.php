@@ -201,6 +201,7 @@
 	require_once get_stylesheet_directory() . '/inc/reveal.php';
 	require_once get_stylesheet_directory() . '/inc/proof-bar.php';
 	require_once get_stylesheet_directory() . '/inc/project-form.php';
+	require_once get_stylesheet_directory() . '/inc/quiz.php';
 
 	if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		require_once get_stylesheet_directory() . '/inc/cli/class-kp-cli.php';
