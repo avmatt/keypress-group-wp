@@ -1,0 +1,44 @@
+{
+    "key": "group_kp_404",
+    "title": "Page not found",
+    "fields": [
+        {
+            "key": "field_kp_404_heading",
+            "label": "Heading",
+            "name": "kp_404_heading",
+            "type": "text",
+            "instructions": "Shown on the \"page not found\" (404) page. Leave empty for the default.",
+            "required": 0,
+            "maxlength": 80
+        },
+        {
+            "key": "field_kp_404_text",
+            "label": "Text",
+            "name": "kp_404_text",
+            "type": "textarea",
+            "instructions": "One or two sentences under the heading. Leave empty for the default.",
+            "required": 0,
+            "rows": 3,
+            "new_lines": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "acf-options-site-options"
+            }
+        ]
+    ],
+    "menu_order": 90,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Theme refresh: text of the 404 page.",
+    "show_in_rest": 0,
+    "modified": 1765497600
+}

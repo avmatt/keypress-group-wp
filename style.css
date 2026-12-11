@@ -40,6 +40,60 @@ strong { font-weight: 600; }
 #footer a[href^="tel:"]:focus { color: #fff; text-decoration: underline; }
 #footer a[href^="tel:"]:hover .text-muted,
 #footer a[href^="tel:"]:focus .text-muted { color: #fff !important; }
+/* Bootstrap's .text-muted (#6c757d) is 2.3:1 on the dark footer; #adb5bd is 5.6:1. */
+#footer .text-muted { color: #adb5bd !important; }
+#footer a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* --- Search form (searchform.php) --- */
+.kp-search { display: flex; gap: 8px; max-width: 520px; }
+.kp-search__input { flex: 1 1 auto; min-width: 0; height: auto; padding: 10px 14px; border: 1px solid #c4cdd8; border-radius: 8px; font-size: 18px; }
+.kp-search__input:focus { border-color: var(--kp-blue); box-shadow: 0 0 0 3px rgba(77, 147, 216, 0.35); }
+.kp-search__button { flex: none; padding: 10px 18px; border: 0; border-radius: 8px; background-color: var(--kp-navy); color: #fff; font-size: 18px; font-weight: 600; }
+.kp-search__button:hover { background-color: #0b3a66; }
+.kp-search__button:focus-visible { outline: 3px solid var(--kp-blue); outline-offset: 2px; }
+
+/* --- Listing: search results, categories, tags (index.php) --- */
+.kp-listing-hero { position: relative; display: flex; align-items: center; justify-content: center; min-height: 250px; padding: 40px 20px; background: var(--kp-navy) 50% 70% / cover no-repeat; color: #fff; text-align: center; }
+.kp-listing-hero::before { content: ""; position: absolute; inset: 0; background-color: rgba(0, 38, 73, 0.72); }
+.kp-listing-hero__inner { position: relative; max-width: 900px; }
+.kp-listing-hero__title { margin: 0; font-size: 2.5rem; font-weight: 600; overflow-wrap: anywhere; }
+.kp-listing-hero__sub { margin: 8px 0 0; }
+.kp-listing-item { margin-bottom: 48px; }
+.kp-listing-item__media { display: block; margin-bottom: 12px; overflow: hidden; border-radius: 10px; aspect-ratio: 3 / 1; }
+.kp-listing-item__media img { width: 100%; height: 100%; object-fit: cover; }
+.kp-listing-item__meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 4px; color: #5a6672; font-size: 15px; }
+.kp-listing-item__type { font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.kp-listing-item__title { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.25; }
+.kp-listing-item__title a { color: var(--kp-navy); }
+.kp-listing-item__excerpt p { margin: 0; font-size: 18px; }
+.kp-listing-empty .kp-search { margin-top: 16px; }
+.kp-listing-side { padding-top: 8px; font-size: 18px; }
+.kp-listing-side__search { margin-bottom: 32px; }
+.kp-listing-side__heading { margin: 0 0 8px; font-size: 1rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.kp-listing-side__list { margin: 0 0 32px; padding: 0; list-style: none; }
+.kp-listing-side__list--tags { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.kp-listing-side a[aria-current="page"] { font-weight: 600; text-decoration: underline; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; font-size: 18px; }
+.nav-links .page-numbers { padding: 6px 12px; border-radius: 6px; }
+.nav-links .page-numbers.current { background-color: var(--kp-navy); color: #fff; }
+@media (max-width: 575.98px) {
+    .kp-listing-hero__title { font-size: 1.9rem; }
+}
+
+/* --- 404 --- */
+.kp-404 { max-width: 760px; padding-top: 64px; padding-bottom: 80px; }
+.kp-404__code { margin: 0; color: var(--kp-blue); font-size: 20px; font-weight: 600; letter-spacing: 4px; }
+.kp-404__title { margin: 8px 0 16px; color: var(--kp-navy); font-size: 2.6rem; font-weight: 600; }
+.kp-404__text { margin-bottom: 24px; }
+.kp-404__search { margin-bottom: 32px; }
+.kp-404__links { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.kp-404__link { display: inline-block; padding: 8px 16px; border: 1px solid #c4cdd8; border-radius: 999px; color: var(--kp-navy); font-size: 18px; }
+.kp-404__link:hover { border-color: var(--kp-navy); text-decoration: none; }
+.kp-404__link:focus-visible { outline: 3px solid var(--kp-blue); outline-offset: 2px; }
+@media (max-width: 575.98px) {
+    .kp-404 { padding-top: 40px; }
+    .kp-404__title { font-size: 2rem; }
+}
 
 /* --- Typography --- */
 h1 { margin: 20px 0; font-size: 3.2rem; }
