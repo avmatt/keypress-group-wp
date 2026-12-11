@@ -202,6 +202,13 @@ h5 { font-size: 1.1rem; }
     padding: 0 50px;
     margin: auto;
 }
+/* Phones: 50px each side left 275px of a 375px screen for text. */
+@media (max-width: 575.98px) {
+    .entry-content,
+    .wp-block-group__inner-container {
+        padding: 0 20px;
+    }
+}
 @media (min-width: 768px) {
     .entry-content,
     .wp-block-group__inner-container {
@@ -258,6 +265,15 @@ h5 { font-size: 1.1rem; }
 /* --- Block: Cover --- */
 .wp-block-cover { font-size: 2rem; }
 .wp-block-cover h1 { margin-bottom: 0; }
+/* Getwid headings in a Cover (article and case study heroes) carry a fixed
+   size inline, e.g. 50px; on phones and tablets a page title follows the h1
+   scale instead (2rem at 375px). */
+@media (max-width: 991.98px) {
+    .wp-block-cover .wp-block-getwid-advanced-heading.has-custom-font-size:has(> h1) {
+        font-size: clamp(2rem, 1.45rem + 2.2vw, 3.2rem) !important;
+    }
+    .wp-block-cover .wp-block-getwid-advanced-heading > h1 { padding-left: 0 !important; padding-right: 0 !important; }
+}
 
 /* --- Block: Image --- */
 .wp-block-image { margin-top: 40px; }
