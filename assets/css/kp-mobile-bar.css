@@ -7,8 +7,9 @@
  * with a gentler curve, so it doesn't pop). .kp-mbar--hidden takes it away
  * while the mobile menu is open or a text field has focus.
  *
- * The body always reserves the bar's height at the bottom on pages that have
- * it, so the footer is never covered and nothing shifts when it appears.
+ * The footer always reserves the bar's height at its bottom on pages that
+ * have it, so its content is never covered, the extra space is the
+ * footer's own dark background, and nothing shifts when the bar appears.
  *
  * Styled as the floating island header's twin (kp-header.css): same
  * radius, border, shadow, frosted background, padding, side gaps (its top
@@ -37,7 +38,8 @@
 .kp-mbar { display: none; }
 
 @media (max-width: 767.98px) {
-    body.kp-has-mbar { padding-bottom: calc(var(--kp-mbar-h) + var(--kp-mbar-bottom)); }
+    /* On top of the footer's own 3rem (Bootstrap .pb-5, which is !important). */
+    body.kp-has-mbar #footer { padding-bottom: calc(3rem + var(--kp-mbar-h) + var(--kp-mbar-bottom)) !important; }
 
     .kp-mbar {
         position: fixed;
@@ -131,5 +133,5 @@
 
 @media print {
     .kp-mbar { display: none !important; }
-    body.kp-has-mbar { padding-bottom: 0; }
+    body.kp-has-mbar #footer { padding-bottom: 3rem !important; }
 }
