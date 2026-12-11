@@ -81,7 +81,7 @@
         min-height: var(--kp-mbar-btn-h);
         padding: 0 10px;
         border-radius: 8px; /* header buttons */
-        font-family: 'Raleway', sans-serif;
+        font-family: 'Raleway', 'Raleway Fallback', sans-serif;
         font-size: 15px;
         font-weight: 600;
         line-height: 1.2;

@@ -241,7 +241,10 @@
 		wp_enqueue_style( 'kp-glyphish', $uri . '/assets/css/ss-glyphish-outlined.css', array(), kp_asset_version( 'assets/css/ss-glyphish-outlined.css' ) );
 
 		// Bootstrap's JS (with Popper) drives the mobile menu toggle. It uses
-		// WordPress's own jQuery, without jquery-migrate.
+		// WordPress's own jQuery, without jquery-migrate. WordPress registers
+		// jquery-core for the head; move it to the footer, or this footer
+		// script would pull it into the head as a render-blocking script.
+		wp_script_add_data( 'jquery-core', 'group', 1 );
 		wp_enqueue_script(
 			'kp-bootstrap',
 			$uri . '/assets/vendor/bootstrap/bootstrap.bundle.min.js',
@@ -256,13 +259,16 @@
 	add_action( 'wp_enqueue_scripts', 'kp_enqueue_vendor_assets', 1 );
 
 	/**
-	 * Preload the body font (Raleway 300, latin) so text renders in it sooner.
+	 * Preload both Raleway weights (latin) so text renders in them sooner.
+	 * The size-matched fallback in kp-fonts.css covers the rest.
 	 */
 	function kp_preload_font() {
-		printf(
-			'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
-			esc_url( get_stylesheet_directory_uri() . '/assets/vendor/raleway/raleway-latin-300-normal.woff2' )
-		);
+		foreach ( array( 300, 600 ) as $weight ) {
+			printf(
+				'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+				esc_url( get_stylesheet_directory_uri() . '/assets/vendor/raleway/raleway-latin-' . $weight . '-normal.woff2' )
+			);
+		}
 	}
 	add_action( 'wp_head', 'kp_preload_font', 1 );
 
