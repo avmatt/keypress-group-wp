@@ -14,7 +14,7 @@
 						</div>
 					</div>
 					<div class="kp-footer__contact">
-						<h2 class="kp-footer__h"><?php esc_html_e( 'Contact', 'keypress' ); ?></h2>
+						<h2 class="sr-only"><?php esc_html_e( 'Contact', 'keypress' ); ?></h2>
 						<?php echo wp_kses_post( (string) kp_footer_field( 'footer_center' ) ); ?>
 						<a href="https://www.linkedin.com/company/keypressgroup" target="_blank" rel="noopener" class="kp-footer__social"><span class="fab fa-linkedin" aria-hidden="true"></span> LinkedIn<span class="sr-only"> <?php esc_html_e( '(opens in a new tab)', 'keypress' ); ?></span></a>
 					</div>
