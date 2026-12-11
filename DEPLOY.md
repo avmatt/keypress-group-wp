@@ -45,15 +45,14 @@ example if the menu was edited on production and the migration warns:
      Microsoft SQL Development, Microsoft Development & Consulting
 6. Save Menu.
 
-**Content to enter by hand:** none required. Optional, on the Services menu
+**Content to enter by hand:** none required. (Since spec 08 the shelf shows
+the results-first case study card; the old "Outcome line" field is gone.)
+Optional, on the Services menu
 item in Appearance > Menus (field group "Services menu: featured case
 study", in `acf-json/`; sync it if ACF shows "Sync available"):
 
 - Featured case study. Default: In-place Modernization (Strangler Fig) of
   Mission Critical Legacy Software.
-- Outcome line. Default: the case study's excerpt. For the default case study
-  with no excerpt: "Replaced one module at a time while the business kept
-  running." The client should confirm that wording.
 - Label above the title ("Case study") and link text ("Read the case study").
 
 **Pending client decision:** add Customizable ERP (`/erp/`) under Build new.
@@ -298,3 +297,55 @@ cookie, and emailed.
 
 **Also:** purge the page cache and any CDN or host cache after deploying
 (the header link changed on every page).
+
+## Spec 08: Results-first case study cards
+
+**Command**
+
+```sh
+wp kp migrate 08 --dry-run
+wp kp migrate 08
+```
+
+What it does:
+
+- Creates the technologies (Case Studies > Technologies): Power BI, MS
+  Access, Dynamics 365, HubSpot, Azure, SQL Server, .NET. Existing ones are
+  kept.
+- Case studies with **no** technology yet get up to three, taken from tags
+  already on them (`MS-SQL`/`SQL` -> SQL Server, `C#.Net`/`VB.Net` -> .NET,
+  `Azure*` -> Azure, `Power BI`, `MS Access*`/`AccessToAzure` -> MS Access)
+  or "HubSpot" in the title. Case studies that already have technologies are
+  never touched. Editors should check them.
+- Flushes rewrite rules (new archives at `/case-studies/technology/<slug>/`)
+  and W3 Total Cache.
+- Prints the published case studies that still miss a result number, label,
+  card headline or industry. It never fills in figures.
+
+The rest is theme code: `inc/case-studies.php`,
+`template-parts/case-study-card.php`, `template-parts/case-study-results.php`,
+`taxonomy-kp_technology.php`, `assets/css/kp-case-studies.css`. Every Getwid
+"Custom Post Type" block listing case studies (home, `/case-studies/`,
+service pages) is drawn with the new card at render time, using the block's
+own settings (count, order, category/tag filter); page content is not
+changed. The home page's first card is the wide featured card. Lists with
+Getwid pagination turned on are left as they were (none today).
+
+**Content to enter by hand (client supplies, editor enters):** on each case
+study, box "Case study card and results" (field group in `acf-json/`; sync
+it if ACF shows "Sync available"):
+
+- **Result number** (e.g. `40%`, `3x`, `$120K`, `2 wks`) and **Result
+  label** (e.g. "faster order processing"). Real figures only. Without a
+  number the card shows technologies and headline, no number.
+- **Card headline**, 70 characters max. Empty = the full title.
+- **Industry**, e.g. Distribution.
+- **Technologies**, up to 3 (pre-filled by the migration).
+- Optional **client quote** + attribution, shown on the featured home card.
+
+The migration's output lists what is still missing per case study.
+
+**Also:** purge the page cache and any CDN or host cache after deploying
+(the Services shelf in every page's header changed). If
+`/case-studies/technology/power-bi/` gives a 404, re-save Settings >
+Permalinks.

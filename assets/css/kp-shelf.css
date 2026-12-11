@@ -62,31 +62,7 @@ a.kp-shelf__heading:hover { color: var(--kp-navy, #002649); }
 .kp-shelf__link:focus { color: var(--kp-navy, #002649); text-decoration: underline; text-underline-offset: 3px; }
 .kp-shelf__link[aria-current="page"] { font-weight: 600; }
 
-.kp-shelf__card {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 18px 20px;
-    border-radius: 10px;
-    background-color: var(--kp-shelf-tint);
-    color: var(--kp-shelf-text);
-    font-size: 15px;
-    line-height: 1.45;
-    text-decoration: none;
-    transition: background-color .2s ease;
-}
-.kp-shelf__card:hover,
-.kp-shelf__card:focus { background-color: #e2ecf7; color: var(--kp-shelf-text); text-decoration: none; }
-.kp-shelf__eyebrow {
-    color: var(--kp-shelf-heading);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-}
-.kp-shelf__card-title { color: var(--kp-navy, #002649); font-size: 17px; font-weight: 600; line-height: 1.3; }
-.kp-shelf__card:hover .kp-shelf__card-title { text-decoration: underline; text-underline-offset: 3px; }
-.kp-shelf__card-more { color: var(--kp-navy, #002649); font-size: 14px; font-weight: 600; }
+/* The featured case study is the spec 08 card: .kp-cs-card--shelf in kp-case-studies.css. */
 
 /* --- Desktop: the shelf --- */
 @media (min-width: 992px) {
@@ -163,7 +139,6 @@ a.kp-shelf__heading:hover { color: var(--kp-navy, #002649); }
 @media (min-width: 992px) and (max-width: 1199.98px) {
     .kp-shelf__inner { gap: 20px; padding: 24px 20px 28px; }
     .kp-shelf__link { font-size: 15px; }
-    .kp-shelf__card { padding: 16px; }
 }
 
 /* --- Mobile: an accordion in the collapsed menu --- */
@@ -184,7 +159,6 @@ a.kp-shelf__heading:hover { color: var(--kp-navy, #002649); }
     .kp-shelf__inner { padding: 0 0 12px 1rem; }
     .kp-shelf__col + .kp-shelf__col { margin-top: 16px; }
     .kp-shelf__link { padding: .45rem 0; overflow-wrap: anywhere; }
-    .kp-shelf__card { padding: 16px; }
 }
 
 /* --- Without JavaScript --- */
@@ -205,6 +179,5 @@ a.kp-shelf__heading:hover { color: var(--kp-navy, #002649); }
     .kp-mega--open .kp-shelf,
     .kp-shelf__col,
     .kp-mega--open .kp-shelf__col,
-    .kp-mega__caret,
-    .kp-shelf__card { transition: none; }
+    .kp-mega__caret { transition: none; }
 }

@@ -1,0 +1,252 @@
+/*
+ * Spec 08: results-first case study cards, technology chips, results strip.
+ *
+ * Markup: template-parts/case-study-card.php, template-parts/case-study-results.php,
+ * kp_case_study_list() / kp_case_study_chips() in inc/case-studies.php.
+ *
+ * Contrast on white: navy 15.6:1, --kp-cs-muted 7.4:1, the blue number 3.2:1
+ * (allowed: 26px+ bold is large text).
+ */
+
+:root {
+    --kp-cs-muted: #44566b;
+    --kp-cs-line: #d6dfea;
+    --kp-cs-tint: #eef4fb;
+    --kp-cs-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --kp-cs-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* --- Lists --- */
+.kp-cs-list { margin: 24px 0; }
+
+.kp-cs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.kp-cs-grid__item { display: flex; min-width: 0; }
+@media (min-width: 576px) {
+    .kp-cs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 992px) {
+    .kp-cs-grid { grid-template-columns: repeat(var(--kp-cs-cols, 3), minmax(0, 1fr)); }
+}
+.kp-cs-grid__item--featured { grid-column: 1 / -1; }
+
+/* --- Card --- */
+.kp-cs-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--kp-cs-line);
+    border-radius: 12px;
+    background-color: #fff;
+    color: var(--kp-navy);
+    font-size: 16px;
+    line-height: 1.45;
+    text-decoration: none;
+    transition: box-shadow .25s ease, border-color .25s ease, transform .35s var(--kp-cs-ease);
+}
+.kp-cs-card:hover,
+.kp-cs-card:focus {
+    color: var(--kp-navy);
+    text-decoration: none;
+}
+.kp-cs-card:hover {
+    border-color: var(--kp-blue);
+    box-shadow: 0 14px 30px -18px rgba(0, 38, 73, .45);
+    transform: translateY(-2px);
+}
+.kp-cs-card:focus { outline: 0; }
+.kp-cs-card:focus-visible {
+    outline: 3px solid var(--kp-blue);
+    outline-offset: 3px;
+}
+/* Browsers without :focus-visible still get a ring. */
+@supports not selector(:focus-visible) {
+    .kp-cs-card:focus { outline: 3px solid var(--kp-blue); outline-offset: 3px; }
+}
+
+.kp-cs-card__media {
+    position: relative;
+    flex: none;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--kp-cs-tint), var(--kp-cs-line));
+}
+.kp-cs-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .6s var(--kp-cs-ease);
+}
+.kp-cs-card:hover .kp-cs-card__img { transform: scale(1.03); }
+
+.kp-cs-card__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 18px 20px 22px;
+}
+
+.kp-cs-card__eyebrow {
+    color: var(--kp-cs-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.kp-cs-card__result { display: flex; flex-direction: column; gap: 4px; }
+.kp-cs-card__number {
+    color: var(--kp-blue);
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.01em;
+}
+.kp-cs-card__label { color: var(--kp-cs-muted); font-size: 15px; }
+
+.kp-cs-card__title {
+    display: block;
+    margin: 0;
+    color: var(--kp-navy);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+.kp-cs-card:hover .kp-cs-card__title { text-decoration: underline; text-underline-offset: 3px; }
+
+.kp-cs-card__more {
+    margin-top: auto;
+    padding-top: 4px;
+    color: var(--kp-navy);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* --- Chips (technology tags) --- */
+.kp-cs-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.kp-cs-tags__tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border: 1px solid var(--kp-cs-line);
+    border-radius: 5px;
+    color: var(--kp-cs-muted);
+    font-family: var(--kp-cs-mono);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+.kp-cs-tags__tag--industry { border-color: transparent; background-color: var(--kp-cs-tint); color: var(--kp-navy); }
+a.kp-cs-tags__tag:hover,
+a.kp-cs-tags__tag:focus { border-color: var(--kp-blue); color: var(--kp-navy); text-decoration: none; }
+a.kp-cs-tags__tag:focus-visible { outline: 3px solid var(--kp-blue); outline-offset: 2px; }
+
+/* --- Featured card (home page, first case study) --- */
+.kp-cs-card--featured .kp-cs-card__title { font-size: 22px; }
+.kp-cs-card--featured .kp-cs-card__number { font-size: 52px; }
+.kp-cs-card__quote {
+    margin-top: 4px;
+    padding-left: 14px;
+    border-left: 3px solid var(--kp-blue);
+    color: var(--kp-cs-muted);
+    font-size: 16px;
+}
+.kp-cs-card__quote-text { display: block; font-style: italic; }
+.kp-cs-card__quote-by { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; }
+@media (min-width: 768px) {
+    .kp-cs-card--featured { flex-direction: row; }
+    .kp-cs-card--featured .kp-cs-card__media { flex: 0 0 50%; aspect-ratio: auto; min-height: 300px; }
+    .kp-cs-card--featured .kp-cs-card__img { position: absolute; inset: 0; }
+    .kp-cs-card--featured .kp-cs-card__body { justify-content: center; gap: 12px; padding: 32px; }
+}
+
+/* --- Services shelf (spec 02) --- */
+.kp-cs-card--shelf { background-color: var(--kp-cs-tint); border-color: transparent; font-size: 15px; }
+.kp-cs-card--shelf:hover { border-color: var(--kp-blue); box-shadow: none; transform: none; }
+.kp-cs-card--shelf .kp-cs-card__body { gap: 8px; padding: 14px 16px 16px; }
+.kp-cs-card--shelf .kp-cs-card__number { font-size: 32px; }
+.kp-cs-card--shelf .kp-cs-card__title { font-size: 16px; }
+.kp-cs-card--shelf .kp-cs-tags__tag { background-color: #fff; }
+/* The menu panel is short: a wider, flatter image there. */
+.kp-cs-card--shelf .kp-cs-card__media { aspect-ratio: 2 / 1; }
+@media (max-width: 991.98px) {
+    .kp-cs-card--shelf { max-width: 420px; }
+}
+
+/* --- Filter chips on /case-studies/ and technology archives --- */
+.kp-cs-chips { margin: 0 0 24px; }
+.kp-cs-chips__list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.kp-cs-chips__chip {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid var(--kp-cs-line);
+    border-radius: 999px;
+    background-color: #fff;
+    color: var(--kp-navy);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.kp-cs-chips__chip:hover,
+.kp-cs-chips__chip:focus { border-color: var(--kp-blue); color: var(--kp-navy); text-decoration: none; }
+.kp-cs-chips__chip:focus-visible { outline: 3px solid var(--kp-blue); outline-offset: 2px; }
+.kp-cs-chips__chip[aria-current="page"] { border-color: var(--kp-navy); background-color: var(--kp-navy); color: #fff; }
+
+/* --- Results strip (single case study) --- */
+.kp-cs-results {
+    margin: 32px 0;
+    padding: 20px 24px;
+    border: 1px solid var(--kp-cs-line);
+    border-radius: 12px;
+    background-color: var(--kp-cs-tint);
+    color: var(--kp-navy);
+    font-size: 16px;
+}
+.kp-cs-results__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 40px;
+    margin: 0;
+}
+.kp-cs-results__item { min-width: 0; }
+.kp-cs-results__term {
+    margin-bottom: 4px;
+    color: var(--kp-cs-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+.kp-cs-results__value { margin: 0; font-weight: 600; }
+.kp-cs-results__item--result .kp-cs-results__value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.kp-cs-results__number { color: #2d6fb5; font-size: 36px; line-height: 1; } /* the brand blue, darkened: 4.6:1 on the tint */
+.kp-cs-results__label { color: var(--kp-cs-muted); font-weight: 300; }
+.kp-cs-results .kp-cs-tags__tag { background-color: #fff; }
+
+/* --- Technology archive --- */
+.kp-cs-archive { padding-top: 48px; padding-bottom: 64px; }
+.kp-cs-archive__title { margin: 0 0 8px; font-size: 2.4rem; }
+.kp-cs-archive__intro { margin-bottom: 24px; color: var(--kp-cs-muted); font-size: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .kp-cs-card,
+    .kp-cs-card__img { transition: none; }
+    .kp-cs-card:hover { transform: none; }
+    .kp-cs-card:hover .kp-cs-card__img { transform: none; }
+}
