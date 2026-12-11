@@ -57,6 +57,8 @@ $kp_anchor = ! empty( $block['anchor'] ) ? $block['anchor'] : '';
 				<p class="kp-hero__sub"><?php echo esc_html( $kp_hero['sub'] ); ?></p>
 			<?php endif; ?>
 
+			<?php // Buttons and result line share one width: the result matches the buttons. ?>
+			<div class="kp-hero__actions">
 			<?php if ( $kp_hero['primary'] || $kp_hero['secondary'] ) : ?>
 				<div class="kp-hero__ctas">
 					<?php foreach ( array( 'primary', 'secondary' ) as $kp_which ) : ?>
@@ -80,9 +82,11 @@ $kp_anchor = ! empty( $block['anchor'] ) ? $block['anchor'] : '';
 			<?php if ( $kp_hero['result'] ) : ?>
 				<a class="kp-hero__result" href="<?php echo esc_url( $kp_hero['result']['url'] ); ?>">
 					<b><?php echo esc_html( $kp_hero['result']['number'] ); ?></b>
-					<span><?php echo esc_html( $kp_hero['result']['label'] ); ?><span class="sr-only">. <?php esc_html_e( 'Case study:', 'keypress' ); ?> <?php echo esc_html( $kp_hero['result']['headline'] ); ?></span></span>
+					<span class="kp-hero__result-label"><?php echo esc_html( $kp_hero['result']['label'] ); ?><span class="sr-only">. <?php esc_html_e( 'Case study:', 'keypress' ); ?> <?php echo esc_html( $kp_hero['result']['headline'] ); ?></span></span>
+					<span class="kp-hero__result-arrow" aria-hidden="true">&rarr;</span>
 				</a>
 			<?php endif; ?>
+			</div>
 		</div>
 
 		<?php if ( 'quiz' === $kp_card && function_exists( 'kp_quiz_enqueue' ) ) : ?>

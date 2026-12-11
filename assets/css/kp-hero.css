@@ -101,23 +101,31 @@
     line-height: 1.55;
 }
 
+.kp-hero__actions {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 30px;
+}
+
 .kp-hero__ctas {
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
-    margin-top: 30px;
 }
 
-/* One case study result under the buttons. */
+/* One case study result under the buttons. width: 0 + min-width: 100% makes
+   it exactly as wide as the buttons, never wider: a long label wraps. */
 .kp-hero__result {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 10px;
-    margin-top: 26px;
-    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 0;
+    min-width: 100%;
+    padding: 14px 18px;
     border: 1px solid var(--kp-line, #d6e1ee);
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.88);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.9);
     color: var(--kp-hero-ink);
     font-size: 15px;
     line-height: 1.35;
@@ -126,16 +134,28 @@
 
 .kp-hero__result b {
     flex: none;
+    padding-right: 14px;
+    border-right: 1px solid var(--kp-line, #d6e1ee);
     color: var(--kp-action, #1f5fbf);
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 600;
     line-height: 1;
 }
 
-.kp-hero__result > span::after {
-    content: " \2192";
+.kp-hero__result-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.kp-hero__result-arrow {
+    flex: none;
     color: var(--kp-action, #1f5fbf);
     font-weight: 600;
+    transition: transform 0.2s;
+}
+
+.kp-hero__result:hover .kp-hero__result-arrow {
+    transform: translateX(3px);
 }
 
 .kp-hero__result:hover {
@@ -271,6 +291,10 @@
 }
 
 @media (max-width: 575.98px) {
+    .kp-hero__actions {
+        display: flex;
+    }
+
     .kp-hero__ctas {
         flex-direction: column;
     }
@@ -278,14 +302,15 @@
     .kp-hero__ctas .kp-btn {
         width: 100%;
     }
-
-    .kp-hero__result {
-        display: flex;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .kp-hcard__opts a {
+    .kp-hcard__opts a,
+    .kp-hero__result-arrow {
         transition: none;
+    }
+
+    .kp-hero__result:hover .kp-hero__result-arrow {
+        transform: none;
     }
 }
