@@ -19,7 +19,8 @@ function kp_header_defaults() {
 
 	return array(
 		'cta_label'    => 'Discuss Your Project',
-		'cta_url'      => $contact ? get_permalink( $contact ) : home_url( '/contact/' ),
+		// The guided project form on the Contact page (spec 07).
+		'cta_url'      => ( $contact ? get_permalink( $contact ) : home_url( '/contact/' ) ) . '#start',
 		'remote_label' => 'Remote support',
 		'remote_url'   => 'https://keypress.screenconnect.com/',
 	);

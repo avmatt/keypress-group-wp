@@ -18,7 +18,7 @@
             "label": "Button link",
             "name": "kp_header_cta_url",
             "type": "url",
-            "instructions": "Where the main button goes. Leave empty to use the Contact page.",
+            "instructions": "Where the main button goes. Leave empty to use the project form on the Contact page (/contact/#start).",
             "required": 0,
             "default_value": "",
             "placeholder": "https://keypressgroup.com/contact/"
