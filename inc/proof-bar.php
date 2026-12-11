@@ -7,6 +7,10 @@
  *
  *     get_template_part( 'template-parts/proof-bar' );
  *
+ * Editors can also add it to any page as the "Proof bar" block
+ * (acf/kp-proof-bar). It has no settings of its own: it always shows the
+ * Site proof items, so the figures stay the same everywhere.
+ *
  * @package keypress
  */
 
@@ -192,6 +196,81 @@ function kp_proof_bar_options_page() {
 add_action( 'acf/init', 'kp_proof_bar_options_page' );
 
 /**
+ * Proof bar block: lets editors place the bar on any page. No fields; it
+ * renders the same template part as the home page. Once per page.
+ */
+function kp_proof_bar_register_block() {
+	if ( ! function_exists( 'acf_register_block_type' ) ) {
+		return;
+	}
+
+	acf_register_block_type(
+		array(
+			'name'            => 'kp-proof-bar',
+			'title'           => 'Proof bar',
+			'description'     => 'The Site proof facts (icons, count-up numbers) as a full-width band. Edit the facts under Site proof.',
+			'render_callback' => 'kp_proof_bar_block_render',
+			'category'        => 'design',
+			'icon'            => 'awards',
+			'keywords'        => array( 'proof', 'stats', 'facts', 'numbers' ),
+			'mode'            => 'preview',
+			'enqueue_assets'  => 'kp_proof_bar_block_editor_assets',
+			'supports'        => array(
+				'align'    => false,
+				'mode'     => false,
+				'multiple' => false,
+				'jsx'      => false,
+			),
+		)
+	);
+}
+add_action( 'acf/init', 'kp_proof_bar_register_block' );
+
+/**
+ * Render the Proof bar block.
+ *
+ * @param array  $block      Block settings.
+ * @param string $content    Unused.
+ * @param bool   $is_preview True in the editor.
+ */
+function kp_proof_bar_block_render( $block, $content = '', $is_preview = false ) {
+	get_template_part( 'template-parts/proof-bar' );
+
+	if ( $is_preview ) {
+		printf(
+			'<p class="kp-proof__edit-note">%s</p>',
+			esc_html__( 'Edit these facts under Site proof in the admin menu.', 'keypress' )
+		);
+	}
+}
+
+/**
+ * Editor only: the bar's stylesheet, so the block preview looks like the
+ * site. On the front end kp_proof_bar_register_assets() loads it in <head>.
+ */
+function kp_proof_bar_block_editor_assets() {
+	if ( ! is_admin() ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'kp-proof-bar-editor',
+		get_stylesheet_directory_uri() . '/assets/css/kp-proof-bar.css',
+		array(),
+		kp_asset_version( 'assets/css/kp-proof-bar.css' )
+	);
+}
+
+/**
+ * Does the page being viewed contain the Proof bar block?
+ *
+ * @return bool
+ */
+function kp_proof_bar_page_has_block() {
+	return is_singular() && has_block( 'acf/kp-proof-bar', get_queried_object_id() );
+}
+
+/**
  * Register the stylesheet and the generic count-up script; enqueue them on
  * the home page. Other templates that include the proof bar (or use
  * data-kp-count-to) can enqueue 'kp-proof-bar' / 'kp-countup' themselves,
@@ -212,7 +291,7 @@ function kp_proof_bar_register_assets() {
 		)
 	);
 
-	if ( apply_filters( 'kp_proof_bar_enqueue', is_front_page() ) ) {
+	if ( apply_filters( 'kp_proof_bar_enqueue', is_front_page() || kp_proof_bar_page_has_block() ) ) {
 		wp_enqueue_style( 'kp-proof-bar' );
 		wp_enqueue_script( 'kp-countup' );
 	}
@@ -222,7 +301,8 @@ add_action( 'wp_enqueue_scripts', 'kp_proof_bar_register_assets', 20 );
 /**
  * Put the proof bar right after the hero: the first top-level Cover block of
  * the home page. The hero is block content in the database, so this is done
- * at render time rather than by editing the page.
+ * at render time rather than by editing the page. Skipped when someone has
+ * also added the Proof bar block to the home page, so it never shows twice.
  *
  * @param string $block_content Rendered block.
  * @param array  $block         Parsed block.
@@ -236,6 +316,10 @@ function kp_proof_bar_after_hero( $block_content, $block ) {
 	}
 
 	$done = true;
+
+	if ( kp_proof_bar_page_has_block() ) {
+		return $block_content;
+	}
 
 	ob_start();
 	get_template_part( 'template-parts/proof-bar' );
