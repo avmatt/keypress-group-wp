@@ -155,6 +155,13 @@
 	}
 
 	function start() {
+		// Play only while the inline guard still hides the logo. If its fail-safe has
+		// already shown the finished logo (slow page, script delayed by an optimizer)
+		// or the guard never ran, keep the static logo: blanking it now would flash.
+		// The session flag is already set, so later pages stay static too.
+		if (!document.documentElement.classList.contains('kp-logo-pending')) {
+			return;
+		}
 		render(0); // reset as early as possible: frame 0 is blank, then the strip unrolls
 		unhide();
 		window.setTimeout(play, DELAY);

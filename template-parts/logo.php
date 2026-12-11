@@ -10,8 +10,12 @@
  * The inline script runs before the SVG is parsed. When the animation is
  * going to play (same checks as kp-logo.js), it adds `kp-logo-pending` to
  * <html>, which hides the logo's drawing until kp-logo.js has rendered frame 0
- * (which is blank anyway), so the finished logo never flashes first. Fail-safe:
- * the class is removed on window load or after 4s if kp-logo.js never runs.
+ * (which is blank anyway), so the finished logo never flashes first.
+ * Fail-safe: the class is removed on window load or after 1.5s. kp-logo.js
+ * plays only while the class is still there, so a slow page or a late script
+ * gets the static logo without the animation, never finished-blank-animate.
+ * The data-* attributes keep JS optimizers (Rocket Loader, W3TC, LiteSpeed,
+ * WP Rocket) from deferring or rewriting the guard.
  *
  * @package keypress
  */
@@ -20,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<script>(function(d){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('kp-logo-played'))return;}catch(e){return;}var r=d.documentElement,u=function(){r.classList.remove('kp-logo-pending');};r.classList.add('kp-logo-pending');setTimeout(u,4000);addEventListener('load',u);})(document);</script>
+<script data-cfasync="false" data-no-optimize="1" data-no-defer="1" data-no-minify="1">(function(d){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('kp-logo-played'))return;}catch(e){return;}var r=d.documentElement,u=function(){r.classList.remove('kp-logo-pending');};r.classList.add('kp-logo-pending');setTimeout(u,1500);addEventListener('load',u);})(document);</script>
 <svg id="kp-logo" class="kp-logo" viewBox="24 15 599 72" role="img" aria-label="<?php esc_attr_e( 'Keypress Software Development Group', 'keypress' ); ?>" focusable="false">
 	<defs>
 		<linearGradient id="kp-logo-back" gradientUnits="userSpaceOnUse" x1="28" y1="52" x2="60" y2="14">
