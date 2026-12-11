@@ -61,6 +61,18 @@
     padding: 56px 32px;
 }
 
+/* The quiz card grows on its result screen (about 450px to 940px). Top
+   alignment keeps the headline still instead of re-centring it. */
+@media (min-width: 992px) {
+    .kp-hero--card-quiz .kp-hero__inner {
+        align-items: start;
+    }
+
+    .kp-hero--card-quiz .kp-hero__main {
+        padding-top: 36px;
+    }
+}
+
 .kp-hero--card-none .kp-hero__inner {
     grid-template-columns: minmax(0, 1fr);
     min-height: 420px;

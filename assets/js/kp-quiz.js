@@ -241,7 +241,10 @@
 					b.type = 'button';
 					b.className = 'kp-quiz__opt';
 					b.setAttribute('aria-pressed', answers[i] === k ? 'true' : 'false');
-					b.setAttribute('aria-keyshortcuts', key);
+					// Instant mode: letter keys only work once the quiz has begun.
+					if (!instant || begun) {
+						b.setAttribute('aria-keyshortcuts', key);
+					}
 					var label = document.createElement('span');
 					label.textContent = a.label;
 					var kbd = document.createElement('kbd');
@@ -266,6 +269,7 @@
 			answers = [];
 			locked = false;
 			begun = false;
+			root.classList.remove('is-begun');
 			ask(true);
 		}
 
@@ -276,6 +280,7 @@
 			locked = true;
 			if (instant && !begun) {
 				begun = true;
+				root.classList.add('is-begun');
 				push({ event: 'kp_quiz_start', entry: entry });
 				token().catch(function () { /* Retried when sending. */ });
 			}
@@ -521,6 +526,7 @@
 		function start(opts) {
 			reset();
 			begun = true;
+			root.classList.add('is-begun');
 			if (opts.entry && ENTRIES.indexOf(opts.entry) > -1) {
 				entry = opts.entry;
 			}
