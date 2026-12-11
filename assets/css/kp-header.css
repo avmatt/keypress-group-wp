@@ -1,0 +1,243 @@
+/*
+ * Spec 04: floating island header.
+ *
+ * The header is fixed; the body reserves its full at-top height, so nothing
+ * on the page moves when the state changes. Only the inner bar animates.
+ * `kp-header--floating` is toggled by assets/js/kp-header.js.
+ */
+
+:root {
+    --kp-ease-out: cubic-bezier(.2, .8, .2, 1);
+    --kp-header-line: #dde3ea;
+    --kp-header-ink: var(--kp-navy, #002649);
+    --kp-header-muted: #4a5663; /* 7.6:1 on white */
+
+    --kp-logo-w: 220px;  /* logo is 634x100 */
+    --kp-row-h: 42px;    /* content row inside the bar */
+    --kp-bar-py: 8px;
+    --kp-header-h: calc(var(--kp-row-h) + 2 * var(--kp-bar-py) + 2px); /* + 1px border top and bottom */
+}
+@media (min-width: 576px) {
+    :root { --kp-logo-w: 260px; }
+}
+@media (min-width: 992px) {
+    :root { --kp-logo-w: 280px; --kp-row-h: 44px; }
+}
+@media (min-width: 1200px) {
+    :root { --kp-logo-w: 317px; --kp-row-h: 50px; }
+}
+
+body { padding-top: var(--kp-header-h); }
+
+/* Sentinel: once it leaves the viewport (scrollY > 24px) the header floats. */
+.kp-header-sentinel {
+    position: absolute;
+    top: 24px;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+/* --- Wrapper: fixed, transparent, full width --- */
+.kp-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    pointer-events: none;
+    transition: top .45s var(--kp-ease-out);
+}
+body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
+@media (max-width: 600px) {
+    /* The admin bar scrolls away at this width. */
+    body.admin-bar .kp-header--floating { top: 0; }
+}
+
+/* --- The bar --- */
+.kp-header__bar.navbar {
+    display: block;
+    pointer-events: auto;
+    margin: 0;
+    padding: var(--kp-bar-py) 0;
+    background-color: #fff;
+    border: 1px solid transparent;
+    border-bottom-color: var(--kp-header-line);
+    border-radius: 0;
+    box-shadow: 0 0 0 rgba(0, 38, 73, 0);
+    font-size: 15px;
+    transition:
+        margin .45s var(--kp-ease-out),
+        padding .45s var(--kp-ease-out),
+        border-radius .45s var(--kp-ease-out),
+        border-color .45s var(--kp-ease-out),
+        box-shadow .45s var(--kp-ease-out),
+        background-color .45s var(--kp-ease-out);
+}
+
+.kp-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    min-height: var(--kp-row-h);
+    margin: 0 auto;
+    padding: 0 16px;
+    transition: min-height .45s var(--kp-ease-out);
+}
+
+/* --- Floating island --- */
+.kp-header--floating .kp-header__bar.navbar {
+    margin: 10px max(12px, calc((100% - 1200px) / 2)) 0;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-color: var(--kp-header-line);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px -12px rgba(0, 38, 73, .28), 0 2px 6px rgba(0, 38, 73, .06);
+    background-color: rgba(255, 255, 255, .86);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .kp-header--floating .kp-header__bar.navbar { background-color: #fff; }
+}
+.kp-header--floating .kp-header__inner { min-height: calc(var(--kp-row-h) * .85); padding: 0 12px; }
+.kp-header--floating .kp-header__logo { width: calc(var(--kp-logo-w) * .85); }
+.kp-header--floating .kp-header__remote,
+.kp-header--floating .kp-nav-secondary { display: none; }
+
+/* --- Logo (spec 01 will replace the PNG with the inline SVG) --- */
+.kp-header__brand { display: block; margin-right: auto; line-height: 0; }
+.kp-header__logo {
+    display: block;
+    width: var(--kp-logo-w);
+    aspect-ratio: 634 / 100;
+    background: url('../images/logo-keypress-sdg-dark.png') no-repeat left center;
+    background-size: contain;
+    overflow: hidden;
+    color: transparent;
+    font-size: 0;
+    transition: width .45s var(--kp-ease-out);
+}
+
+/* --- Menu --- */
+.kp-header__nav .nav-link {
+    padding: .5rem .7rem;
+    color: var(--kp-header-ink);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+}
+.kp-header__bar.navbar-light .kp-header__nav .nav-link,
+.kp-header__bar.navbar-light .kp-header__nav .nav-link:hover,
+.kp-header__bar.navbar-light .kp-header__nav .nav-link:focus,
+.kp-header__bar.navbar-light .kp-header__nav .active > .nav-link,
+.kp-header__bar.navbar-light .kp-header__nav .nav-link[aria-current="page"] { color: var(--kp-header-ink); }
+.kp-header__nav .nav-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.kp-header__nav .active > .nav-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.kp-header__nav .dropdown-toggle::after { display: none; }
+.kp-header__nav .dropdown-menu { font-size: 16px; border-color: var(--kp-header-line); border-radius: 10px; box-shadow: 0 12px 30px -12px rgba(0, 38, 73, .25); }
+.kp-header__nav .dropdown-item { color: var(--kp-header-ink); padding: .4rem 1.25rem; }
+.kp-header__nav .dropdown-item.active,
+.kp-header__nav .dropdown-item:active { background-color: var(--kp-navy, #002649); color: #fff; }
+
+/* --- Actions --- */
+.kp-header__actions { display: flex; align-items: center; gap: 16px; }
+.kp-header__remote {
+    font-size: 14px;
+    color: var(--kp-header-muted);
+    white-space: nowrap;
+}
+.kp-header__remote:hover { color: var(--kp-header-ink); }
+.kp-header__cta.btn {
+    display: none;
+    padding: .5rem 1rem;
+    border: 0;
+    border-radius: 8px;
+    background-color: var(--kp-navy, #002649);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+.kp-header__cta.btn:hover,
+.kp-header__cta.btn:focus { background-color: #0b3d6e; color: #fff; }
+/* Phones: the button and remote support live in the collapsed menu. */
+.kp-header__nav--extra .nav-link { text-transform: none; letter-spacing: 0; }
+.kp-header__bar.navbar-light .kp-header__nav--extra .nav-link { color: var(--kp-header-muted); font-size: 14px; font-weight: 400; }
+.kp-header__bar.navbar-light .kp-header__nav--extra .kp-header__menu-cta {
+    display: block;
+    margin: 8px 0 4px;
+    padding: .6rem 1rem;
+    border-radius: 8px;
+    background-color: var(--kp-navy, #002649);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+/* --- Focus --- */
+.kp-header a:focus,
+.kp-header button:focus { outline: none; }
+.kp-header a:focus-visible,
+.kp-header button:focus-visible,
+.kp-header .btn:focus-visible {
+    outline: 2px solid var(--kp-blue, #4d93d8);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* --- Layout per breakpoint --- */
+@media (min-width: 576px) {
+    .kp-header__cta.btn { display: inline-block; }
+}
+
+/* Collapsed: logo, actions, toggle on one row; the menu drops below. */
+@media (max-width: 991.98px) {
+    .kp-header__brand { order: 0; }
+    .kp-header__actions { order: 1; margin-left: auto; }
+    .kp-header__toggler { order: 2; margin-left: 12px; padding: .25rem .5rem; border-color: var(--kp-header-line); }
+    .kp-header__menu { order: 3; flex-basis: 100%; }
+    .kp-header__menu.show { max-height: calc(100vh - var(--kp-header-h) - 20px); overflow-y: auto; }
+    .kp-header__remote { display: none; }
+    .kp-header__nav .nav-link { padding: .6rem 0; }
+    .kp-header__nav:first-child { margin-top: 8px; border-top: 1px solid var(--kp-header-line); }
+    .kp-header__nav .dropdown-menu { border: 0; box-shadow: none; padding-top: 0; }
+    .kp-header__nav .dropdown-item { padding-left: 1rem; white-space: normal; }
+}
+
+/* Expanded: logo, menu, actions. */
+@media (min-width: 992px) {
+    .kp-header__menu { justify-content: flex-end; margin-right: 12px; }
+    .kp-header__nav { flex-wrap: nowrap; }
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .kp-header__nav .nav-link { padding: .5rem .5rem; letter-spacing: 1px; font-size: 14px; }
+    .kp-header__actions { gap: 12px; }
+    .kp-header__remote { font-size: 13px; }
+}
+
+/* --- Without JavaScript: a plain header in the page flow --- */
+body:not(.js-enabled) { padding-top: 0; }
+body:not(.js-enabled) .kp-header { position: relative; top: auto; }
+body:not(.js-enabled) .kp-header__toggler { display: none; }
+body:not(.js-enabled) .kp-header__menu { display: block; }
+@media (min-width: 992px) {
+    body:not(.js-enabled) .kp-header__menu { display: flex !important; }
+}
+body:not(.js-enabled) .kp-header__nav .dropdown:hover > .dropdown-menu,
+body:not(.js-enabled) .kp-header__nav .dropdown:focus-within > .dropdown-menu { display: block; }
+
+/* --- Reduced motion: switch states instantly --- */
+@media (prefers-reduced-motion: reduce) {
+    .kp-header,
+    .kp-header__bar.navbar,
+    .kp-header__inner,
+    .kp-header__logo { transition: none; }
+}

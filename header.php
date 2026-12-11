@@ -18,12 +18,11 @@
     	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     	<meta http-equiv="x-ua-compatible" content="ie=edge">
         
-		<link rel="icon" type="image/png" href="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/icon-keypress-lightblue.png">
+		<link rel="icon" type="image/png" href="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/icon-keypress-lightblue.png' ); ?>">
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:300,600">
 		<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.1.1/css/all.css">
-		<link rel="stylesheet" type="text/css" href="<?php echo get_stylesheet_directory_uri(); ?>/assets/css/ss-glyphish-outlined.css">
-		<link rel="stylesheet" type="text/css" href="<?php echo get_stylesheet_directory_uri(); ?>/style.css">
+		<link rel="stylesheet" type="text/css" href="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/css/ss-glyphish-outlined.css' ); ?>">
 
 		<?php wp_head(); ?>
 	</head>
@@ -35,43 +34,43 @@
 		
 		<script> document.body.className += ' js-enabled'; </script>
 	    
-	    <nav class="navbar fixed-top bg-white navbar-light navbar-expand-md p-2 border-bottom">
-	        <div class="container container-menu">
-	            <a href="<?php echo home_url(); ?>"><span class="navbar-brand text-uppercase float-left">Keypress Software Development Group</span></a>
-	            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar-menu"><span class="navbar-toggler-icon"></span></button>
-	            
-	            <div class="collapse navbar-collapse" id="navbar-menu">
-                    <ul class="nav navbar-nav ml-auto">
-                        <?php
-                            $menu_locations = get_nav_menu_locations();
-                            $menu = wp_get_nav_menu_object($menu_locations['navigation']);
-                            $menu_items = wp_get_nav_menu_items($menu->term_id, array('order' => 'DESC'));
-                            foreach($menu_items as $menu_item) {
-                                if($menu_item->menu_item_parent == 0) {
-                                    $sub_menu_items = array();
-                                    foreach($menu_items as $sub_menu_item) {
-                                        if(intval($sub_menu_item->menu_item_parent) == $menu_item->ID) {
-                                            array_push($sub_menu_items, $sub_menu_item);
-                                        }
-                                    }
-                                    if(count($sub_menu_items) > 0) {
-                                        echo '<li class="nav-item dropdown ml-2">';
-                                        echo '<a href="#" class="nav-link dropdown-toggle text-center text-uppercase letter-spaced" data-toggle="dropdown">' . $menu_item->title . '</a>';
-                                        echo '<div class="dropdown-menu dropdown-menu-right">';
-                                        foreach($sub_menu_items as $sub_menu_item) {
-                                            echo '<a href="' . $sub_menu_item->url .'" ' . (!empty($sub_menu_item->target) ? 'target="' . $sub_menu_item->target . '"' : '') . ' class="dropdown-item">' . $sub_menu_item->title . '</a>';
-                                        }
-                                        echo '</div>';
-                                        echo '</li>';
-                                    } else {
-                                        echo '<li class="nav-item text-center text-uppercase letter-spaced ml-2"><a href="' . $menu_item->url .'" ' . (!empty($menu_item->target) ? 'target="' . $menu_item->target . '"' : '') . ' class="nav-link">' . $menu_item->title . '</a></li>';
-                                    }
-                                }
-                            }
-                        ?>
-                    </ul>
-                </div>
-           </div>
-	    </nav>
-	    
+	    <div id="kp-header-sentinel" class="kp-header-sentinel" aria-hidden="true"></div>
+	    <header id="kp-header" class="kp-header">
+	        <nav class="kp-header__bar navbar navbar-expand-lg navbar-light" aria-label="<?php esc_attr_e( 'Main', 'keypress' ); ?>">
+	            <div class="kp-header__inner">
+	                <a class="kp-header__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><span class="kp-header__logo"><?php esc_html_e( 'Keypress Software Development Group', 'keypress' ); ?></span></a>
+
+	                <button class="navbar-toggler kp-header__toggler" type="button" data-toggle="collapse" data-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="<?php esc_attr_e( 'Toggle navigation', 'keypress' ); ?>"><span class="navbar-toggler-icon"></span></button>
+
+	                <div class="collapse navbar-collapse kp-header__menu" id="navbar-menu">
+	                    <?php
+	                    wp_nav_menu(
+	                        array(
+	                            'theme_location' => 'navigation',
+	                            'container'      => false,
+	                            'menu_class'     => 'nav navbar-nav kp-header__nav',
+	                            'depth'          => 2,
+	                            'fallback_cb'    => false,
+	                            'walker'         => new KP_Nav_Walker(),
+	                        )
+	                    );
+	                    ?>
+	                    <ul class="nav navbar-nav kp-header__nav kp-header__nav--extra d-lg-none">
+	                        <li class="nav-item kp-nav-item d-sm-none">
+	                            <a class="nav-link kp-header__menu-cta" href="<?php echo esc_url( kp_header_setting( 'cta_url' ) ); ?>"><?php echo esc_html( kp_header_setting( 'cta_label' ) ); ?></a>
+	                        </li>
+	                        <li class="nav-item kp-nav-item">
+	                            <a class="nav-link" href="<?php echo esc_url( kp_header_setting( 'remote_url' ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( kp_header_setting( 'remote_label' ) ); ?><span class="sr-only"> <?php esc_html_e( '(opens in a new tab)', 'keypress' ); ?></span></a>
+	                        </li>
+	                    </ul>
+	                </div>
+
+	                <div class="kp-header__actions">
+	                    <a class="kp-header__remote" href="<?php echo esc_url( kp_header_setting( 'remote_url' ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( kp_header_setting( 'remote_label' ) ); ?><span class="sr-only"> <?php esc_html_e( '(opens in a new tab)', 'keypress' ); ?></span></a>
+	                    <a class="btn kp-header__cta" href="<?php echo esc_url( kp_header_setting( 'cta_url' ) ); ?>"><?php echo esc_html( kp_header_setting( 'cta_label' ) ); ?></a>
+	                </div>
+	            </div>
+	        </nav>
+	    </header>
+
 	    <div id="page">
