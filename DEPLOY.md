@@ -298,3 +298,53 @@ cookie, and emailed.
 
 **Also:** purge the page cache and any CDN or host cache after deploying
 (the header link changed on every page).
+
+## Spec 10: "Is it time to modernize?" quiz
+
+**Run:**
+
+```
+wp kp migrate 10 --dry-run
+wp kp migrate 10
+```
+
+**What it does:** creates and publishes the page `/modernization-quiz/`,
+holding a navy section with `[kp_modernization_quiz entry="page"
+heading="h1"]` and a Yoast meta description. If a page with that slug
+already exists it is left alone (with a warning if it lacks the quiz). Safe
+to run again.
+
+**Content and settings:**
+
+- Questions, points, flags, results and screen text live in
+  `inc/quiz-config.php` (a developer edits them; no wp-admin screen yet).
+  Booking link: empty there = the project form on the Contact page, with
+  `?need=modernize&system=…&quiz_score=N#start`, which pre-selects the
+  answers in that form and adds the quiz score to the inquiry.
+- Quiz leads use the spec 07 settings: notifications go to Site Options >
+  Project form > "Email new inquiries to" (subject
+  `Quiz lead: {verdict} ({email})`), and they're saved under Leads (title
+  "Quiz: …", source "Quiz").
+- **HubSpot:** quiz leads are sent to the same HubSpot form as project
+  inquiries (production only), with only an email address and the quiz
+  summary in "How can we help?". If **First name** is required in that
+  HubSpot form, HubSpot rejects them: the lead's HubSpot status shows the
+  error. Make First name optional, or tell us to stop sending quiz leads.
+- The visitor's result email comes from the site's default `wp_mail()`
+  address; check it's delivered (SMTP) by sending yourself a result.
+- Spam: at most 5 emailed results per IP address per hour; after that the
+  visitor is asked to try later or call, and nothing is sent or saved.
+- Completed quizzes (with or without email) are counted anonymously per
+  result: Leads > Quiz results.
+- To add the quiz anywhere else: the "Modernization quiz" block pattern
+  (Keypress category), or a Shortcode block with `[kp_modernization_quiz]`.
+
+**GTM (whoever owns GTM-NB9MFWK):** new events, visible in GTM Preview:
+`kp_quiz_start { entry }` (page, hero, article, slidein, lp),
+`kp_quiz_answer { q }` (1–6), `kp_quiz_complete { score, verdict }` (score
+0–12; verdict good, aging or modernize), `kp_quiz_book_click`, and
+`generate_lead { form: 'quiz' }` when a result is emailed. If the existing
+Google Ads conversion listens for every `generate_lead`, filter it on
+`form` so quiz emails are counted separately if they should be.
+
+**Also:** purge the page cache after deploying.
