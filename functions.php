@@ -211,6 +211,8 @@
 	require_once get_stylesheet_directory() . '/inc/quiz-settings.php';
 	require_once get_stylesheet_directory() . '/inc/quiz.php';
 	require_once get_stylesheet_directory() . '/inc/quiz-entries.php';
+	require_once get_stylesheet_directory() . '/inc/hero.php';
+	require_once get_stylesheet_directory() . '/inc/site-cta.php';
 
 	if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		require_once get_stylesheet_directory() . '/inc/cli/class-kp-cli.php';
@@ -292,6 +294,7 @@
 		wp_enqueue_style( 'kp-style', get_stylesheet_uri(), array( 'kp-bootstrap' ), kp_asset_version( 'style.css' ) );
 		wp_enqueue_style( 'kp-header', $uri . '/assets/css/kp-header.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-header.css' ) );
 		wp_enqueue_style( 'kp-shelf', $uri . '/assets/css/kp-shelf.css', array( 'kp-header' ), kp_asset_version( 'assets/css/kp-shelf.css' ) );
+		wp_enqueue_style( 'kp-footer', $uri . '/assets/css/kp-footer.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-footer.css' ) );
 
 		wp_enqueue_script(
 			'kp-logo',
