@@ -1,0 +1,73 @@
+{
+    "key": "group_kp_cta_band",
+    "title": "Closing call to action",
+    "fields": [
+        {
+            "key": "field_kp_cta_band_heading",
+            "label": "Heading",
+            "name": "kp_cta_band_heading",
+            "type": "text",
+            "required": 0,
+            "instructions": "The band above the footer on most pages. Leave empty for “Ready to talk about your project?”.",
+            "maxlength": 90
+        },
+        {
+            "key": "field_kp_cta_band_text",
+            "label": "Text",
+            "name": "kp_cta_band_text",
+            "type": "textarea",
+            "required": 0,
+            "instructions": "One or two sentences. Leave empty for the default.",
+            "rows": 2,
+            "new_lines": "",
+            "maxlength": 240
+        },
+        {
+            "key": "field_kp_cta_band_primary",
+            "label": "Main button",
+            "name": "kp_cta_band_primary",
+            "type": "link",
+            "required": 0,
+            "instructions": "Leave empty to use the header button (“Discuss Your Project”, the project form).",
+            "return_format": "array"
+        },
+        {
+            "key": "field_kp_cta_band_secondary",
+            "label": "Second button",
+            "name": "kp_cta_band_secondary",
+            "type": "link",
+            "required": 0,
+            "instructions": "Leave empty for “Call 1-855-KPGROUP”. A phone link is written tel:+18555747687.",
+            "return_format": "array"
+        },
+        {
+            "key": "field_kp_cta_band_off",
+            "label": "Turn the band off everywhere",
+            "name": "kp_cta_band_off",
+            "type": "true_false",
+            "required": 0,
+            "instructions": "It never shows on Contact, the thank-you page, the quiz page, ad landing pages or pages holding the project form or quiz. To hide it on one page, use the switch in that page's sidebar.",
+            "ui": 1,
+            "default_value": 0
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "acf-options-site-options"
+            }
+        ]
+    ],
+    "menu_order": 95,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "UI refresh A: band above the footer.",
+    "show_in_rest": 0,
+    "modified": 1765497600
+}

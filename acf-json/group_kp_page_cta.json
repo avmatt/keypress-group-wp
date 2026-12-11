@@ -1,0 +1,56 @@
+{
+    "key": "group_kp_page_cta",
+    "title": "Closing call to action",
+    "fields": [
+        {
+            "key": "field_kp_hide_cta_band",
+            "label": "Hide the closing call to action",
+            "name": "kp_hide_cta_band",
+            "type": "true_false",
+            "required": 0,
+            "instructions": "Turn on when the page already ends with its own call to action.",
+            "ui": 1,
+            "default_value": 0
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "page"
+            }
+        ],
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "article"
+            }
+        ],
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "case-study"
+            }
+        ],
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "post"
+            }
+        ]
+    ],
+    "menu_order": 50,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "UI refresh A: per-page switch for the band above the footer.",
+    "show_in_rest": 0,
+    "modified": 1765497600
+}
