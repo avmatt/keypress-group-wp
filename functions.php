@@ -201,6 +201,7 @@
 	require_once get_stylesheet_directory() . '/inc/reveal.php';
 	require_once get_stylesheet_directory() . '/inc/proof-bar.php';
 	require_once get_stylesheet_directory() . '/inc/project-form.php';
+	require_once get_stylesheet_directory() . '/inc/quiz-settings.php';
 	require_once get_stylesheet_directory() . '/inc/quiz.php';
 	require_once get_stylesheet_directory() . '/inc/quiz-entries.php';
 

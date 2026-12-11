@@ -2,7 +2,7 @@
 /**
  * Modernization quiz (spec 10): questions, scoring and copy.
  *
- * Edit the text here. Keep each question's `key` and the order of its
+ * Keep each question's `key` and the order of its
  * answers: stored leads refer to answers by position, and the flag copy and
  * slide-in (question 1) use the keys. Points are 0, 1 or 2; the maximum score
  * is 2 per question.
@@ -10,8 +10,10 @@
  * Results: a score goes to the first band whose `max` it doesn't exceed.
  * Colours are checked for WCAG AA contrast on white (text and gauge).
  *
- * Read it with kp_quiz_config(), which also applies the kp_quiz_config
- * filter. This file could later move to a Site Options page.
+ * These are the defaults. Editors can change the wording and points in
+ * Site Options > Modernization quiz (inc/quiz-settings.php); questions,
+ * answers, keys, score bands and colours can only change here.
+ * Read the result with kp_quiz_config().
  *
  * @package keypress
  */
