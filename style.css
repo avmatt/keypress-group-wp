@@ -228,6 +228,21 @@ h5 { font-size: 1.1rem; }
     }
 }
 
+/* A Group placed in the content column (not full or wide width): its inner
+   box fits the column instead of taking the fixed container width above,
+   which made it 100px wider than the column and shifted its content 50px
+   right (and pushed a full-width block inside it past the screen edge, on
+   MS Access). With no background, the content lines up with the column;
+   with one, the side padding stays inside the coloured box. */
+.entry-content .wp-block-group:not(.alignfull):not(.alignwide) > .wp-block-group__inner-container {
+    width: auto;
+    max-width: 100%;
+}
+.entry-content .wp-block-group:not(.alignfull):not(.alignwide):not(.has-background) > .wp-block-group__inner-container {
+    padding-left: 0;
+    padding-right: 0;
+}
+
 .entry-content .alignwide {
     margin-left: calc(25% - var(--kp-safe-vw) / 4);
 	max-width: calc(100% + 50% - var(--kp-safe-vw) / 2);
