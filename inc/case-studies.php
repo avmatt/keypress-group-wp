@@ -229,8 +229,21 @@ function kp_case_study_summary( $post, $words = 34 ) {
 			$under = strtolower( $text );
 			continue;
 		}
-		// Skip lead-ins ("…that:") and the second half of a split sentence.
-		if ( 'core/paragraph' !== $block['blockName'] || mb_strlen( $text ) < 60 || ':' === substr( $text, -1 ) || preg_match( '/^\p{Ll}/u', $text ) ) {
+		// A lead-in ("We built a reporting app that:") reads as a sentence
+		// on its own once the colon becomes a full stop.
+		// Its dangling end goes: "… that completed the following:",
+		// "… to ensure that:".
+		if ( ':' === substr( $text, -1 ) ) {
+			$text = rtrim( substr( $text, 0, -1 ) );
+			$text = preg_replace( '/\s+the following\b.*$/i', '', $text );
+			$text = preg_replace( '/\s+(?:to ensure|so) that$/i', '', $text );
+			$text = preg_replace( '/^(.{40,})\s+(?:that|which)\b[^,.]{0,25}$/', '$1', $text );
+			$text = rtrim( $text, ' ,;' ) . '.';
+		}
+		// Skip short lines, the second half of a split sentence, and
+		// sentences that lean on the one before ("In addition, …").
+		if ( 'core/paragraph' !== $block['blockName'] || mb_strlen( $text ) < 60 || preg_match( '/^\p{Ll}/u', $text )
+			|| preg_match( '/^(in addition|additionally|also|however|moreover|furthermore|as a result|therefore|this|these|that|it)\b/i', $text ) ) {
 			continue;
 		}
 		foreach ( array( 'solution', 'problem', 'challenge', '' ) as $key ) {

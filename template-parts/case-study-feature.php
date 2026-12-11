@@ -55,7 +55,7 @@ $kp_classes = 'kp-cs-feature' . ( $kp_facts ? '' : ' kp-cs-feature--no-facts' ) 
 					'alt'      => '',
 					'loading'  => 'lazy',
 					'decoding' => 'async',
-					'sizes'    => '(min-width: 992px) 420px, 100vw',
+					'sizes'    => '(min-width: 1200px) 420px, (min-width: 768px) 40vw, 100vw',
 				)
 			);
 		}

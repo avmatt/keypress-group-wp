@@ -192,7 +192,6 @@ a.kp-cs-tags__tag:focus-visible { outline: 3px solid var(--kp-blue); outline-off
 
 .kp-cs-feature__media {
     position: relative;
-    min-height: 200px;
     aspect-ratio: 16 / 9;
     background: var(--kp-navy, #002649);
 }
@@ -209,7 +208,8 @@ a.kp-cs-tags__tag:focus-visible { outline: 3px solid var(--kp-blue); outline-off
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(0, 38, 73, 0.92) 0%, rgba(0, 38, 73, 0.75) 55%, rgba(0, 38, 73, 0.35) 100%);
+    /* Dark enough under the whole quote for white text (AA) on any photo. */
+    background: linear-gradient(90deg, rgba(0, 38, 73, 0.92) 0%, rgba(0, 38, 73, 0.8) 100%);
 }
 .kp-cs-feature__quote {
     position: absolute;
