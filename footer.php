@@ -30,7 +30,7 @@
     	        <div class="container">
             	    <div class="row mt-5">
             	        <div class="col-md-4 offset-md-4 text-center">
-            	            <img class="w-100" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/logo-keypress-gray.png' ); ?>" alt="<?php esc_attr_e( 'Keypress Software Development Group', 'keypress' ); ?>" width="471" height="100" loading="lazy" />
+            	            <img class="w-100 img-fluid" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/logo-keypress-gray.png' ); ?>" alt="<?php esc_attr_e( 'Keypress Software Development Group', 'keypress' ); ?>" width="471" height="100" loading="lazy" />
             	            <small class="text-muted">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Keypress Group PC</small>
         	            </div>
             	    </div>

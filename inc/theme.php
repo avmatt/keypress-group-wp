@@ -113,9 +113,10 @@ function kp_listing_title() {
 }
 
 /**
- * Search, category and tag listings include articles and case studies, which
- * share the core category and post_tag taxonomies. Without this the category
- * and tag pages list only regular posts, of which there are none.
+ * Category, tag and posts-page (/insights/) listings include articles and
+ * case studies, which share the core category and post_tag taxonomies.
+ * Without this they list only regular posts, of which there are none.
+ * Search already covers every public post type.
  *
  * @param WP_Query $query Query.
  */
@@ -123,7 +124,7 @@ function kp_listing_post_types( $query ) {
 	if ( is_admin() || ! $query->is_main_query() ) {
 		return;
 	}
-	if ( $query->is_category() || $query->is_tag() ) {
+	if ( $query->is_home() || $query->is_category() || $query->is_tag() ) {
 		$query->set( 'post_type', array( 'post', 'article', 'case-study' ) );
 	}
 }
