@@ -138,14 +138,17 @@
     clear: both;
 }
 
+/* "Step 1 of 3": for screen readers only (the progress bar shows it). */
 .kp-pf__eyebrow {
-    display: block;
-    margin-bottom: 4px;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--kp-pf-accent);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .kp-pf__title {
@@ -163,6 +166,11 @@
 .kp-pf__group {
     display: grid;
     gap: 10px;
+}
+
+/* Question above a row of chips (a legend, so the group's gap doesn't apply). */
+.kp-pf__group > .kp-pf__label {
+    margin-bottom: 12px;
 }
 
 .kp-pf__label {
