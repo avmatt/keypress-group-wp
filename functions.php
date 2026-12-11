@@ -198,6 +198,7 @@
 	require_once get_stylesheet_directory() . '/inc/services-shelf.php';
 	require_once get_stylesheet_directory() . '/inc/header.php';
 	require_once get_stylesheet_directory() . '/inc/mobile-bar.php';
+	require_once get_stylesheet_directory() . '/inc/reveal.php';
 
 	if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		require_once get_stylesheet_directory() . '/inc/cli/class-kp-cli.php';
