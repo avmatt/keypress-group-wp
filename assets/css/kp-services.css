@@ -92,7 +92,9 @@
     margin-left: auto;
     margin-right: auto;
 }
-.kp-steps--list .wp-block-getwid-icon-box:not(:last-of-type)::after {
+/* Not after the last step (:last-of-type would match by tag, and spacers
+   and buttons follow the steps). Without :has() the line shows after it. */
+.kp-steps--list .wp-block-getwid-icon-box::after {
     content: "";
     position: absolute;
     top: 50px;
@@ -101,6 +103,9 @@
     width: 2px;
     background: currentColor;
     opacity: 0.25;
+}
+.kp-steps--list .wp-block-getwid-icon-box:not(:has(~ .wp-block-getwid-icon-box))::after {
+    display: none;
 }
 .kp-steps .wp-block-ub-divider,
 .kp-steps .wp-block-getwid-icon-box hr {
@@ -178,6 +183,17 @@
     .kp-capabilities .wp-block-getwid-icon-box p {
         font-size: 15px;
     }
+}
+
+/* On a light section: outlined cards, action-blue icons. */
+.wp-block-group:not(.has-background) .kp-capabilities > .wp-block-column,
+.entry-content > .kp-capabilities > .wp-block-column {
+    border-color: var(--kp-line, #d6e1ee);
+    background: var(--kp-surface, #f7fafd);
+}
+.wp-block-group:not(.has-background) .kp-capabilities .wp-block-getwid-icon-box__icon-wrapper,
+.entry-content > .kp-capabilities .wp-block-getwid-icon-box__icon-wrapper {
+    color: var(--kp-action, #1f5fbf);
 }
 
 /* The section around the cards: the same space above the heading, between
@@ -317,23 +333,5 @@
 @media (max-width: 781.98px) {
     .kp-contact-aside {
         padding: 8px 4px 0;
-    }
-}
-
-/* --- Icon boxes with the icon on the left, on phones --------------------
-   The content column could not shrink below its longest heading word at
-   the editor's 36px "large" size, which pushed the page wider than the
-   screen (custom integration page). */
-@media (max-width: 575.98px) {
-    .wp-block-getwid-icon-box.has-icon-left .wp-block-getwid-icon-box__content {
-        min-width: 0;
-        overflow-wrap: break-word;
-    }
-    .wp-block-getwid-icon-box.has-icon-left .wp-block-getwid-icon-box__icon-container {
-        margin-right: 16px !important;
-    }
-    .wp-block-getwid-icon-box :is(h2, h3, h4).has-large-font-size {
-        font-size: 1.4rem !important;
-        line-height: 1.3;
     }
 }

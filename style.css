@@ -337,3 +337,22 @@ h5 { font-size: 1.1rem; }
    matches the site's other buttons and passes AA. */
 #cookie-notice .cn-button.bootstrap,
 #cookie-notice .cn-button.bootstrap:hover { background-color: var(--kp-action) !important; color: #fff !important; }
+
+/* --- Icon boxes with the icon on the left, on phones --------------------
+   The content column could not shrink below its longest heading word at
+   the editor's 36px "large" size, which pushed the page wider than the
+   screen (custom integration page). Here rather than in kp-services.css so
+   case studies and articles get it too. */
+@media (max-width: 575.98px) {
+    .wp-block-getwid-icon-box.has-icon-left .wp-block-getwid-icon-box__content {
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+    .wp-block-getwid-icon-box.has-icon-left .wp-block-getwid-icon-box__icon-container {
+        margin-right: 16px !important;
+    }
+    .wp-block-getwid-icon-box :is(h2, h3, h4).has-large-font-size {
+        font-size: 1.4rem !important;
+        line-height: 1.3;
+    }
+}
