@@ -568,7 +568,17 @@ What it does:
 
 ## UI refresh B: article cards (feature/ui-b-articles)
 
-**Run:** nothing. No database changes.
+**Command**
+
+```sh
+wp kp migrate 12 --dry-run
+wp kp migrate 12
+```
+
+Stores each existing article's reading time (post meta `_kp_read_min`).
+Articles store it themselves when saved after the deploy. Idempotent: an
+article whose stored value matches its last edit is skipped. Without it the
+cards still work; they count words on each uncached page view.
 
 **What changes:**
 - Every Getwid "Custom Post Type" list of articles is drawn as cards by the
