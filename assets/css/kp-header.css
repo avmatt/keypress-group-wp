@@ -20,11 +20,12 @@
     /* Floating island */
     --kp-island-top: 12px;   /* gap above the island */
     --kp-island-side: 12px;  /* minimum gap beside it */
-    --kp-island-py: 10px;    /* padding inside it */
-    --kp-island-px: 16px;
+    --kp-island-pad: 8px;    /* padding inside it, same on all sides */
+    --kp-island-max: 1320px; /* widest the island gets */
+    --kp-bar-px: 16px;       /* side padding of the full-width bar */
 }
 @media (min-width: 576px) {
-    :root { --kp-logo-w: 260px; --kp-island-top: 16px; --kp-island-side: 20px; --kp-island-py: 12px; --kp-island-px: 24px; }
+    :root { --kp-logo-w: 260px; --kp-island-top: 16px; --kp-island-side: 20px; --kp-island-pad: 10px; --kp-bar-px: 24px; }
 }
 @media (min-width: 992px) {
     :root { --kp-logo-w: 250px; --kp-row-h: 44px; }
@@ -89,15 +90,15 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
     width: 100%;
     min-height: var(--kp-row-h);
     margin: 0;
-    padding: 0 var(--kp-island-px);
-    transition: padding .45s var(--kp-ease-out);
+    padding: 0 var(--kp-bar-px);
+    transition: padding .45s var(--kp-ease-out), min-height .45s var(--kp-ease-out);
 }
 
 /* --- Floating island --- */
 .kp-header--floating .kp-header__bar.navbar {
-    margin: var(--kp-island-top) max(var(--kp-island-side), calc((100% - 1200px) / 2)) 0;
-    padding-top: var(--kp-island-py);
-    padding-bottom: var(--kp-island-py);
+    margin: var(--kp-island-top) max(var(--kp-island-side), calc((100% - var(--kp-island-max)) / 2)) 0;
+    padding-top: var(--kp-island-pad);
+    padding-bottom: var(--kp-island-pad);
     border-color: var(--kp-header-line);
     border-radius: 14px;
     box-shadow: 0 10px 30px -12px rgba(0, 38, 73, .28), 0 2px 6px rgba(0, 38, 73, .06);
@@ -108,6 +109,8 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .kp-header--floating .kp-header__bar.navbar { background-color: #fff; }
 }
+/* The row hugs its tallest item, so the padding is the same on all four sides. */
+.kp-header--floating .kp-header__inner { min-height: 0; padding: 0 var(--kp-island-pad); }
 .kp-header--floating .kp-header__remote,
 .kp-header--floating .kp-nav-secondary { display: none; }
 
@@ -148,12 +151,29 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 
 /* --- Actions --- */
 .kp-header__actions { display: flex; align-items: center; gap: 16px; }
+.kp-header__actions { gap: 10px; }
+
+/* Secondary button: outlined, lighter than the main button. */
 .kp-header__remote {
+    display: inline-block;
+    padding: calc(.5rem - 1px) calc(1rem - 1px);
+    border: 1px solid #b9c4d0;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--kp-header-ink);
     font-size: 14px;
-    color: var(--kp-header-muted);
+    font-weight: 400;
+    line-height: calc(15px * 1.5); /* same height as the main button */
     white-space: nowrap;
+    text-decoration: none;
 }
-.kp-header__remote:hover { color: var(--kp-header-ink); }
+.kp-header__remote:hover,
+.kp-header__remote:focus {
+    border-color: var(--kp-header-ink);
+    background-color: rgba(0, 38, 73, .05);
+    color: var(--kp-header-ink);
+    text-decoration: none;
+}
 .kp-header__cta.btn {
     display: none;
     padding: .5rem 1rem;
@@ -216,13 +236,23 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 
 /* Expanded: logo, menu, actions. */
 @media (min-width: 992px) {
-    .kp-header__menu { justify-content: flex-end; margin-right: 12px; }
+    /* Logo left, links centred, buttons right. The side columns share the
+       spare space equally, so the links stay centred in the bar. */
+    .kp-header__inner {
+        display: grid;
+        grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+        column-gap: 16px;
+    }
+    .kp-header__brand { justify-self: start; margin-right: 0; }
+    .kp-header__menu { justify-content: center; }
+    .kp-header__actions { justify-self: end; }
     .kp-header__nav { flex-wrap: nowrap; }
 }
 @media (min-width: 992px) and (max-width: 1199.98px) {
-    .kp-header__nav .nav-link { padding: .5rem .5rem; letter-spacing: 1px; font-size: 14px; }
-    .kp-header__actions { gap: 12px; }
-    .kp-header__remote { font-size: 13px; }
+    .kp-header__nav .nav-link { padding: .5rem .35rem; letter-spacing: 1px; font-size: 14px; }
+    .kp-header__inner { column-gap: 8px; }
+    .kp-header__remote { padding-left: calc(.75rem - 1px); padding-right: calc(.75rem - 1px); font-size: 13px; }
+    .kp-header__cta.btn { padding-left: .75rem; padding-right: .75rem; }
 }
 
 /* --- Without JavaScript: a plain header in the page flow --- */
