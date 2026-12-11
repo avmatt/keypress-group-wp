@@ -8,24 +8,15 @@ Version: 1.0
 Text Domain: keypress
 */
 
+:root {
+    --kp-navy: #002649;
+    --kp-blue: #4d93d8;
+}
+
 body { padding-top: 65px; font-family: 'Raleway', sans-serif; font-weight: 300; font-size: 20px; overflow-x: hidden; }
 strong { font-weight: 600; }
 
-/* --- Header --- */
-body.admin-bar .navbar { margin-top: 32px; font-size: 18px;}
-.navbar .navbar-brand { width: 317px; height: 0; padding: 0; padding-top: 50px; margin: 0; background: url('assets/images/logo-keypress-sdg-dark.png') no-repeat center center; background-size: contain; overflow: hidden; }
-.navbar .navbar-nav .nav-link { padding-left: 10px; padding-right: 10px; font-weight: 500; }
-.navbar .navbar-nav .nav-item .ss-glyphish-outlined,
-.navbar .navbar-nav .nav-item .fas { display: block; font-size: 26px; line-height: 20px; }
-.navbar .navbar-nav .nav-item .dropdown-toggle:after { display: none; }
-@media(max-width: 767px) {
-    .navbar { padding: 10px !important; }
-    .navbar .container-top { font-size: 14px; }
-    .navbar .container-menu h1 { width: 285px; padding-top: 45px; }
-}
-@media(max-width: 400px) {
-    .navbar .container-menu h1 { width: 225px; }
-}
+/* --- Header: see assets/css/kp-header.css --- */
 
 /* --- Footer --- */
 #menu-footer a { color: rgba(255, 255, 255, 0.8); }
