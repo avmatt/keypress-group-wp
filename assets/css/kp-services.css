@@ -59,6 +59,7 @@
     font-size: 18px;
     font-weight: 700;
     line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums; /* Raleway's default old-style figures sit low */
 }
 
 /* On navy: a light blue ring with white numbers; on white: action blue. */
@@ -179,6 +180,32 @@
     }
 }
 
+/* The section around the cards: the same space above the heading, between
+   the heading and the cards, and below the cards (the editor's spacers
+   in it are replaced by this). */
+.wp-block-group:has(> .wp-block-group__inner-container > .kp-capabilities) {
+    --kp-cap-space: 32px;
+    padding-top: var(--kp-cap-space) !important;
+    padding-bottom: var(--kp-cap-space) !important;
+}
+@media (min-width: 768px) {
+    .wp-block-group:has(> .wp-block-group__inner-container > .kp-capabilities) {
+        --kp-cap-space: 48px;
+    }
+}
+.wp-block-group__inner-container:has(> .kp-capabilities) > .wp-block-spacer {
+    display: none;
+}
+.wp-block-group__inner-container:has(> .kp-capabilities) > :first-child {
+    margin-top: 0 !important;
+}
+.wp-block-group__inner-container:has(> .kp-capabilities) > :is(h2, h3, p) {
+    margin-bottom: var(--kp-cap-space, 48px) !important;
+}
+.entry-content .wp-block-group__inner-container > .wp-block-columns.kp-capabilities {
+    margin-bottom: 0;
+}
+
 /* --- Long checklists: two or three columns ----------------------------- */
 @media (min-width: 768px) {
     .page .entry-content .kp-list-cols {
@@ -282,6 +309,8 @@
     background: var(--kp-tint-strong, #d6e6f7);
     font-size: 14px;
     font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Stacked (below 782px): the form first, then the panel. */
