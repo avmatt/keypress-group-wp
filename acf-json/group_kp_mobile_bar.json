@@ -1,0 +1,81 @@
+{
+    "key": "group_kp_mobile_bar",
+    "title": "Mobile action bar",
+    "fields": [
+        {
+            "key": "field_kp_mbar_enabled",
+            "label": "Show the mobile action bar",
+            "name": "kp_mbar_enabled",
+            "type": "true_false",
+            "instructions": "The Call / Discuss bar pinned to the bottom of the screen on phones (below 768px). It never shows on the Contact page or on the page the Discuss button links to.",
+            "required": 0,
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_kp_mbar_phone",
+            "label": "Phone number",
+            "name": "kp_mbar_phone",
+            "type": "text",
+            "instructions": "The number the Call button dials, e.g. 1-855-574-7687. Letters are fine (1-855-KPGROUP). Leave empty for the default.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "1-855-574-7687",
+            "maxlength": 30
+        },
+        {
+            "key": "field_kp_mbar_call_label",
+            "label": "Call button label",
+            "name": "kp_mbar_call_label",
+            "type": "text",
+            "instructions": "Keep it short (12 characters max). Leave empty for the default.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "Call",
+            "maxlength": 12
+        },
+        {
+            "key": "field_kp_mbar_cta_label",
+            "label": "Discuss button label",
+            "name": "kp_mbar_cta_label",
+            "type": "text",
+            "instructions": "Keep it short (24 characters max). Leave empty for the default.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "Discuss Your Project",
+            "maxlength": 24
+        },
+        {
+            "key": "field_kp_mbar_cta_url",
+            "label": "Discuss button link",
+            "name": "kp_mbar_cta_url",
+            "type": "url",
+            "instructions": "Leave empty to use the header button's link (Site Options > Header), which defaults to the Contact page.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "https://keypressgroup.com/contact/"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "acf-options-site-options"
+            }
+        ]
+    ],
+    "menu_order": 20,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Spec 06: mobile action bar (Call / Discuss Your Project).",
+    "show_in_rest": 0,
+    "modified": 1765500000
+}
