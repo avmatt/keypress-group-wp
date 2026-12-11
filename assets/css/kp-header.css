@@ -116,12 +116,18 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 
 /* --- Logo (spec 01 will replace the PNG with the inline SVG) --- */
 .kp-header__brand { display: block; margin-right: auto; line-height: 0; }
+/*
+ * The PNG is 634x100 but the artwork only covers x 24-622, y 14-85. The box is
+ * cropped to the artwork, so the bar's padding is the visible gap.
+ * --kp-logo-w is the width of the whole PNG as drawn.
+ */
 .kp-header__logo {
     display: block;
-    width: var(--kp-logo-w);
-    aspect-ratio: 634 / 100;
-    background: url('../images/logo-keypress-sdg-dark.png') no-repeat left center;
-    background-size: contain;
+    width: calc(var(--kp-logo-w) * 599 / 634);
+    height: calc(var(--kp-logo-w) * 72 / 634);
+    background: url('../images/logo-keypress-sdg-dark.png') no-repeat;
+    background-size: var(--kp-logo-w) auto;
+    background-position: calc(var(--kp-logo-w) * -24 / 634) calc(var(--kp-logo-w) * -14 / 634);
     overflow: hidden;
     color: transparent;
     font-size: 0;
