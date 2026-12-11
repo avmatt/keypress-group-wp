@@ -179,12 +179,15 @@ first Cover block) at render time; the page content is not edited for that.
 
 **Content to enter by hand:** none required. **Site proof** (new item in the
 wp-admin menu; field group in `acf-json/`, sync it if ACF shows "Sync
-available") has up to four rows: number, optional prefix/suffix, label.
-Defaults: 77% of clients return for more projects, 20+ years building
-business software, 100% U.S.-based engineering team, 0 offshore hand-offs.
+available") has up to four rows: icon, optional number with prefix/suffix
+(counts up), title, optional line under the title. Defaults:
 
-**Before launch (client):** confirm the "20+ years" and "0 offshore
-hand-offs" wording.
+- Team icon: **100% U.S.-Based Development Team**
+- Microsoft icon: **Microsoft-Focused**, (.NET, Azure, SQL Server)
+- Trophy icon: **20+ Years**, Experience
+- Bar chart icon: **77% Repeat Business**, Long-term client relationships
+
+**Before launch (client):** confirm the "20+ Years" figure.
 
 **Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
 after deploying, since the home page markup changed.
