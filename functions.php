@@ -197,6 +197,7 @@
 	require_once get_stylesheet_directory() . '/inc/class-kp-mega-walker.php';
 	require_once get_stylesheet_directory() . '/inc/services-shelf.php';
 	require_once get_stylesheet_directory() . '/inc/header.php';
+	require_once get_stylesheet_directory() . '/inc/mobile-bar.php';
 
 	if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		require_once get_stylesheet_directory() . '/inc/cli/class-kp-cli.php';
@@ -236,6 +237,18 @@
 			$uri . '/assets/js/kp-header.js',
 			array(),
 			kp_asset_version( 'assets/js/kp-header.js' ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+
+		// dataLayer events for every tel: link and data-kp-event element (spec 06).
+		wp_enqueue_script(
+			'kp-track',
+			$uri . '/assets/js/kp-track.js',
+			array(),
+			kp_asset_version( 'assets/js/kp-track.js' ),
 			array(
 				'strategy'  => 'defer',
 				'in_footer' => true,
