@@ -9,6 +9,9 @@
  *    action bar has a saved link to the Contact page without an anchor, add
  *    #start so it lands on the form. (Unsaved links use the code default,
  *    which already does.)
+ * 3. Answer options: save the default options (with their codes) as rows in
+ *    Site Options > Project form > Answer options, so editors see and edit
+ *    real rows. Only for lists that were never saved.
  *
  * Idempotent: each step checks the current state first.
  *
@@ -27,6 +30,7 @@ const KP_07_EMBED_NEEDLE = 'hsforms.net';
 function kp_migrate_07( $dry_run = false ) {
 	$changed = kp_migrate_07_contact_page( $dry_run );
 	$changed = kp_migrate_07_cta_links( $dry_run ) || $changed;
+	$changed = kp_migrate_07_answer_options( $dry_run ) || $changed;
 
 	if ( $changed && ! $dry_run && function_exists( 'w3tc_flush_all' ) ) {
 		w3tc_flush_all();
@@ -162,6 +166,49 @@ function kp_migrate_07_cta_links( $dry_run ) {
 
 		if ( ! $dry_run ) {
 			update_option( $option, $url . '#start' );
+		}
+	}
+
+	return $changed;
+}
+
+/**
+ * Save the default answer options as rows, for lists never saved.
+ *
+ * @param bool $dry_run Report only.
+ * @return bool Whether something changed (or would change).
+ */
+function kp_migrate_07_answer_options( $dry_run ) {
+	if ( ! function_exists( 'update_field' ) ) {
+		WP_CLI::warning( 'Answer options: ACF is not active; skipped (the form uses the defaults in code).' );
+		return false;
+	}
+
+	$changed = false;
+
+	foreach ( kp_project_form_default_choices() as $question => $options ) {
+		if ( false !== get_option( 'options_kp_pf_' . $question . '_options', false ) ) {
+			WP_CLI::log( "Answer options ({$question}): already saved; left as they are." );
+			continue;
+		}
+
+		WP_CLI::log( "Answer options ({$question}): saving the " . count( $options ) . ' default options.' );
+		$changed = true;
+
+		if ( $dry_run ) {
+			continue;
+		}
+
+		$rows = array();
+		foreach ( $options as $code => $label ) {
+			$rows[] = array(
+				'label' => $label,
+				'code'  => $code,
+			);
+		}
+
+		if ( ! update_field( 'field_kp_pf_' . $question . '_options', $rows, 'option' ) ) {
+			WP_CLI::warning( "Answer options ({$question}): could not save (is the Project form field group loaded from acf-json/?)." );
 		}
 	}
 

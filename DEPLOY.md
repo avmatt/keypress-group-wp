@@ -242,6 +242,9 @@ What it does:
 - "Discuss Your Project" links: if Site Options > Header or > Mobile action
   bar has a saved link to the Contact page, adds `#start`. Unsaved links
   already use the new default, `/contact/#start`.
+- Answer options: saves the default options as rows in Site Options >
+  Project form > Answer options (only lists never saved), so editors start
+  from real rows.
 - Flushes W3 Total Cache if it changed anything.
 
 The form itself is theme code (`inc/project-form.php`,
@@ -266,6 +269,11 @@ cookie, and emailed.
 - **Email new inquiries to:** the sales inbox (Matt / Keypress to supply).
   Until saved, inquiries go to the site admin address. Saved empty = no
   email (leads are still stored and sent to HubSpot).
+- Optional, **Answer options** tab: reword, reorder, add or remove the
+  options for the three choice questions. Each option gets a fixed code
+  when first saved (shown read-only); GTM receives it as `need`, so
+  rewording keeps Google Ads reports consistent. Removing every option of a
+  step 2 question hides that question.
 - Optional: confirmation heading/text, step headings, button label. Defaults
   are the spec's wording. Note the confirmation promises "within one
   business day" while the thank-you page says "usually within ~4 hours";

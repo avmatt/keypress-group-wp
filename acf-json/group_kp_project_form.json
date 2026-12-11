@@ -131,6 +131,167 @@
             }
         },
         {
+            "key": "field_kp_pf_tab_options",
+            "label": "Answer options",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_kp_pf_need_options",
+            "label": "What can we help with? (step 1, required)",
+            "name": "kp_pf_need_options",
+            "type": "repeater",
+            "instructions": "Visitors must pick one. The code is sent to Google Tag Manager as \"need\" with generate_lead, so Google Ads reports by it. Reword, reorder, add or remove options. Each option gets a code the first time it's saved (shown greyed out); the code never changes, so rewording an option keeps reports consistent. At least one option.",
+            "required": 0,
+            "layout": "table",
+            "min": 1,
+            "max": 8,
+            "collapsed": "",
+            "button_label": "Add option",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_kp_pf_opt_label_need",
+                    "label": "Option",
+                    "name": "label",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 1,
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": 60,
+                    "parent_repeater": "field_kp_pf_need_options",
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_kp_pf_opt_code_need",
+                    "label": "Code",
+                    "name": "code",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "default_value": "",
+                    "placeholder": "set on save",
+                    "maxlength": 30,
+                    "readonly": 1,
+                    "parent_repeater": "field_kp_pf_need_options",
+                    "wrapper": {
+                        "width": "22",
+                        "class": "",
+                        "id": ""
+                    }
+                }
+            ]
+        },
+        {
+            "key": "field_kp_pf_system_options",
+            "label": "What runs things today? (step 2, optional)",
+            "name": "kp_pf_system_options",
+            "type": "repeater",
+            "instructions": "Remove every option to leave this question out. Reword, reorder, add or remove options. Each option gets a code the first time it's saved (shown greyed out); the code never changes, so rewording an option keeps reports consistent.",
+            "required": 0,
+            "layout": "table",
+            "min": 0,
+            "max": 8,
+            "collapsed": "",
+            "button_label": "Add option",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_kp_pf_opt_label_system",
+                    "label": "Option",
+                    "name": "label",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 1,
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": 60,
+                    "parent_repeater": "field_kp_pf_system_options",
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_kp_pf_opt_code_system",
+                    "label": "Code",
+                    "name": "code",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "default_value": "",
+                    "placeholder": "set on save",
+                    "maxlength": 30,
+                    "readonly": 1,
+                    "parent_repeater": "field_kp_pf_system_options",
+                    "wrapper": {
+                        "width": "22",
+                        "class": "",
+                        "id": ""
+                    }
+                }
+            ]
+        },
+        {
+            "key": "field_kp_pf_timeline_options",
+            "label": "When would you like to start? (step 2, optional)",
+            "name": "kp_pf_timeline_options",
+            "type": "repeater",
+            "instructions": "Remove every option to leave this question out. Reword, reorder, add or remove options. Each option gets a code the first time it's saved (shown greyed out); the code never changes, so rewording an option keeps reports consistent.",
+            "required": 0,
+            "layout": "table",
+            "min": 0,
+            "max": 8,
+            "collapsed": "",
+            "button_label": "Add option",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_kp_pf_opt_label_timeline",
+                    "label": "Option",
+                    "name": "label",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 1,
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": 60,
+                    "parent_repeater": "field_kp_pf_timeline_options",
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_kp_pf_opt_code_timeline",
+                    "label": "Code",
+                    "name": "code",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "default_value": "",
+                    "placeholder": "set on save",
+                    "maxlength": 30,
+                    "readonly": 1,
+                    "parent_repeater": "field_kp_pf_timeline_options",
+                    "wrapper": {
+                        "width": "22",
+                        "class": "",
+                        "id": ""
+                    }
+                }
+            ]
+        },
+        {
             "key": "field_kp_pf_tab_text",
             "label": "Headings",
             "name": "",
@@ -221,5 +382,5 @@
     "active": true,
     "description": "Spec 07: guided project form ([kp_project_form]).",
     "show_in_rest": 0,
-    "modified": 1765700000
+    "modified": 1765800000
 }
