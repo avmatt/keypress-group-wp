@@ -32,6 +32,36 @@
     gap: 24px;
 }
 
+/*
+ * Give the form room where it sits in block layouts (the Contact page puts it
+ * in the middle of 20/60/20 columns inside a padded group). :has() scopes
+ * this to the containers around the form; older browsers keep the narrower
+ * layout.
+ */
+.wp-block-columns:has(> .wp-block-column > .kp-pf) > .wp-block-column:has(> .kp-pf) {
+    flex: 0 1 720px !important; /* beats the column's inline flex-basis */
+}
+
+.wp-block-columns:has(> .wp-block-column > .kp-pf) > .wp-block-column:not(:has(> .kp-pf)) {
+    flex: 1 1 0 !important;
+    min-width: 0;
+}
+
+/* Stacked columns (WordPress stacks them below 782px): empty side columns
+   would only add gaps above and below the form. */
+@media (max-width: 781.98px) {
+    .wp-block-columns:has(> .wp-block-column > .kp-pf) > .wp-block-column:empty {
+        display: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .wp-block-group__inner-container:has(.kp-pf) {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
 /* Honeypot: off-screen, not display:none (some bots skip hidden fields). */
 .kp-pf__hp {
     position: absolute;
