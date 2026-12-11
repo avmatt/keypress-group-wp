@@ -111,7 +111,6 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 }
 /* The row hugs its tallest item, so the padding is the same on all four sides. */
 .kp-header--floating .kp-header__inner { min-height: 0; padding: 0 var(--kp-island-pad); }
-.kp-header--floating .kp-header__remote,
 .kp-header--floating .kp-nav-secondary { display: none; }
 
 /* --- Logo (spec 01 will replace the PNG with the inline SVG) --- */
@@ -159,10 +158,17 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 .kp-header__actions { display: flex; align-items: center; gap: 16px; }
 .kp-header__actions { gap: 10px; }
 
-/* Secondary button: outlined, lighter than the main button. */
+/*
+ * Secondary button: outlined, lighter than the main button. Headset icon plus
+ * label; the label folds away (icon-only, square) when the header floats and
+ * at 992-1199px. It stays readable to screen readers; `title` gives a tooltip.
+ */
 .kp-header__remote {
-    display: inline-block;
-    padding: calc(.5rem - 1px) calc(1rem - 1px);
+    --kp-remote-px: calc(1rem - 1px);
+    display: inline-flex;
+    align-items: center;
+    column-gap: 6px;
+    padding: calc(.5rem - 1px) var(--kp-remote-px);
     border: 1px solid #b9c4d0;
     border-radius: 8px;
     background-color: transparent;
@@ -172,7 +178,18 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
     line-height: calc(15px * 1.5); /* same height as the main button */
     white-space: nowrap;
     text-decoration: none;
+    transition: padding .45s var(--kp-ease-out), column-gap .45s var(--kp-ease-out);
 }
+.kp-header__remote-icon { flex: none; display: block; }
+.kp-header__remote-label {
+    display: block;
+    max-width: 12em;
+    overflow: hidden;
+    transition: max-width .45s var(--kp-ease-out), opacity .3s ease;
+}
+/* Icon-only: square, same height as the main button (22.5px line + 16px). */
+.kp-header--floating .kp-header__remote { --kp-remote-px: calc((38.5px - 18px) / 2 - 1px); column-gap: 0; }
+.kp-header--floating .kp-header__remote-label { max-width: 0; opacity: 0; }
 .kp-header__remote:hover,
 .kp-header__remote:focus {
     border-color: var(--kp-header-ink);
@@ -257,7 +274,8 @@ body.admin-bar .kp-header { top: var(--wp-admin--admin-bar--height, 32px); }
 @media (min-width: 992px) and (max-width: 1199.98px) {
     .kp-header__nav .nav-link { padding: .5rem .35rem; letter-spacing: 1px; font-size: 14px; }
     .kp-header__inner { column-gap: 8px; }
-    .kp-header__remote { padding-left: calc(.75rem - 1px); padding-right: calc(.75rem - 1px); font-size: 13px; }
+    .kp-header__remote { --kp-remote-px: calc((38.5px - 18px) / 2 - 1px); column-gap: 0; }
+    .kp-header__remote-label { max-width: 0; opacity: 0; }
     .kp-header__cta.btn { padding-left: .75rem; padding-right: .75rem; }
 }
 
@@ -276,5 +294,7 @@ body:not(.js-enabled) .kp-header__nav .dropdown:focus-within > .dropdown-menu { 
 @media (prefers-reduced-motion: reduce) {
     .kp-header,
     .kp-header__bar.navbar,
-    .kp-header__inner { transition: none; }
+    .kp-header__inner,
+    .kp-header__remote,
+    .kp-header__remote-label { transition: none; }
 }
