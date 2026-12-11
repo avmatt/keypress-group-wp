@@ -139,14 +139,19 @@ $kp_invalid = function ( $field ) use ( $kp_p, $kp_errors ) {
 				<span class="kp-pf__eyebrow">Step 2 of 3</span>
 				<span class="kp-pf__title"><?php echo esc_html( kp_project_form_setting( 'step2_title' ) ); ?></span>
 			</legend>
-			<fieldset class="kp-pf__group">
-				<legend class="kp-pf__label">What runs things today? <span class="kp-pf__optional">(optional)</span></legend>
-				<?php $kp_chips( 'system', false ); ?>
-			</fieldset>
-			<fieldset class="kp-pf__group">
-				<legend class="kp-pf__label">When would you like to start? <span class="kp-pf__optional">(optional)</span></legend>
-				<?php $kp_chips( 'timeline', false ); ?>
-			</fieldset>
+			<?php // A question whose options were all removed in Site Options is left out. ?>
+			<?php if ( ! empty( $kp_choices['system'] ) ) : ?>
+				<fieldset class="kp-pf__group">
+					<legend class="kp-pf__label">What runs things today? <span class="kp-pf__optional">(optional)</span></legend>
+					<?php $kp_chips( 'system', false ); ?>
+				</fieldset>
+			<?php endif; ?>
+			<?php if ( ! empty( $kp_choices['timeline'] ) ) : ?>
+				<fieldset class="kp-pf__group">
+					<legend class="kp-pf__label">When would you like to start? <span class="kp-pf__optional">(optional)</span></legend>
+					<?php $kp_chips( 'timeline', false ); ?>
+				</fieldset>
+			<?php endif; ?>
 			<div class="kp-pf__field">
 				<label class="kp-pf__label" for="<?php echo esc_attr( $kp_p ); ?>-message">Anything else we should know? <span class="kp-pf__optional">(optional)</span></label>
 				<textarea id="<?php echo esc_attr( $kp_p ); ?>-message" name="message" rows="2" maxlength="3000"><?php echo esc_textarea( $kp_value( 'message' ) ); ?></textarea>

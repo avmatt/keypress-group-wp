@@ -35,35 +35,145 @@ const KP_PF_RATE_WINDOW = 600; // ...per 10 minutes.
  * ------------------------------------------------------------------------ */
 
 /**
- * The choice questions: value => label. Values are stable (analytics, meta);
- * labels are what people see and what the email/HubSpot get.
+ * Default answer options: code => label. Used until Site Options > Project
+ * form > Answer options is saved.
+ *
+ * @return array<string, array<string, string>>
+ */
+function kp_project_form_default_choices() {
+	return array(
+		'need'     => array(
+			'new'       => 'Build new software',
+			'modernize' => 'Modernize an existing system',
+			'connect'   => 'Connect our systems',
+			'reporting' => 'Better reporting',
+			'unsure'    => 'Not sure yet',
+		),
+		'system'   => array(
+			'access'       => 'MS Access',
+			'dotnet'       => '.NET / SQL Server',
+			'spreadsheets' => 'Spreadsheets',
+			'other'        => 'Something else',
+		),
+		'timeline' => array(
+			'now'       => 'Right away',
+			'quarter'   => 'Next 3 months',
+			'exploring' => 'Just exploring',
+		),
+	);
+}
+
+/**
+ * The answer options: code => label, per question.
+ *
+ * Editors manage them in Site Options > Project form > Answer options. The
+ * code is fixed when an option is first saved (kp_project_form_fill_codes())
+ * and is what analytics get (generate_lead's need); the label is what
+ * visitors see and what the lead, email and HubSpot get. So rewording an
+ * option keeps reports consistent.
+ *
+ * Never saved: the defaults. Saved empty: no options, so the question is
+ * hidden (except "What can we help with?", which falls back to the defaults
+ * because it is required).
  *
  * @return array<string, array<string, string>>
  */
 function kp_project_form_choices() {
-	return apply_filters(
-		'kp_project_form_choices',
-		array(
-			'need'     => array(
-				'new'       => 'Build new software',
-				'modernize' => 'Modernize an existing system',
-				'connect'   => 'Connect our systems',
-				'reporting' => 'Better reporting',
-				'unsure'    => 'Not sure yet',
-			),
-			'system'   => array(
-				'access'       => 'MS Access',
-				'dotnet'       => '.NET / SQL Server',
-				'spreadsheets' => 'Spreadsheets',
-				'other'        => 'Something else',
-			),
-			'timeline' => array(
-				'now'       => 'Right away',
-				'quarter'   => 'Next 3 months',
-				'exploring' => 'Just exploring',
-			),
-		)
-	);
+	static $choices = null;
+
+	if ( null !== $choices ) {
+		return $choices;
+	}
+
+	$choices = kp_project_form_default_choices();
+
+	foreach ( array_keys( $choices ) as $question ) {
+		if ( false === get_option( 'options_kp_pf_' . $question . '_options', false ) || ! function_exists( 'get_field' ) ) {
+			continue; // Never saved: defaults.
+		}
+
+		$options = array();
+		$rows    = get_field( 'kp_pf_' . $question . '_options', 'option' );
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$label = isset( $row['label'] ) ? trim( (string) $row['label'] ) : '';
+			$code  = isset( $row['code'] ) ? sanitize_key( $row['code'] ) : '';
+			if ( '' !== $label && '' !== $code && ! isset( $options[ $code ] ) ) {
+				$options[ $code ] = $label;
+			}
+		}
+
+		if ( $options || 'need' !== $question ) {
+			$choices[ $question ] = $options;
+		}
+	}
+
+	$choices = apply_filters( 'kp_project_form_choices', $choices );
+
+	return $choices;
+}
+
+/**
+ * Give every saved answer option a code, once. Runs after Site Options is
+ * saved. Existing codes are kept (so rewording a label doesn't change it);
+ * new rows get one from their label; a duplicated row gets a new one.
+ *
+ * @param string|int $post_id ACF post ID being saved.
+ */
+function kp_project_form_fill_codes( $post_id ) {
+	if ( 'options' !== $post_id || ! function_exists( 'get_field' ) ) {
+		return;
+	}
+
+	foreach ( array_keys( kp_project_form_default_choices() ) as $question ) {
+		$field = 'field_kp_pf_' . $question . '_options';
+		$rows  = get_field( $field, 'option', false );
+		if ( ! is_array( $rows ) || ! $rows ) {
+			continue;
+		}
+
+		$used    = array();
+		$changed = false;
+		$clean   = array();
+
+		foreach ( $rows as $row ) {
+			$label = isset( $row['field_kp_pf_opt_label_' . $question] ) ? (string) $row['field_kp_pf_opt_label_' . $question] : '';
+			$code  = isset( $row['field_kp_pf_opt_code_' . $question] ) ? sanitize_key( $row['field_kp_pf_opt_code_' . $question] ) : '';
+
+			if ( '' === $code || isset( $used[ $code ] ) ) {
+				$code    = kp_project_form_new_code( $label, $used );
+				$changed = true;
+			}
+			$used[ $code ] = true;
+
+			$clean[] = array(
+				'label' => $label,
+				'code'  => $code,
+			);
+		}
+
+		if ( $changed ) {
+			update_field( $field, $clean, 'option' );
+		}
+	}
+}
+add_action( 'acf/save_post', 'kp_project_form_fill_codes', 20 );
+
+/**
+ * A short code from a label, unique among $used: "Build new software" ->
+ * "build-new-software" (max 30 characters), then -2, -3…
+ *
+ * @param string              $label Option label.
+ * @param array<string, bool> $used  Codes taken.
+ * @return string
+ */
+function kp_project_form_new_code( $label, $used ) {
+	$base = substr( trim( sanitize_title( $label ), '-' ), 0, 30 );
+	$base = '' === $base ? 'option' : rtrim( $base, '-' );
+	$code = $base;
+	for ( $n = 2; isset( $used[ $code ] ); $n++ ) {
+		$code = substr( $base, 0, 26 ) . '-' . $n;
+	}
+	return sanitize_key( $code );
 }
 
 /**
