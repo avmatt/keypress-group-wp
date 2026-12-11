@@ -1,0 +1,78 @@
+/*
+ * Proof bar (spec 05): template-parts/proof-bar.php.
+ * Four columns with thin dividers; 2×2 below 768px.
+ */
+
+.kp-proof {
+    padding: 28px 0;
+    border-bottom: 1px solid #dfe4ea;
+}
+
+.kp-proof__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kp-proof__item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 4px 20px;
+    border-left: 1px solid #dfe4ea;
+}
+
+.kp-proof__item:first-child {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.kp-proof__value {
+    display: block;
+    line-height: 1.1;
+}
+
+/* The number: brand blue, large (3:1 contrast is enough at this size). */
+.kp-proof__num {
+    display: inline-block;
+    font-family: 'Raleway', sans-serif;
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    font-weight: 600;
+    color: var(--kp-blue, #4d93d8);
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+}
+
+.kp-proof__label {
+    font-size: 0.95rem;
+    line-height: 1.35;
+    color: #4a5562;
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 767.98px) {
+    .kp-proof {
+        padding: 24px 0;
+    }
+
+    .kp-proof__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 20px;
+    }
+
+    .kp-proof__item:nth-child(odd) {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .kp-proof__item:nth-child(even) {
+        padding-right: 0;
+    }
+
+    .kp-proof__label {
+        font-size: 0.875rem;
+    }
+}

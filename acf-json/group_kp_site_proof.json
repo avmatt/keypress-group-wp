@@ -1,0 +1,95 @@
+{
+    "key": "group_kp_site_proof",
+    "title": "Proof bar",
+    "fields": [
+        {
+            "key": "field_kp_proof_items",
+            "label": "Proof bar items",
+            "name": "kp_proof_items",
+            "type": "repeater",
+            "instructions": "The facts under the home page hero (and on the ad landing pages). Up to 4. Each number counts up from 0 the first time it scrolls into view; 0 stays 0. Leave the list empty to use the defaults: 77% of clients return for more projects, 20+ years building business software, 100% U.S.-based engineering team, 0 offshore hand-offs.",
+            "required": 0,
+            "layout": "table",
+            "min": 0,
+            "max": 4,
+            "collapsed": "",
+            "button_label": "Add item",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_kp_proof_number",
+                    "label": "Number",
+                    "name": "number",
+                    "type": "number",
+                    "instructions": "Digits only, e.g. 77. Up to 2 decimals.",
+                    "required": 1,
+                    "default_value": "",
+                    "min": 0,
+                    "max": "",
+                    "step": "any",
+                    "placeholder": "77",
+                    "parent_repeater": "field_kp_proof_items",
+                    "wrapper": { "width": "16", "class": "", "id": "" }
+                },
+                {
+                    "key": "field_kp_proof_prefix",
+                    "label": "Prefix",
+                    "name": "prefix",
+                    "type": "text",
+                    "instructions": "Optional, e.g. $",
+                    "required": 0,
+                    "default_value": "",
+                    "maxlength": 3,
+                    "placeholder": "",
+                    "parent_repeater": "field_kp_proof_items",
+                    "wrapper": { "width": "12", "class": "", "id": "" }
+                },
+                {
+                    "key": "field_kp_proof_suffix",
+                    "label": "Suffix",
+                    "name": "suffix",
+                    "type": "text",
+                    "instructions": "Optional, e.g. % or +",
+                    "required": 0,
+                    "default_value": "",
+                    "maxlength": 3,
+                    "placeholder": "%",
+                    "parent_repeater": "field_kp_proof_items",
+                    "wrapper": { "width": "12", "class": "", "id": "" }
+                },
+                {
+                    "key": "field_kp_proof_label",
+                    "label": "Label",
+                    "name": "label",
+                    "type": "text",
+                    "instructions": "Short: about 40 characters.",
+                    "required": 1,
+                    "default_value": "",
+                    "maxlength": 60,
+                    "placeholder": "of clients return for more projects",
+                    "parent_repeater": "field_kp_proof_items",
+                    "wrapper": { "width": "", "class": "", "id": "" }
+                }
+            ]
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "kp-site-proof"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Spec 05: proof bar under the home page hero.",
+    "show_in_rest": 0,
+    "modified": 1765500000
+}

@@ -150,3 +150,41 @@ Variable for `location`, before checking them in GTM Preview.
 
 **Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
 after deploying, since every page's markup changed.
+
+## Spec 05: Proof bar
+
+**Command**
+
+```sh
+wp kp migrate 05 --dry-run
+wp kp migrate 05
+```
+
+What it does:
+
+- Home page (the static front page): removes the old "Repeat Business Rate:
+  ~77%…" quote, the two separators around it and the spacer after it (so the
+  gap stays one spacer high). The previous version stays in the page's
+  revisions. Running it again prints "already removed". If the quote isn't a
+  top-level Quote block on production, the migration warns and changes
+  nothing; delete it by hand in the editor instead.
+- Site proof: fills the proof bar list with the four default items, so the
+  client sees real rows to edit. Only if the list was never saved.
+- Flushes W3 Total Cache if it changed anything.
+
+The bar itself is theme code (`inc/proof-bar.php`,
+`template-parts/proof-bar.php`, `assets/css/kp-proof-bar.css`,
+`assets/js/kp-countup.js`). It is added right after the home page hero (the
+first Cover block) at render time; the page content is not edited for that.
+
+**Content to enter by hand:** none required. **Site proof** (new item in the
+wp-admin menu; field group in `acf-json/`, sync it if ACF shows "Sync
+available") has up to four rows: number, optional prefix/suffix, label.
+Defaults: 77% of clients return for more projects, 20+ years building
+business software, 100% U.S.-based engineering team, 0 offshore hand-offs.
+
+**Before launch (client):** confirm the "20+ years" and "0 offshore
+hand-offs" wording.
+
+**Also:** purge the page cache (W3 Total Cache) and any CDN or host cache
+after deploying, since the home page markup changed.
