@@ -693,6 +693,10 @@ No migration needed:
   closing band holds the form too. The header, mobile bar and hero
   "Discuss Your Project" buttons jump to the form on the page when there
   is one. Contact is unchanged.
+- **Home page articles:** compact cards (small photo, title, topic, date),
+  two by two for four articles, with "View all articles" beside the
+  section heading.
+- **Quiz:** the A/B/C letters show from the first question.
 
 **Content entered by hand (optional)**
 

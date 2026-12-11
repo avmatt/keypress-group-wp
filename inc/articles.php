@@ -207,6 +207,8 @@ function kp_article_data( $post ) {
 		'minutes'      => kp_article_minutes( $post ),
 		'summary'      => kp_article_summary( $post ),
 		'thumbnail_id' => (int) get_post_thumbnail_id( $post ),
+		'date'         => get_the_date( '', $post ),
+		'date_iso'     => get_the_date( 'c', $post ),
 	);
 }
 
@@ -227,11 +229,14 @@ function kp_article_read_label( $minutes ) {
  * @param int[] $post_ids Articles, in order.
  * @param array $args     featured (bool): first card wide; wrapper_class (string);
  *                        heading (string): a visually hidden h2 above the
- *                        cards, where the page has no heading for the list.
+ *                        cards, where the page has no heading for the list;
+ *                        compact (bool): small side-by-side cards (photo,
+ *                        title, topic, date) with a "View all articles"
+ *                        link, for the home page.
  * @return string
  */
 function kp_article_list( $post_ids, $args = array() ) {
-	$args     = wp_parse_args( $args, array( 'featured' => false, 'wrapper_class' => '', 'heading' => '' ) );
+	$args     = wp_parse_args( $args, array( 'featured' => false, 'wrapper_class' => '', 'heading' => '', 'compact' => false ) );
 	$post_ids = array_values( array_filter( array_map( 'intval', $post_ids ) ) );
 	if ( ! $post_ids ) {
 		return '';
@@ -243,6 +248,10 @@ function kp_article_list( $post_ids, $args = array() ) {
 	$thumbs = array_filter( array_map( 'get_post_thumbnail_id', $post_ids ) );
 	if ( $thumbs ) {
 		_prime_post_caches( array_map( 'intval', $thumbs ), false, true );
+	}
+
+	if ( $args['compact'] ) {
+		return kp_article_compact_list( $post_ids, $args );
 	}
 
 	$featured = $args['featured'] && count( $post_ids ) > 2;
@@ -271,6 +280,36 @@ function kp_article_list( $post_ids, $args = array() ) {
 					);
 					?>
 				</li>
+			<?php endforeach; ?>
+		</ul>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+/**
+ * Compact list (see kp_article_list()): a row of small cards, and a link to
+ * the Articles page that sits beside the section's heading (kp-articles.css).
+ *
+ * @param int[] $post_ids Articles (caches already primed).
+ * @param array $args     As kp_article_list().
+ * @return string
+ */
+function kp_article_compact_list( $post_ids, $args ) {
+	$page   = get_page_by_path( 'articles', OBJECT, 'page' );
+	$more   = $page && 'publish' === $page->post_status ? get_permalink( $page ) : '';
+	$label  = apply_filters( 'kp_article_more_label', __( 'View all articles', 'keypress' ) );
+	$reveal = function_exists( 'kp_reveal_auto_enabled' ) && kp_reveal_auto_enabled();
+
+	ob_start();
+	?>
+	<div class="<?php echo esc_attr( trim( 'kp-article-list kp-article-list--compact ' . $args['wrapper_class'] ) ); ?>">
+		<?php if ( '' !== $more && ! is_page( 'articles' ) ) : ?>
+			<p class="kp-article-list__more"><a href="<?php echo esc_url( $more ); ?>"><?php echo esc_html( $label ); ?> <span aria-hidden="true">&rarr;</span></a></p>
+		<?php endif; ?>
+		<ul class="kp-article-compact-grid" style="--kp-ac-cols:<?php echo (int) ( 4 === count( $post_ids ) ? 2 : min( 3, count( $post_ids ) ) ); ?>"<?php echo $reveal ? ' data-kp-reveal-group' : ''; ?>>
+			<?php foreach ( $post_ids as $post_id ) : ?>
+				<li><?php get_template_part( 'template-parts/article-compact', null, array( 'post' => $post_id ) ); ?></li>
 			<?php endforeach; ?>
 		</ul>
 	</div>
@@ -337,6 +376,7 @@ function kp_article_pre_render_getwid_list( $pre, $block ) {
 			'wrapper_class' => $class,
 			// /articles/ goes from its h1 straight to the cards' h3s.
 			'heading'       => $on_articles_page ? __( 'All articles', 'keypress' ) : '',
+			'compact'       => (bool) apply_filters( 'kp_article_list_compact', is_front_page(), $attrs ),
 		)
 	);
 }

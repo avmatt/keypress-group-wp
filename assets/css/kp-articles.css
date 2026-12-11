@@ -77,3 +77,128 @@
 .kp-article-meta__sep {
     opacity: 0.7;
 }
+
+/* --- Compact list (home page): kp_article_compact_list() ---------------- */
+.kp-article-compact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+@media (min-width: 768px) {
+    .kp-article-compact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 1200px) {
+    .kp-article-compact-grid { grid-template-columns: repeat(var(--kp-ac-cols, 3), minmax(0, 1fr)); }
+}
+
+.kp-article-compact {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 100%;
+    padding: 12px;
+    border: 1px solid var(--kp-line, #d6e1ee);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--kp-navy, #002649);
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(0, 38, 73, 0.04);
+    transition: border-color .2s ease, box-shadow .25s ease;
+}
+.kp-article-compact:hover,
+.kp-article-compact:focus-visible {
+    border-color: var(--kp-action, #1f5fbf);
+    box-shadow: 0 10px 24px -14px rgba(0, 38, 73, 0.35);
+    color: var(--kp-navy, #002649);
+    text-decoration: none;
+}
+.kp-article-compact:focus-visible { outline: 3px solid var(--kp-action, #1f5fbf); outline-offset: 2px; }
+
+.kp-article-compact__media {
+    flex: 0 0 104px;
+    height: 80px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--kp-tint, #eaf2fb);
+}
+.kp-article-compact__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.kp-article-compact__body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+.kp-article-compact__title {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+.kp-article-compact:hover .kp-article-compact__title { color: var(--kp-action, #1f5fbf); }
+.kp-article-compact__topic {
+    color: var(--kp-action, #1f5fbf);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+.kp-article-compact__date {
+    color: #44566b; /* 7.4:1 */
+    font-size: 13px;
+}
+
+/* "View all articles" beside the section heading: the list's wrapper
+   steps aside (display: contents) so its link and grid share a grid with
+   the heading. Without :has() the link sits above the cards. */
+.kp-article-list__more {
+    margin: 0 0 12px;
+    text-align: right;
+}
+.kp-article-list__more a {
+    color: var(--kp-action, #1f5fbf);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+:is(.entry-content, .wp-block-group__inner-container, .wp-block-group.is-layout-flex):has(> .kp-article-list--compact) {
+    display: grid !important; /* a flex Group (stack layout) too */
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 24px;
+    align-items: end;
+}
+:is(.entry-content, .wp-block-group__inner-container, .wp-block-group.is-layout-flex):has(> .kp-article-list--compact) > * {
+    grid-column: 1 / -1;
+}
+:is(.entry-content, .wp-block-group__inner-container, .wp-block-group.is-layout-flex) > .kp-article-list--compact {
+    display: contents;
+}
+:is(.entry-content, .wp-block-group__inner-container, .wp-block-group.is-layout-flex):has(> .kp-article-list--compact) > :is(h2, .wp-block-heading):has(+ .kp-article-list--compact) {
+    grid-column: 1;
+}
+.kp-article-list--compact > .kp-article-list__more {
+    grid-column: 2;
+    align-self: end;
+    margin-bottom: calc(0.5rem + 2px); /* baseline with the heading */
+}
+.kp-article-list--compact > .kp-article-compact-grid {
+    grid-column: 1 / -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kp-article-compact { transition: none; }
+}
+
