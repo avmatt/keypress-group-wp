@@ -1,14 +1,93 @@
 /**
- * Mobile menu toggle (below 992px). Replaces Bootstrap's collapse plugin, so
- * the theme no longer needs jQuery or Bootstrap's JS. Uses Bootstrap's own
- * CSS classes (.collapse, .collapsing, .show), so the 0.35s height animation
- * and its reduced-motion behaviour stay the same.
+ * Header menu behaviour that Bootstrap's JS used to provide, so the theme no
+ * longer needs jQuery or Bootstrap's JS. Uses Bootstrap's own CSS classes,
+ * so the look, the 0.35s collapse animation and its reduced-motion
+ * behaviour stay the same.
  *
- * Markup: <button data-kp-toggle data-target="#id" aria-controls="id"
- * aria-expanded="false"> and <div id="id" class="collapse">.
+ * 1. Mobile menu toggle (below 992px). Markup: <button data-kp-toggle
+ *    data-target="#id" aria-controls="id" aria-expanded="false"> and
+ *    <div id="id" class="collapse">.
+ * 2. Dropdown submenus from KP_Nav_Walker (any parent item other than the
+ *    Services shelf): <a class="dropdown-toggle" data-toggle="dropdown"
+ *    role="button" aria-expanded="false"> followed by .dropdown-menu.
  */
 (function () {
 	'use strict';
+
+	// --- 2. Dropdown submenus --------------------------------------------
+
+	var DROPDOWN = '[data-toggle="dropdown"]';
+
+	function dropdownMenu(toggle) {
+		var li = toggle.parentElement;
+		return li ? li.querySelector('.dropdown-menu') : null;
+	}
+
+	function setDropdown(toggle, open) {
+		var dd = dropdownMenu(toggle);
+		if (!dd) {
+			return;
+		}
+		toggle.parentElement.classList.toggle('show', open);
+		dd.classList.toggle('show', open);
+		toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+	}
+
+	function closeDropdowns(except) {
+		var open = document.querySelectorAll(DROPDOWN + '[aria-expanded="true"]');
+		for (var i = 0; i < open.length; i++) {
+			if (open[i] !== except) {
+				setDropdown(open[i], false);
+			}
+		}
+	}
+
+	document.addEventListener('click', function (e) {
+		var toggle = e.target.closest ? e.target.closest(DROPDOWN) : null;
+		if (toggle) {
+			e.preventDefault();
+			var open = 'true' !== toggle.getAttribute('aria-expanded');
+			closeDropdowns(toggle);
+			setDropdown(toggle, open);
+			return;
+		}
+		// A click outside any open dropdown closes it.
+		if (!e.target.closest || !e.target.closest('.dropdown-menu.show')) {
+			closeDropdowns(null);
+		}
+	});
+
+	document.addEventListener('keydown', function (e) {
+		var toggle = e.target.closest ? e.target.closest(DROPDOWN) : null;
+		// The toggle is a link with role="button": Space should press it too.
+		if (toggle && (' ' === e.key || 'Spacebar' === e.key)) {
+			e.preventDefault();
+			toggle.click();
+			return;
+		}
+		if ('Escape' === e.key || 'Esc' === e.key) {
+			var open = document.querySelector(DROPDOWN + '[aria-expanded="true"]');
+			if (open) {
+				var hadFocus = open.parentElement.contains(document.activeElement);
+				setDropdown(open, false);
+				if (hadFocus) {
+					open.focus();
+				}
+			}
+		}
+	});
+
+	// Focus leaving an open dropdown (Tab past its last item) closes it.
+	document.addEventListener('focusin', function (e) {
+		var open = document.querySelectorAll(DROPDOWN + '[aria-expanded="true"]');
+		for (var i = 0; i < open.length; i++) {
+			if (!open[i].parentElement.contains(e.target)) {
+				setDropdown(open[i], false);
+			}
+		}
+	});
+
+	// --- 1. Mobile menu toggle -------------------------------------------
 
 	var toggler = document.querySelector('[data-kp-toggle][data-target]');
 	var menu = toggler ? document.querySelector(toggler.getAttribute('data-target')) : null;
