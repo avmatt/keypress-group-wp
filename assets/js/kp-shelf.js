@@ -10,8 +10,8 @@
  *   A click while hover has it open keeps it open (it was meant to open it).
  * - Never starts opening before a close has finished: an open asked for
  *   while closing waits for the close to end.
- * - Closes on Esc (focus back to the button), and on desktop on a click
- *   outside, focus leaving it, or another shelf opening.
+ * - Closes on Esc (focus back to the button), and on desktop on a press
+ *   outside (pointerdown, so taps count on iOS), focus leaving it, or another shelf opening.
  */
 (function () {
 	'use strict';
@@ -186,7 +186,9 @@
 			}, 0);
 		});
 
-		document.addEventListener('click', function (e) {
+		// pointerdown, not click: iOS Safari sends no click for a tap on
+		// content that isn't clickable, so a tap outside would never close it.
+		document.addEventListener('pointerdown', function (e) {
 			if (desktop.matches && state === 'open' && !li.contains(e.target)) {
 				close();
 			}
