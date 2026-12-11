@@ -17,7 +17,7 @@
     "instruction_placement": "label",
     "hide_on_screen": "",
     "active": true,
-    "description": "UI refresh A: band above the footer.",
+    "description": "UI refresh C: the “Prefer to talk?” panel beside the project form on Contact.",
     "show_in_rest": 0,
     "modified": 1765411200,
     "fields": [
@@ -36,7 +36,7 @@
             "name": "kp_contact_text",
             "type": "textarea",
             "required": 0,
-            "instructions": "One sentence under the heading. Leave empty for the default.",
+            "instructions": "One sentence under the heading. Leave empty for the default; enter a single dash (-) to show none.",
             "rows": 2,
             "new_lines": "",
             "maxlength": 200
@@ -56,7 +56,7 @@
             "name": "kp_contact_phone_label",
             "type": "text",
             "required": 0,
-            "instructions": "Leave empty for “1-855-KPGROUP”. The digits show underneath when this differs.",
+            "instructions": "Leave empty to show the phone number (or “1-855-KPGROUP” while it is the main number). When this differs from the number, the digits show underneath.",
             "maxlength": 30
         },
         {

@@ -26,8 +26,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Long checklists on pages: two (or three) columns on wider screens.
  *
- * Only lists at the top level of the content or of a Group, so lists in
- * Columns, icon boxes, FAQs and articles keep their single column.
+ * Only lists at the top level of the content or of a Group, and never
+ * anywhere inside a Column, Cover, Media & Text or a Getwid block (even
+ * through a Group), so lists in narrow places, icon boxes, FAQs and
+ * articles keep their single column. Containers inside a narrow block get
+ * the `kpNarrow` attribute so the flag passes down the tree.
  *
  * @param array         $parsed Parsed block.
  * @param array         $source Source block.
@@ -35,9 +38,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array
  */
 function kp_services_mark_list_context( $parsed, $source, $parent = null ) {
+	$narrow = false;
+	if ( $parent instanceof WP_Block ) {
+		$narrow = in_array( $parent->name, array( 'core/column', 'core/cover', 'core/media-text', 'core/list-item' ), true )
+			|| 0 === strpos( (string) $parent->name, 'getwid/' )
+			|| ! empty( $parent->parsed_block['attrs']['kpNarrow'] );
+	}
+
 	if ( in_array( $parsed['blockName'], array( 'core/list', 'ub/styled-list' ), true ) ) {
-		$top = null === $parent || 'core/group' === $parent->name;
-		$parsed['attrs']['kpTopLevel'] = $top;
+		$parsed['attrs']['kpTopLevel'] = ! $narrow && ( null === $parent || 'core/group' === $parent->name );
+	} elseif ( $narrow && ! empty( $parsed['innerBlocks'] ) ) {
+		$parsed['attrs']['kpNarrow'] = true;
 	}
 	return $parsed;
 }
@@ -116,7 +127,7 @@ function kp_contact_aside_defaults() {
 		'heading'     => 'Prefer to talk?',
 		'text'        => 'Call us and you’ll speak with someone who knows custom business software.',
 		'phone'       => function_exists( 'kp_mobile_bar_setting' ) ? kp_mobile_bar_setting( 'phone' ) : '1-855-574-7687',
-		'phone_label' => '1-855-KPGROUP',
+		'phone_label' => '', // Empty: the number itself, or 1-855-KPGROUP for the default number.
 		'next_title'  => 'What happens next',
 		'next_steps'  => array(
 			'We read your answers and reply within one business day.',
@@ -144,9 +155,18 @@ function kp_contact_aside_settings() {
 		}
 	}
 
+	if ( '-' === $out['text'] ) {
+		$out['text'] = ''; // A single dash hides the sentence.
+	}
+
 	$steps = get_field( 'kp_contact_next_steps', 'option' );
 	if ( is_string( $steps ) && '' !== trim( $steps ) ) {
 		$out['next_steps'] = array_values( array_filter( array_map( 'trim', preg_split( '/\R/', $steps ) ) ) );
+	}
+
+	if ( '' === $out['phone_label'] ) {
+		$is_default        = function_exists( 'kp_tel_uri' ) && 'tel:+18555747687' === kp_tel_uri( $out['phone'] );
+		$out['phone_label'] = $is_default ? '1-855-KPGROUP' : $out['phone'];
 	}
 
 	return $out;
@@ -160,11 +180,12 @@ function kp_contact_aside_settings() {
 function kp_contact_aside_shortcode() {
 	$s   = kp_contact_aside_settings();
 	$tel = function_exists( 'kp_tel_uri' ) ? kp_tel_uri( $s['phone'] ) : '';
+	$id  = wp_unique_id( 'kp-contact-aside-title-' );
 
 	ob_start();
 	?>
-	<aside class="kp-contact-aside" aria-labelledby="kp-contact-aside-title">
-		<h2 class="kp-contact-aside__title" id="kp-contact-aside-title"><?php echo esc_html( $s['heading'] ); ?></h2>
+	<aside class="kp-contact-aside" aria-labelledby="<?php echo esc_attr( $id ); ?>">
+		<h2 class="kp-contact-aside__title" id="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $s['heading'] ); ?></h2>
 		<?php if ( '' !== $s['text'] ) : ?>
 			<p class="kp-contact-aside__text"><?php echo esc_html( $s['text'] ); ?></p>
 		<?php endif; ?>
