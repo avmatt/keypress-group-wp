@@ -717,3 +717,19 @@ No migration needed:
 
 **After deploying:** purge W3 Total Cache.
 
+
+## Home alignment and arrow icons (feature/ui-e-home-align)
+
+**Run:** `wp kp migrate 15` removes the divider line above the home page's
+articles (the Separator right before the article list). Safe to run again.
+
+**No migration needed (theme only):**
+- The proof bar's background stays full width; its items now line up with
+  the content column, as do the five service cards and the four
+  capability cards.
+- Every text arrow (→) in theme output is now an arrow icon (inline SVG in
+  the link's colour): hero, closing band, case study links, "View all
+  articles", quiz links, "Learn more". A "→" typed at the end of a quiz
+  link text in settings is replaced by the icon.
+
+**After deploying:** purge W3 Total Cache.
