@@ -70,7 +70,7 @@ $kp_anchor = ! empty( $block['anchor'] ) ? $block['anchor'] : '';
 						$kp_blank = '_blank' === $kp_link['target'];
 						?>
 						<a class="kp-btn kp-btn--<?php echo 'primary' === $kp_which ? 'primary' : 'outline'; ?>" href="<?php echo esc_url( $kp_link['url'] ); ?>"<?php echo $kp_blank ? ' target="_blank" rel="noopener"' : ''; ?> data-kp-event="kp_hero_cta" data-kp-location="hero-<?php echo esc_attr( $kp_which ); ?>">
-							<?php echo esc_html( $kp_link['title'] ); ?><?php echo 'primary' === $kp_which ? ' <span aria-hidden="true">&rarr;</span>' : ''; ?>
+							<?php echo 'primary' === $kp_which ? kp_with_arrow( $kp_link['title'] ) : esc_html( $kp_link['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in kp_with_arrow(). ?>
 							<?php if ( $kp_blank ) : ?>
 								<span class="sr-only"><?php esc_html_e( '(opens in a new tab)', 'keypress' ); ?></span>
 							<?php endif; ?>
@@ -83,7 +83,7 @@ $kp_anchor = ! empty( $block['anchor'] ) ? $block['anchor'] : '';
 				<a class="kp-hero__result" href="<?php echo esc_url( $kp_hero['result']['url'] ); ?>">
 					<b><?php echo esc_html( $kp_hero['result']['number'] ); ?></b>
 					<span class="kp-hero__result-label"><?php echo esc_html( $kp_hero['result']['label'] ); ?><span class="sr-only">. <?php esc_html_e( 'Case study:', 'keypress' ); ?> <?php echo esc_html( $kp_hero['result']['headline'] ); ?></span></span>
-					<span class="kp-hero__result-arrow" aria-hidden="true">&rarr;</span>
+					<span class="kp-hero__result-arrow"><?php echo kp_arrow_icon(); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?></span>
 				</a>
 			<?php endif; ?>
 			</div>
@@ -116,7 +116,7 @@ $kp_anchor = ! empty( $block['anchor'] ) ? $block['anchor'] : '';
 						<?php endforeach; ?>
 					</ul>
 					<?php if ( function_exists( 'kp_quiz_page_url' ) ) : ?>
-						<p class="kp-hcard__foot"><?php esc_html_e( 'Not sure yet?', 'keypress' ); ?> <a href="<?php echo esc_url( kp_quiz_page_url( 'hero' ) ); ?>"><?php esc_html_e( 'Take the 60-second quiz', 'keypress' ); ?> <span aria-hidden="true">&rarr;</span></a></p>
+						<p class="kp-hcard__foot"><?php esc_html_e( 'Not sure yet?', 'keypress' ); ?> <a href="<?php echo esc_url( kp_quiz_page_url( 'hero' ) ); ?>"><?php esc_html_e( 'Take the 60-second quiz', 'keypress' ); ?> <?php echo kp_arrow_icon(); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?></a></p>
 					<?php endif; ?>
 				</div>
 			<?php endif; ?>

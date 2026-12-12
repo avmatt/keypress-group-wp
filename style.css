@@ -195,6 +195,29 @@ h5 { font-size: 1.1rem; }
     .kp-btn, .wp-block-button__link { transition: none; }
 }
 
+/* Right-arrow icon (kp_arrow_icon() in inc/theme.php): the link's colour,
+   sized to the text, nudged right when its link is hovered. Where CSS adds
+   the arrow, --kp-arrow-mask is the same shape as a mask. */
+:root {
+    --kp-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+}
+.kp-arrow {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.14em;
+    transition: transform .2s ease;
+}
+a:hover .kp-arrow,
+a:focus-visible .kp-arrow,
+.kp-cs-card:hover .kp-arrow,
+.kp-cs-feature:hover .kp-arrow { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) {
+    .kp-arrow { transition: none; }
+    a:hover .kp-arrow, a:focus-visible .kp-arrow, .kp-cs-card:hover .kp-arrow, .kp-cs-feature:hover .kp-arrow { transform: none; }
+}
+
 
 /* --- Content --- */
 .entry-content,

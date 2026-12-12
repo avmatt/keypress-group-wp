@@ -3,7 +3,7 @@
  * Modernization quiz entry points (spec 10).
  *
  * 1. The quiz page /modernization-quiz/ (wp kp migrate 10).
- * 2. Home hero: "Take the 60-second quiz →" under the headline (the hero is
+ * 2. Home hero: "Take the 60-second quiz" (with an arrow icon) under the headline (the hero is
  *    block content, so it's added at render time, like the proof bar).
  * 3. End of every article: a tinted card linking to the quiz page.
  * 4. Slide-in on articles and service pages (the pages in the Services
@@ -116,7 +116,7 @@ function kp_quiz_hero_link( $block_content, $block ) {
 	$link = sprintf(
 		'<p class="kp-quiz-hero-link"><a href="%s">%s</a></p>',
 		esc_url( kp_quiz_page_url( 'hero' ) ),
-		esc_html( $text )
+		kp_with_arrow( $text )
 	);
 
 	// Inside the inner container: before the last two closing </div>s.
@@ -150,7 +150,7 @@ function kp_quiz_article_card( $content ) {
 		esc_attr( kp_quiz_config()['text']['eyebrow'] ),
 		esc_html( $title ),
 		esc_url( kp_quiz_page_url( 'article' ) ),
-		esc_html( $link )
+		kp_with_arrow( $link )
 	);
 }
 add_filter( 'the_content', 'kp_quiz_article_card', 20 );

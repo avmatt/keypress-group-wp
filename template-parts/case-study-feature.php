@@ -83,7 +83,7 @@ $kp_classes = 'kp-cs-feature' . ( $kp_facts ? '' : ' kp-cs-feature--no-facts' ) 
 		<?php endif; ?>
 		<a class="kp-cs-feature__link" href="<?php echo esc_url( $kp_cs['url'] ); ?>">
 			<?php echo esc_html( $kp_more ); ?><span class="sr-only">: <?php echo esc_html( $kp_cs['headline'] ); ?></span>
-			<span aria-hidden="true">&rarr;</span>
+			<?php echo kp_arrow_icon(); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?>
 		</a>
 	</div>
 

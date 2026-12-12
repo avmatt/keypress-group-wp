@@ -51,7 +51,7 @@ $kp_contact = $kp_contact ? get_permalink( $kp_contact ) : home_url( '/contact/'
 		<p class="kp-quiz__muted"><?php echo esc_html( $kp_text['intro'] ); ?></p>
 		<p class="kp-quiz__nojs">
 			<?php echo esc_html( $kp_text['nojs'] ); ?>
-			<a href="<?php echo esc_url( $kp_contact . '#start' ); ?>"><?php echo esc_html( $kp_text['nojs_link'] ); ?> &rarr;</a>
+			<a href="<?php echo esc_url( $kp_contact . '#start' ); ?>"><?php echo kp_with_arrow( $kp_text['nojs_link'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in kp_with_arrow(). ?></a>
 		</p>
 		<div class="kp-quiz__start">
 			<button type="button" class="kp-quiz__btn" data-kp-quiz-start><?php echo esc_html( $kp_text['start'] ); ?></button>
