@@ -750,5 +750,10 @@ and `inc/content-polish.php` restyle the blocks already in the pages:
   `kp-team-member`); empty spacer-only bands are hidden.
 - Blog listing (/insights/, topics, tags, search): cards, two across, with
   topic chips.
+- Even spacing: Spacer blocks of any height become one rhythm (64px next to
+  coloured sections and at the top and bottom of the content, 32px between
+  blocks; 48/40 on smaller screens); no gap between two coloured sections;
+  coloured bands get the same padding. Horizontal dividers and empty
+  paragraphs are hidden.
 
 **After deploying:** purge W3 Total Cache.

@@ -9,6 +9,7 @@
  *   3. Tables                 7. FAQ
  *   4. Lists                  8. Team (About)
  *                             9. Empty bands
+ *  ...                        15. Section spacing, dividers
  */
 
 /* --- 1. Page cover heroes ------------------------------------------------
@@ -134,16 +135,15 @@
 .entry-content .wp-block-table figcaption { margin-top: 8px; color: #44566b; font-size: 14px; }
 
 /* --- 4. Lists ------------------------------------------------------------
-   Blue markers, a little air between items. Lists on navy keep light
-   markers. Styled lists (Ultimate Blocks) get the action blue icon. */
+   A little air between items. Markers take the text's own colour (dark on
+   light sections, light on navy); list icons are navy, or white on navy:
+   no third blue. Numbers are bold. */
 .entry-content :is(ul, ol):not([class*="kp-"]):not(.wp-block-social-links):not(.wp-block-getwid-custom-post-type__wrapper) > li { margin-bottom: 6px; }
-.entry-content ul:not([class*="kp-"]):not(.wp-block-social-links):not(.ub_styled_list) > li::marker { color: var(--kp-action, #1f5fbf); }
-.entry-content ol:not([class*="kp-"]) > li::marker { color: var(--kp-action, #1f5fbf); font-weight: 700; }
-.entry-content [style*="background-color:#002649"] ul:not(.ub_styled_list) > li::marker,
-.entry-content [style*="background-color:#002649"] ol > li::marker { color: var(--kp-blue-light, #8cbee8); }
+.entry-content :is(ul, ol):not([class*="kp-"]) > li::marker { color: currentColor; }
+.entry-content ol:not([class*="kp-"]) > li::marker { font-weight: 700; }
 .entry-content .ub_styled_list .fa,
-.entry-content .ub_styled_list svg { color: var(--kp-action, #1f5fbf); fill: currentColor; }
-.entry-content [style*="background-color:#002649"] .ub_styled_list :is(.fa, svg) { color: var(--kp-blue-light, #8cbee8); }
+.entry-content .ub_styled_list svg { color: var(--kp-navy, #002649); fill: currentColor; }
+.entry-content [style*="background-color:#002649"] .ub_styled_list :is(.fa, svg) { color: #fff; }
 
 /* --- 5. Boxed columns ----------------------------------------------------
    Columns given a navy background on a white section (".NET: How we can
@@ -316,7 +316,8 @@
     margin: 12px 0 0;
     gap: 4px;
 }
-.kp-team-member .wp-block-group.is-vertical img { width: 56px !important; height: auto; }
+.kp-team-member .wp-block-group.is-vertical img { width: 56px !important; height: auto !important; aspect-ratio: auto !important; object-fit: contain; }
+.kp-team-member .wp-block-group.is-vertical .wp-block-image { width: auto !important; }
 .kp-team-member .wp-block-group.is-vertical p { font-size: 12.5px !important; color: #44566b !important; }
 .kp-team-member .wp-block-social-links { margin: 12px 0 !important; justify-content: center; }
 .kp-team-member .wp-social-link { color: var(--kp-action, #1f5fbf) !important; }
@@ -434,6 +435,25 @@
     color: #fff;
 }
 .entry-content :is(.wp-block-quote, .wp-block-pullquote).has-background[style*="background-color:#002649"] cite { color: #dbe8f6; }
+/* A quote that is the whole content of a coloured band (Pricing, ERP
+   tagline): the band frames it, so no card; a centred statement in the
+   band's own text colour. */
+.entry-content .has-background :is(.wp-block-quote, .wp-block-pullquote):not(.has-background) {
+    margin: 0 auto;
+    max-width: 860px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none;
+    color: inherit;
+    text-align: center !important;
+}
+.entry-content .has-background :is(.wp-block-quote, .wp-block-pullquote):not(.has-background) p {
+    color: inherit !important;
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem) !important;
+    font-style: italic;
+    line-height: 1.5;
+}
 .entry-content .has-background:is([style*="background-color:#ebebeb"], [style*="background-color:#eeeeee"], [style*="background-color:#dedede"]),
 .entry-content .wp-block-pullquote.has-light-gray-background-color {
     background-color: var(--kp-surface, #f7fafd) !important;
@@ -559,3 +579,71 @@ main.container > .row > .col-lg-8[data-kp-reveal-group] {
     margin-right: auto;
     text-align: center !important;
 }
+
+/* --- 15. Section spacing and dividers ------------------------------------
+   Pages space their sections with Spacer blocks of many heights (11 to
+   100px), which left white slivers between coloured bands and uneven gaps.
+   One rhythm instead:
+   - between two coloured sections (hero, cover, proof bar, coloured band):
+     nothing;
+   - between a coloured section and content, and at the top and bottom of
+     the content: --kp-section-gap (64px; 48 on tablets, 40 on phones);
+   - between blocks of content: 32px;
+   - inside a coloured band: the same gap as padding, no spacers at its
+     edges.
+   Content that meets a band without a spacer gets the same gap as margin.
+   Horizontal dividers go: the gaps and headings already separate the
+   sections. */
+:root { --kp-section-gap: 64px; --kp-block-gap: 32px; }
+@media (max-width: 991.98px) { :root { --kp-section-gap: 48px; } }
+@media (max-width: 575.98px) { :root { --kp-section-gap: 40px; --kp-block-gap: 24px; } }
+
+.entry-content > .wp-block-spacer,
+.entry-content .wp-block-group__inner-container > .wp-block-spacer {
+    height: var(--kp-block-gap) !important;
+}
+/* Next to a coloured section, or at the very top or bottom. */
+.entry-content > :is(.alignfull.has-background, .wp-block-cover.alignfull, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading.alignfull) + .wp-block-spacer,
+.entry-content > .wp-block-spacer:has(+ :is(.alignfull.has-background, .wp-block-cover.alignfull, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading.alignfull)),
+.entry-content > .wp-block-spacer:first-child,
+.entry-content > .wp-block-spacer:last-child {
+    height: var(--kp-section-gap) !important;
+}
+/* Between two coloured sections, and a spacer after another spacer. */
+.entry-content > :is(.alignfull.has-background, .wp-block-cover.alignfull, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading.alignfull) + .wp-block-spacer:has(+ :is(.alignfull.has-background, .wp-block-cover.alignfull, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading.alignfull)),
+.entry-content .wp-block-spacer + .wp-block-spacer {
+    display: none;
+}
+/* Content meeting a coloured section with no spacer between. */
+.entry-content > :is(.alignfull.has-background, .wp-block-cover.alignfull, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading.alignfull) + :not(.wp-block-spacer, .alignfull.has-background, .wp-block-cover, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading, script, style) {
+    margin-top: var(--kp-section-gap) !important;
+}
+.entry-content > :not(.wp-block-spacer, .alignfull.has-background, .wp-block-cover, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading):has(+ :is(.alignfull.has-background, .wp-block-cover.alignfull, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading.alignfull)),
+.entry-content > :not(.wp-block-spacer, .alignfull.has-background, .wp-block-cover, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading):last-child {
+    margin-bottom: var(--kp-section-gap) !important;
+}
+.entry-content > :not(.wp-block-spacer, .alignfull.has-background, .wp-block-cover, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading):first-child {
+    margin-top: var(--kp-section-gap) !important;
+}
+
+/* A spacer sets the whole gap: the blocks beside it drop their margins. */
+:is(.entry-content, .entry-content .wp-block-group__inner-container) > .wp-block-spacer + * { margin-top: 0 !important; }
+:is(.entry-content, .entry-content .wp-block-group__inner-container) > :has(+ .wp-block-spacer) { margin-bottom: 0 !important; }
+
+/* Inside a coloured band: even padding, no spacers or margins at the edges. */
+.entry-content .wp-block-group.alignfull.has-background {
+    padding-top: var(--kp-section-gap) !important;
+    padding-bottom: var(--kp-section-gap) !important;
+}
+.entry-content .wp-block-group.alignfull.has-background > .wp-block-group__inner-container > .wp-block-spacer:is(:first-child, :last-child),
+.entry-content .wp-block-group.alignfull.has-background > .wp-block-group__inner-container > .wp-block-spacer:has(+ .wp-block-spacer:last-child) {
+    display: none;
+}
+.entry-content .wp-block-group.alignfull.has-background > .wp-block-group__inner-container > :is(:first-child, .wp-block-spacer:first-child + *) { margin-top: 0 !important; }
+.entry-content .wp-block-group.alignfull.has-background > .wp-block-group__inner-container > :is(:last-child, :has(+ .wp-block-spacer:last-child)) { margin-bottom: 0 !important; }
+
+/* Dividers. */
+.entry-content .wp-block-separator { display: none; }
+.entry-content .wp-block-separator + .wp-block-spacer { display: none; }
+/* Empty paragraphs (left over in a few pages) take no room. */
+.entry-content p:empty { display: none; }
