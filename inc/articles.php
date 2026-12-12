@@ -305,7 +305,7 @@ function kp_article_compact_list( $post_ids, $args ) {
 	?>
 	<div class="<?php echo esc_attr( trim( 'kp-article-list kp-article-list--compact ' . $args['wrapper_class'] ) ); ?>">
 		<?php if ( '' !== $more && ! is_page( 'articles' ) ) : ?>
-			<p class="kp-article-list__more"><a href="<?php echo esc_url( $more ); ?>"><?php echo esc_html( $label ); ?> <span aria-hidden="true">&rarr;</span></a></p>
+			<p class="kp-article-list__more"><a href="<?php echo esc_url( $more ); ?>"><?php echo kp_with_arrow( $label ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in kp_with_arrow(). ?></a></p>
 		<?php endif; ?>
 		<ul class="kp-article-compact-grid" style="--kp-ac-cols:<?php echo (int) ( 4 === count( $post_ids ) ? 2 : min( 3, count( $post_ids ) ) ); ?>"<?php echo $reveal ? ' data-kp-reveal-group' : ''; ?>>
 			<?php foreach ( $post_ids as $post_id ) : ?>

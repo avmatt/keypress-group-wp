@@ -11,6 +11,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Right-arrow icon for links and buttons (inline SVG, currentColor,
+ * decorative). Styled by .kp-arrow in style.css.
+ *
+ * @return string SVG markup.
+ */
+function kp_arrow_icon() {
+	return '<svg class="kp-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+}
+
+/**
+ * Escaped link text with the arrow icon after it. A text arrow typed at
+ * the end of the text (" →", " ->", " »") is replaced by the icon.
+ *
+ * @param string $text Unescaped text.
+ * @return string HTML.
+ */
+function kp_with_arrow( $text ) {
+	$text = trim( preg_replace( '/\s*(?:→|&rarr;|->|»|&raquo;)\s*$/u', '', (string) $text ) );
+	return esc_html( $text ) . ' ' . kp_arrow_icon();
+}
+
+/**
  * An existing footer field from Site Options (stored in the database only,
  * not Local JSON). Empty string when ACF is off.
  *
