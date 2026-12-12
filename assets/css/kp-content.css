@@ -1,0 +1,561 @@
+/*
+ * Page content polish (UI refresh F): the blocks already in the pages,
+ * restyled to match the newer components (cards, palette, type). No page
+ * content changes: everything here keys off the blocks' own markup.
+ *
+ * Sections:
+ *   1. Page cover heroes      5. Boxed columns (navy text boxes)
+ *   2. Off-palette colours    6. Process cards (Cards block)
+ *   3. Tables                 7. FAQ
+ *   4. Lists                  8. Team (About)
+ *                             9. Empty bands
+ */
+
+/* --- 1. Page cover heroes ------------------------------------------------
+   The first block of an older page is a Cover with a centred title over a
+   dimmed photo. Left-aligned to the content column, a navy gradient over
+   the photo, the same title size as the Hero block, and a shorter band. */
+.page .entry-content > .wp-block-cover.alignfull:first-child {
+    min-height: 300px !important;
+    padding: 56px 0;
+    justify-content: flex-start;
+}
+/* Older covers dim with ::before instead of a background span. */
+.page .entry-content > .wp-block-cover.alignfull.has-background-dim:first-child:not(:has(> .wp-block-cover__background))::before,
+.page .entry-content > .wp-block-cover.alignfull:first-child > .wp-block-cover__background {
+    background: linear-gradient(90deg, rgba(0, 38, 73, 0.96) 0%, rgba(0, 38, 73, 0.88) 45%, rgba(0, 38, 73, 0.6) 100%) !important;
+    opacity: 1 !important;
+}
+.page .entry-content > .wp-block-cover.alignfull:first-child > .wp-block-cover__inner-container {
+    width: 100%;
+    max-width: 1070px;
+    margin: 0 auto;
+    padding: 0 50px;
+    text-align: left;
+}
+@media (min-width: 1200px) {
+    .page .entry-content > .wp-block-cover.alignfull:first-child > .wp-block-cover__inner-container { max-width: 1170px; }
+}
+@media (max-width: 575.98px) {
+    .page .entry-content > .wp-block-cover.alignfull:first-child { padding: 40px 0; min-height: 220px !important; }
+    .page .entry-content > .wp-block-cover.alignfull:first-child > .wp-block-cover__inner-container { padding: 0 20px; }
+}
+.page .entry-content > .wp-block-cover.alignfull:first-child > .wp-block-cover__inner-container > .wp-block-spacer { display: none; }
+.page .entry-content > .wp-block-cover.alignfull:first-child :is(h1, h2, h3, h4, p, .wp-block-getwid-advanced-heading__content) {
+    text-align: left !important;
+    max-width: 760px;
+    margin-left: 0;
+    margin-right: 0;
+}
+.page .entry-content > .wp-block-cover.alignfull:first-child :is(h1, .wp-block-getwid-advanced-heading h1) {
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem) !important;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    margin-top: 0;
+    margin-bottom: 0;
+    color: #fff;
+}
+.page .entry-content > .wp-block-cover.alignfull:first-child h1 strong { font-weight: inherit; }
+/* Privacy and Terms: the title is a large paragraph, not a heading. */
+.page .entry-content > .wp-block-cover.alignfull:first-child > .wp-block-cover__inner-container:not(:has(h1)) > p.has-large-font-size:first-of-type {
+    margin: 0;
+    color: #fff !important;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem) !important;
+    font-weight: 700;
+    line-height: 1.12;
+}
+.page .entry-content > .wp-block-cover.alignfull:first-child .wp-block-getwid-advanced-heading { font-size: inherit !important; }
+.page .entry-content > .wp-block-cover.alignfull:first-child :is(p, h2, h3, h4):not(.wp-block-getwid-advanced-heading__content:is(h1)) {
+    margin-top: 14px;
+    margin-bottom: 0;
+    font-size: 1.125rem !important;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #dbe8f6 !important; /* 11:1 on navy */
+}
+
+/* --- 2. Off-palette colours ---------------------------------------------
+   Bands set to the brand blue (#4d93d8) fail AA with white text and clash
+   with the action blue. They become the light tint with navy text. */
+.entry-content .has-background[style*="background-color:#4d93d8"]:not(table) {
+    background-color: var(--kp-tint, #eaf2fb) !important;
+    color: var(--kp-navy, #002649) !important;
+}
+.entry-content .has-background[style*="background-color:#4d93d8"]:not(table) :is(h1, h2, h3, h4, p, li, em, strong) {
+    color: var(--kp-navy, #002649) !important;
+}
+
+/* --- 3. Tables -----------------------------------------------------------
+   One table style everywhere: white, a thin border with rounded corners,
+   a navy header row, a faint stripe. Overrides colours set in the editor
+   (navy or brand-blue table backgrounds) so every table reads the same. */
+.entry-content .wp-block-table {
+    margin: 24px 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.entry-content .wp-block-table table {
+    width: 100%;
+    border: 1px solid var(--kp-line, #d6e1ee);
+    border-radius: 12px;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    background: #fff !important;
+    color: #2b3a4a !important;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.entry-content .wp-block-table :is(th, td) {
+    padding: 12px 16px;
+    border: 0 !important;
+    border-bottom: 1px solid var(--kp-line, #d6e1ee) !important;
+    background: transparent !important;
+    color: inherit !important;
+    text-align: left;
+    vertical-align: top;
+}
+/* Wide tables keep readable columns on phones and scroll sideways. */
+.entry-content .wp-block-table table:has(tr > :nth-child(4)) { min-width: 640px; }
+.entry-content .wp-block-table table:has(tr > :nth-child(3)):not(:has(tr > :nth-child(4))) { min-width: 520px; }
+.entry-content .wp-block-table tr:last-child > :is(th, td) { border-bottom: 0 !important; }
+.entry-content .wp-block-table :is(thead th, thead td),
+.entry-content .wp-block-table table:not(:has(thead)) > tbody > tr:first-child:has(> td > strong:only-child) > td {
+    background: var(--kp-navy, #002649) !important;
+    color: #fff !important;
+    font-weight: 600;
+    border-bottom: 0 !important;
+}
+.entry-content .wp-block-table tr { background: transparent !important; }
+.entry-content .wp-block-table tbody tr:nth-child(even) > td { background: var(--kp-surface, #f7fafd) !important; }
+.entry-content .wp-block-table tbody td:first-child { color: var(--kp-navy, #002649) !important; font-weight: 600; }
+.entry-content .wp-block-table a { color: var(--kp-action, #1f5fbf) !important; }
+.entry-content .wp-block-table figcaption { margin-top: 8px; color: #44566b; font-size: 14px; }
+
+/* --- 4. Lists ------------------------------------------------------------
+   Blue markers, a little air between items. Lists on navy keep light
+   markers. Styled lists (Ultimate Blocks) get the action blue icon. */
+.entry-content :is(ul, ol):not([class*="kp-"]):not(.wp-block-social-links):not(.wp-block-getwid-custom-post-type__wrapper) > li { margin-bottom: 6px; }
+.entry-content ul:not([class*="kp-"]):not(.wp-block-social-links):not(.ub_styled_list) > li::marker { color: var(--kp-action, #1f5fbf); }
+.entry-content ol:not([class*="kp-"]) > li::marker { color: var(--kp-action, #1f5fbf); font-weight: 700; }
+.entry-content [style*="background-color:#002649"] ul:not(.ub_styled_list) > li::marker,
+.entry-content [style*="background-color:#002649"] ol > li::marker { color: var(--kp-blue-light, #8cbee8); }
+.entry-content .ub_styled_list .fa,
+.entry-content .ub_styled_list svg { color: var(--kp-action, #1f5fbf); fill: currentColor; }
+.entry-content [style*="background-color:#002649"] .ub_styled_list :is(.fa, svg) { color: var(--kp-blue-light, #8cbee8); }
+
+/* --- 5. Boxed columns ----------------------------------------------------
+   Columns given a navy background on a white section (".NET: How we can
+   help") become rounded cards with even padding; the bordered box inside
+   them (Ultimate Blocks styled box) loses its square border. */
+.entry-content .wp-block-columns > .wp-block-column.has-background {
+    padding: 24px 26px !important;
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(0, 38, 73, 0.06), 0 14px 30px -20px rgba(0, 38, 73, 0.5);
+}
+.entry-content .wp-block-column.has-background > .ub-styled-box {
+    padding: 0 !important;
+    border: 0 !important;
+}
+.entry-content .wp-block-column.has-background :is(h3, h4):first-child,
+.entry-content .wp-block-column.has-background .ub-styled-box > :is(h3, h4):first-child {
+    margin-top: 0;
+    font-size: 1.15rem;
+    line-height: 1.3;
+}
+.entry-content .wp-block-column.has-background p:last-child { margin-bottom: 0; }
+
+/* --- 6. Process cards (Cards block: acf/cards, .block-cards) -------------
+   Each step was a full-width box with a centred title and an icon at the
+   bottom. Now a card with the icon in a tinted circle and the title beside
+   it, left-aligned text; consecutive steps sit close together. */
+.block-cards .card-deck { margin: 0 !important; }
+.block-cards + .block-cards { margin-top: 16px; }
+.block-cards .card {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 18px;
+    padding: 24px 26px;
+    border: 1px solid var(--kp-line, #d6e1ee) !important;
+    border-radius: 14px !important;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 38, 73, 0.04);
+}
+.block-cards .card .card-body { display: contents; }
+.block-cards .card .card-title {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    color: var(--kp-navy, #002649);
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: left !important;
+}
+.block-cards .card .card-text {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 10px 0 0 !important;
+    color: #2b3a4a;
+}
+.block-cards .card .card-text p:last-child { margin-bottom: 0; }
+.block-cards .card .card-footer {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding: 0 !important;
+}
+.block-cards .card .card-footer > div { padding: 0 !important; }
+.block-cards .card .ss-glyphish-outlined {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--kp-tint, #eaf2fb);
+    color: var(--kp-action, #1f5fbf) !important;
+    font-size: 26px !important;
+}
+.block-cards .card .ss-glyphish-outlined::before { line-height: 1; }
+@media (max-width: 575.98px) {
+    .block-cards .card { grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; padding: 20px; }
+    .block-cards .card .ss-glyphish-outlined { width: 44px; height: 44px; font-size: 20px !important; }
+    .block-cards .card .card-footer { grid-row: 1; }
+    .block-cards .card .card-text { grid-column: 1 / -1; padding-top: 14px !important; }
+}
+
+/* --- 7. FAQ --------------------------------------------------------------
+   The FAQ page: each question (h2) starts a section with a rule above it
+   and a smaller title; answers keep a readable width. Yoast FAQ blocks
+   (ERP, MS Access) become a stack of cards. */
+.kp-page-faq .entry-content > h2 {
+    margin: 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--kp-line, #d6e1ee);
+    color: var(--kp-navy, #002649);
+    font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
+    font-weight: 700;
+    line-height: 1.3;
+}
+.kp-page-faq .entry-content > h2 + * { margin-top: 12px; }
+.kp-page-faq .entry-content > :is(p, ul, ol):has(+ h2) { margin-bottom: 28px; }
+.kp-page-faq .entry-content > .wp-block-spacer + h2 { border-top: 0; padding-top: 0; }
+
+.entry-content .schema-faq { display: grid; gap: 12px; }
+.entry-content .schema-faq-section {
+    padding: 20px 24px;
+    border: 1px solid var(--kp-line, #d6e1ee);
+    border-radius: 12px;
+    background: #fff;
+}
+.entry-content .schema-faq-question {
+    display: block;
+    color: var(--kp-navy, #002649);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+.entry-content .schema-faq-answer { margin: 8px 0 0; color: #2b3a4a; }
+.entry-content [style*="background-color:#002649"] .schema-faq-section { border-color: transparent; }
+
+/* --- 8. Team (About) -----------------------------------------------------
+   Team members (kp-team-member, inc/content-polish.php) were one
+   full-width band each, alternating navy and white. Now cards in a grid:
+   three across on desktop, two on tablets, one on phones. The page's other
+   blocks span the full row. */
+.entry-content:has(> .kp-team-member) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 20px;
+}
+.entry-content:has(> .kp-team-member) > * { grid-column: 1 / -1; min-width: 0; }
+@media (min-width: 768px) {
+    .entry-content:has(> .kp-team-member) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 992px) {
+    .entry-content:has(> .kp-team-member) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.entry-content > .kp-team-member.kp-team-member {
+    grid-column: auto;
+    width: auto;
+    max-width: none;
+    margin: 0 0 20px;
+    padding: 28px 22px 24px;
+    border: 1px solid var(--kp-line, #d6e1ee);
+    border-radius: 14px;
+    background: #fff !important;
+    color: #2b3a4a !important;
+    text-align: center;
+}
+.kp-team-member > .wp-block-group__inner-container {
+    width: auto;
+    max-width: none;
+    padding: 0;
+}
+.kp-team-member .wp-block-spacer { display: none; }
+.kp-team-member .wp-block-image img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 20%;
+}
+.kp-team-member .wp-block-image { margin: 0 0 14px; }
+.kp-team-member p { margin: 0; color: inherit !important; }
+.kp-team-member > .wp-block-group__inner-container > p:first-of-type {
+    color: var(--kp-navy, #002649) !important;
+    font-size: 1.15rem !important;
+    font-weight: 700;
+}
+.kp-team-member > .wp-block-group__inner-container > p.has-small-font-size { color: #44566b !important; font-size: 14px !important; }
+.kp-team-member .wp-block-group.is-vertical {
+    margin: 12px 0 0;
+    gap: 4px;
+}
+.kp-team-member .wp-block-group.is-vertical img { width: 56px !important; height: auto; }
+.kp-team-member .wp-block-group.is-vertical p { font-size: 12.5px !important; color: #44566b !important; }
+.kp-team-member .wp-block-social-links { margin: 12px 0 !important; justify-content: center; }
+.kp-team-member .wp-social-link { color: var(--kp-action, #1f5fbf) !important; }
+.kp-team-member .wp-social-link svg { fill: currentColor; }
+.kp-team-member > .wp-block-group__inner-container > p:last-of-type {
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid var(--kp-line, #d6e1ee);
+    font-size: 13.5px !important;
+    line-height: 1.6;
+    text-align: left !important;
+}
+.kp-team-member > .wp-block-group__inner-container > p:last-of-type :is(strong, u) {
+    color: var(--kp-navy, #002649);
+    text-decoration: none;
+}
+
+/* --- 9. Empty bands ------------------------------------------------------
+   A full-width Group holding only spacers (once a coloured divider between
+   the alternating team bands) has nothing left to separate. */
+.entry-content > .wp-block-group.alignfull:not(:has(:not(.wp-block-group__inner-container, .wp-block-spacer))) {
+    display: none;
+}
+
+/* --- 10. Icon + heading sections (Getwid icon boxes) ---------------------
+   "Custom Business Software Consulting" and the like: the bare navy icon
+   sits in a tinted circle, like the service cards, level with the
+   heading. On navy, a translucent circle with a light icon. */
+.entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) {
+    gap: 20px;
+}
+.entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-container {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.entry-content .wp-block-getwid-icon-box:not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 !important;
+    border-radius: 50%;
+    background: var(--kp-tint, #eaf2fb);
+    color: var(--kp-action, #1f5fbf) !important;
+    font-size: 24px !important;
+}
+.entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__content > :first-child {
+    margin-top: 8px; /* the heading's first line beside the circle */
+}
+.entry-content .wp-block-getwid-icon-box:not(.has-icon-left):not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-container { margin-bottom: 14px !important; }
+.entry-content [style*="background-color:#002649"] .wp-block-getwid-icon-box .wp-block-getwid-icon-box__icon-wrapper {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--kp-blue-light, #8cbee8) !important;
+}
+@media (max-width: 575.98px) {
+    /* Icon above the heading, so the text gets the full width. */
+    .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) { flex-direction: column; gap: 10px; }
+    .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__content ul { padding-left: 1.2em; }
+    .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-wrapper { width: 44px; height: 44px; font-size: 19px !important; }
+    .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__content > :first-child { margin-top: 4px; }
+}
+
+/* --- 11. Lists on navy bands ---------------------------------------------
+   Short lists on a navy band ("Problems we solve", "How we help our
+   clients") use two columns from 768px, so the band isn't one thin
+   column of text with empty space beside it. */
+@media (min-width: 768px) {
+    .entry-content .wp-block-group[style*="background-color:#002649"] > .wp-block-group__inner-container > ul.wp-block-list:has(> li:nth-child(4)) {
+        columns: 2;
+        column-gap: 48px;
+        max-width: none;
+    }
+    .entry-content .wp-block-group[style*="background-color:#002649"] > .wp-block-group__inner-container > ul.wp-block-list > li {
+        break-inside: avoid;
+    }
+}
+
+/* --- 12. Quotes and grey boxes -------------------------------------------
+   Quote and pull quote blocks: a card with a blue rule on the left, the
+   quote in navy, the citation small and muted (like the featured case
+   study's quote). Pull quotes set to navy keep navy, with a light rule.
+   Grey boxes (#dedede, #ebebeb, #eeeeee) become the light surface. */
+.entry-content :is(.wp-block-quote, .wp-block-pullquote) {
+    margin: 28px 0;
+    padding: 22px 26px !important;
+    border: 0 !important;
+    border-left: 4px solid var(--kp-action, #1f5fbf) !important;
+    border-radius: 0 12px 12px 0 !important;
+    background: var(--kp-surface, #f7fafd);
+    color: var(--kp-navy, #002649);
+    text-align: left !important;
+}
+.entry-content .wp-block-pullquote blockquote { margin: 0; }
+.entry-content :is(.wp-block-quote, .wp-block-pullquote) p {
+    margin: 0 0 10px;
+    color: inherit;
+    font-size: 1.15rem !important;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1.5;
+}
+.entry-content :is(.wp-block-quote, .wp-block-pullquote) p:last-of-type { margin-bottom: 0; }
+.entry-content :is(.wp-block-quote, .wp-block-pullquote) cite {
+    display: block;
+    margin-top: 12px;
+    color: #44566b;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 600;
+}
+.entry-content :is(.wp-block-quote, .wp-block-pullquote).has-background[style*="background-color:#002649"] {
+    border-left-color: var(--kp-blue-light, #8cbee8) !important;
+    background: var(--kp-navy, #002649);
+    color: #fff;
+}
+.entry-content :is(.wp-block-quote, .wp-block-pullquote).has-background[style*="background-color:#002649"] cite { color: #dbe8f6; }
+.entry-content .has-background:is([style*="background-color:#ebebeb"], [style*="background-color:#eeeeee"], [style*="background-color:#dedede"]),
+.entry-content .wp-block-pullquote.has-light-gray-background-color {
+    background-color: var(--kp-surface, #f7fafd) !important;
+}
+.entry-content .wp-block-group.has-background[style*="background-color:#dedede"] {
+    padding: 22px 26px !important;
+    border-left: 4px solid var(--kp-action, #1f5fbf);
+    border-radius: 0 12px 12px 0;
+}
+
+/* --- 13. Case study pages ------------------------------------------------
+   The results / technologies strip lines up with the reading column. */
+.single-case-study .entry-content > .kp-cs-results {
+    max-width: 780px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* --- 14. Blog listing (index.php: /insights/, topics, tags, search) ------
+   The hero matches the page cover heroes (left-aligned, navy gradient).
+   Posts become cards, two across from 768px (photo, type and date, title,
+   three lines of excerpt); topics and mentions become chips. */
+.kp-listing-hero {
+    justify-content: flex-start;
+    min-height: 260px;
+    padding: 56px 0;
+    text-align: left;
+}
+.kp-listing-hero::before {
+    background: linear-gradient(90deg, rgba(0, 38, 73, 0.96) 0%, rgba(0, 38, 73, 0.88) 45%, rgba(0, 38, 73, 0.6) 100%);
+}
+/* Same edges as the Bootstrap container the cards sit in. */
+.kp-listing-hero__inner { width: 100%; max-width: none; margin: 0 auto; padding: 0 15px; }
+@media (min-width: 576px) { .kp-listing-hero__inner { max-width: 540px; } }
+@media (min-width: 768px) { .kp-listing-hero__inner { max-width: 720px; } }
+@media (min-width: 992px) { .kp-listing-hero__inner { max-width: 960px; } }
+@media (min-width: 1200px) { .kp-listing-hero__inner { max-width: 1140px; } }
+.kp-listing-hero__title { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); font-weight: 700; line-height: 1.12; }
+.kp-listing-hero__sub { color: #dbe8f6; font-size: 1.125rem; }
+@media (max-width: 575.98px) { .kp-listing-hero { padding: 40px 0; min-height: 200px; } }
+
+.kp-listing-side { order: 0; }
+main.container > .row > .col-lg-8[data-kp-reveal-group] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-content: start;
+}
+@media (min-width: 768px) {
+    main.container > .row > .col-lg-8[data-kp-reveal-group] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    main.container > .row > .col-lg-8[data-kp-reveal-group] > :is(.navigation, .pagination, .kp-listing-empty) { grid-column: 1 / -1; }
+}
+.kp-listing-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0 0 20px;
+    overflow: hidden;
+    border: 1px solid var(--kp-line, #d6e1ee);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 38, 73, 0.04);
+    transition: border-color .2s ease, box-shadow .25s ease, transform .25s ease;
+}
+.kp-listing-item:hover,
+.kp-listing-item:focus-within {
+    border-color: var(--kp-action, #1f5fbf);
+    box-shadow: 0 12px 28px -14px rgba(0, 38, 73, 0.35);
+    transform: translateY(-3px);
+}
+.kp-listing-item__media { margin: 0 0 16px; border-radius: 0; aspect-ratio: 16 / 9; }
+.kp-listing-item > :not(.kp-listing-item__media) { padding: 0 20px; }
+.kp-listing-item__meta { font-size: 13px; color: #44566b; }
+.kp-listing-item__type { color: var(--kp-action, #1f5fbf); font-weight: 700; }
+.kp-listing-item__title { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+.kp-listing-item__title a { color: var(--kp-navy, #002649); text-decoration: none; }
+.kp-listing-item__title a::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link */
+.kp-listing-item__title a:focus-visible { outline: none; }
+.kp-listing-item:has(.kp-listing-item__title a:focus-visible) { outline: 3px solid var(--kp-action, #1f5fbf); outline-offset: 2px; }
+.kp-listing-item__excerpt p {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #2b3a4a;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+    .kp-listing-item { transition: none; }
+    .kp-listing-item:hover, .kp-listing-item:focus-within { transform: none; }
+}
+
+.kp-listing-side { font-size: 15px; }
+.kp-listing-side__heading { color: var(--kp-navy, #002649); font-size: 13px; }
+.kp-listing-side__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.kp-listing-side__list a {
+    display: inline-block;
+    padding: 5px 12px;
+    border: 1px solid var(--kp-line, #d6e1ee);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--kp-navy, #002649);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+.kp-listing-side__list a:hover { border-color: var(--kp-action, #1f5fbf); color: var(--kp-action, #1f5fbf); }
+.kp-listing-side__list a[aria-current="page"] {
+    border-color: var(--kp-action, #1f5fbf);
+    background: var(--kp-action, #1f5fbf);
+    color: #fff;
+    text-decoration: none;
+}
+.kp-listing-side__list--tags a { padding: 3px 10px; background: var(--kp-surface, #f7fafd); font-size: 13px; }
+
+/* Thank-you page: its cover photo has icons where a left-aligned title
+   would sit, so the title stays centred there, like the text below it. */
+.page.kp-page-contact-thank-you .entry-content > .wp-block-cover.alignfull:first-child > .wp-block-cover__inner-container :is(h1, h2, h3, p) {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center !important;
+}

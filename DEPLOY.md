@@ -733,3 +733,22 @@ articles (the Separator right before the article list). Safe to run again.
   link text in settings is replaced by the icon.
 
 **After deploying:** purge W3 Total Cache.
+
+## Page content polish (feature/ui-f-page-styling)
+
+**No migration and no content changes.** Theme only: `assets/css/kp-content.css`
+and `inc/content-polish.php` restyle the blocks already in the pages:
+- Older pages' cover heroes: left-aligned on the content column, navy gradient,
+  same title size as the Hero block (Thank-you keeps a centred title).
+- Bands and tables in the brand blue (#4d93d8, which fails AA with white) use
+  the palette; every table gets one style (navy header row, light stripes,
+  rounded border; wide tables scroll sideways on phones).
+- Lists, quotes, grey boxes, navy text boxes, Getwid icon boxes and the old
+  Cards block (process steps) match the newer cards.
+- FAQ page questions get rules and smaller titles; Yoast FAQ blocks become cards.
+- About: team members become a grid of cards (a render filter adds
+  `kp-team-member`); empty spacer-only bands are hidden.
+- Blog listing (/insights/, topics, tags, search): cards, two across, with
+  topic chips.
+
+**After deploying:** purge W3 Total Cache.
