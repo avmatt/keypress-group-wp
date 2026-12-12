@@ -274,6 +274,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     column-gap: 20px;
+    row-gap: 20px;
 }
 .entry-content:has(> .kp-team-member) > * { grid-column: 1 / -1; min-width: 0; }
 @media (min-width: 768px) {
@@ -286,8 +287,11 @@
     grid-column: auto;
     width: auto;
     max-width: none;
-    margin: 0 0 20px;
-    padding: 28px 22px 24px;
+    /* !important: some cards carry a background colour from the editor,
+       which the section spacing rules (15) would treat as a coloured band
+       and pad and space like one. Every card gets the same box. */
+    margin: 0 !important;
+    padding: 28px 22px 24px !important;
     border: 1px solid var(--kp-line, #d6e1ee);
     border-radius: 14px;
     background: #fff !important;
@@ -673,4 +677,11 @@ main.container > .row > .col-lg-8[data-kp-reveal-group] {
 /* ...and the block before a trailing empty one counts as the last. */
 .entry-content > :not(.wp-block-spacer, .alignfull.has-background, .wp-block-cover, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading):has(+ :is(p, pre):empty:last-child) {
     margin-bottom: var(--kp-section-gap) !important;
+}
+/* Team cards (8) are cards, not sections: whatever background the editor
+   gave them, none of the section spacing above applies. Placed last and
+   specific enough to beat every rule in 15. */
+.entry-content:has(> .kp-team-member) > .wp-block-group.kp-team-member.kp-team-member.kp-team-member {
+    margin: 0 !important;
+    padding: 28px 22px 24px !important;
 }
