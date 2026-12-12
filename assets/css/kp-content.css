@@ -137,10 +137,13 @@
 /* --- 4. Lists ------------------------------------------------------------
    A little air between items. Markers take the text's own colour (dark on
    light sections, light on navy); list icons are navy, or white on navy:
-   no third blue. Numbers are bold. */
-.entry-content :is(ul, ol):not([class*="kp-"]):not(.wp-block-social-links):not(.wp-block-getwid-custom-post-type__wrapper) > li { margin-bottom: 6px; }
-.entry-content :is(ul, ol):not([class*="kp-"]) > li::marker { color: currentColor; }
-.entry-content ol:not([class*="kp-"]) > li::marker { font-weight: 700; }
+   no third blue. Numbers are bold. Theme lists (class starting kp-) and
+   column lists are left alone; the reveal classes (kp-reveal-pending/-in,
+   added after wp-block-list while a list fades in) must not change the
+   match, or the item spacing would jump when the animation ends. */
+.entry-content :is(ul, ol):not([class^="kp-"]):not(.kp-list-cols):not(.wp-block-social-links):not(.wp-block-getwid-custom-post-type__wrapper) > li { margin-bottom: 6px; }
+.entry-content :is(ul, ol):not([class^="kp-"]):not(.kp-list-cols) > li::marker { color: currentColor; }
+.entry-content ol:not([class^="kp-"]):not(.kp-list-cols) > li::marker { font-weight: 700; }
 .entry-content .ub_styled_list .fa,
 .entry-content .ub_styled_list svg { color: var(--kp-navy, #002649); fill: currentColor; }
 .entry-content [style*="background-color:#002649"] .ub_styled_list :is(.fa, svg) { color: #fff; }
