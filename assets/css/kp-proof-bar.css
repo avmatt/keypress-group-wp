@@ -5,7 +5,13 @@
  * gives it the viewport width, see style.css). Each item is an icon beside
  * a bold navy title and a muted line under it.
  *
- *   992px and up: four columns with short vertical dividers.
+ * The band is full width; its items line up with the page's content
+ * column (the same widths as .entry-content in style.css: the container
+ * less 50px each side, 20px on phones).
+ *
+ *   992px and up: four columns with short vertical dividers; the first
+ *                 item starts at the content's left edge, the last ends
+ *                 at its right edge.
  *   Below 992px:  2×2 with a cross of dividers.
  *   Below 576px:  icon above the text.
  */
@@ -15,7 +21,7 @@
     --kp-proof-rule: var(--kp-line, #d6e1ee);
     --kp-proof-icon: var(--kp-action, #1f5fbf);
 
-    padding: 18px clamp(20px, 5vw, 64px);
+    padding: 18px 50px;
     background: var(--kp-proof-tint);
     border-bottom: 1px solid var(--kp-proof-rule);
 }
@@ -25,10 +31,18 @@
     /* One equal column per item, so 1–3 items don't leave empty columns. */
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
+    max-width: var(--kp-proof-w, none);
     margin: 0 auto;
     padding: 0;
     list-style: none;
 }
+@media (min-width: 768px) { .kp-proof { --kp-proof-w: 650px; } }
+@media (min-width: 992px) {
+    .kp-proof { --kp-proof-w: 870px; }
+    .kp-proof__item:first-child { justify-content: flex-start; padding-left: 0; }
+    .kp-proof__item:last-child:not(:first-child) { justify-content: flex-end; padding-right: 0; }
+}
+@media (min-width: 1200px) { .kp-proof { --kp-proof-w: 1070px; } }
 
 .kp-proof__item {
     position: relative;
@@ -142,8 +156,7 @@
 /* Phones: icon above the text, so the text gets the column's full width. */
 @media (max-width: 575.98px) {
     .kp-proof {
-        padding-top: 4px;
-        padding-bottom: 4px;
+        padding: 4px 20px;
     }
 
     .kp-proof__item {
