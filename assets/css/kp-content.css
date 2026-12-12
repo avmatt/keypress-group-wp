@@ -341,7 +341,7 @@
     display: none;
 }
 
-/* --- 10. Icon + heading sections (Getwid icon box, icon on the left) -----
+/* --- 10. Icon + heading sections (Getwid icon boxes) ---------------------
    "Custom Business Software Consulting" and the like: the bare navy icon
    sits in a tinted circle, like the service cards, level with the
    heading. On navy, a translucent circle with a light icon. */
@@ -352,7 +352,7 @@
     margin: 0 !important;
     padding: 0 !important;
 }
-.entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-wrapper {
+.entry-content .wp-block-getwid-icon-box:not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-wrapper {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -367,12 +367,15 @@
 .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__content > :first-child {
     margin-top: 8px; /* the heading's first line beside the circle */
 }
-.entry-content [style*="background-color:#002649"] .wp-block-getwid-icon-box.has-icon-left .wp-block-getwid-icon-box__icon-wrapper {
+.entry-content .wp-block-getwid-icon-box:not(.has-icon-left):not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-container { margin-bottom: 14px !important; }
+.entry-content [style*="background-color:#002649"] .wp-block-getwid-icon-box .wp-block-getwid-icon-box__icon-wrapper {
     background: rgba(255, 255, 255, 0.1);
     color: var(--kp-blue-light, #8cbee8) !important;
 }
 @media (max-width: 575.98px) {
-    .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) { gap: 14px; }
+    /* Icon above the heading, so the text gets the full width. */
+    .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) { flex-direction: column; gap: 10px; }
+    .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__content ul { padding-left: 1.2em; }
     .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-wrapper { width: 44px; height: 44px; font-size: 19px !important; }
     .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__content > :first-child { margin-top: 4px; }
 }
@@ -548,3 +551,11 @@ main.container > .row > .col-lg-8[data-kp-reveal-group] {
     text-decoration: none;
 }
 .kp-listing-side__list--tags a { padding: 3px 10px; background: var(--kp-surface, #f7fafd); font-size: 13px; }
+
+/* Thank-you page: its cover photo has icons where a left-aligned title
+   would sit, so the title stays centred there, like the text below it. */
+.page.kp-page-contact-thank-you .entry-content > .wp-block-cover.alignfull:first-child > .wp-block-cover__inner-container :is(h1, h2, h3, p) {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center !important;
+}
