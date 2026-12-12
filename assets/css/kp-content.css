@@ -340,3 +340,103 @@
 .entry-content > .wp-block-group.alignfull:not(:has(:not(.wp-block-group__inner-container, .wp-block-spacer))) {
     display: none;
 }
+
+/* --- 10. Icon + heading sections (Getwid icon box, icon on the left) -----
+   "Custom Business Software Consulting" and the like: the bare navy icon
+   sits in a tinted circle, like the service cards, level with the
+   heading. On navy, a translucent circle with a light icon. */
+.entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) {
+    gap: 20px;
+}
+.entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-container {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 !important;
+    border-radius: 50%;
+    background: var(--kp-tint, #eaf2fb);
+    color: var(--kp-action, #1f5fbf) !important;
+    font-size: 24px !important;
+}
+.entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__content > :first-child {
+    margin-top: 8px; /* the heading's first line beside the circle */
+}
+.entry-content [style*="background-color:#002649"] .wp-block-getwid-icon-box.has-icon-left .wp-block-getwid-icon-box__icon-wrapper {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--kp-blue-light, #8cbee8) !important;
+}
+@media (max-width: 575.98px) {
+    .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) { gap: 14px; }
+    .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__icon-wrapper { width: 44px; height: 44px; font-size: 19px !important; }
+    .entry-content .wp-block-getwid-icon-box.has-icon-left:not(.kp-service-cards *) .wp-block-getwid-icon-box__content > :first-child { margin-top: 4px; }
+}
+
+/* --- 11. Lists on navy bands ---------------------------------------------
+   Short lists on a navy band ("Problems we solve", "How we help our
+   clients") use two columns from 768px, so the band isn't one thin
+   column of text with empty space beside it. */
+@media (min-width: 768px) {
+    .entry-content .wp-block-group[style*="background-color:#002649"] > .wp-block-group__inner-container > ul.wp-block-list:has(> li:nth-child(4)) {
+        columns: 2;
+        column-gap: 48px;
+        max-width: none;
+    }
+    .entry-content .wp-block-group[style*="background-color:#002649"] > .wp-block-group__inner-container > ul.wp-block-list > li {
+        break-inside: avoid;
+    }
+}
+
+/* --- 12. Quotes and grey boxes -------------------------------------------
+   Quote and pull quote blocks: a card with a blue rule on the left, the
+   quote in navy, the citation small and muted (like the featured case
+   study's quote). Pull quotes set to navy keep navy, with a light rule.
+   Grey boxes (#dedede, #ebebeb, #eeeeee) become the light surface. */
+.entry-content :is(.wp-block-quote, .wp-block-pullquote) {
+    margin: 28px 0;
+    padding: 22px 26px !important;
+    border: 0 !important;
+    border-left: 4px solid var(--kp-action, #1f5fbf) !important;
+    border-radius: 0 12px 12px 0 !important;
+    background: var(--kp-surface, #f7fafd);
+    color: var(--kp-navy, #002649);
+    text-align: left !important;
+}
+.entry-content .wp-block-pullquote blockquote { margin: 0; }
+.entry-content :is(.wp-block-quote, .wp-block-pullquote) p {
+    margin: 0 0 10px;
+    color: inherit;
+    font-size: 1.15rem !important;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1.5;
+}
+.entry-content :is(.wp-block-quote, .wp-block-pullquote) p:last-of-type { margin-bottom: 0; }
+.entry-content :is(.wp-block-quote, .wp-block-pullquote) cite {
+    display: block;
+    margin-top: 12px;
+    color: #44566b;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 600;
+}
+.entry-content :is(.wp-block-quote, .wp-block-pullquote).has-background[style*="background-color:#002649"] {
+    border-left-color: var(--kp-blue-light, #8cbee8) !important;
+    background: var(--kp-navy, #002649);
+    color: #fff;
+}
+.entry-content :is(.wp-block-quote, .wp-block-pullquote).has-background[style*="background-color:#002649"] cite { color: #dbe8f6; }
+.entry-content .has-background:is([style*="background-color:#ebebeb"], [style*="background-color:#eeeeee"], [style*="background-color:#dedede"]),
+.entry-content .wp-block-pullquote.has-light-gray-background-color {
+    background-color: var(--kp-surface, #f7fafd) !important;
+}
+.entry-content .wp-block-group.has-background[style*="background-color:#dedede"] {
+    padding: 22px 26px !important;
+    border-left: 4px solid var(--kp-action, #1f5fbf);
+    border-radius: 0 12px 12px 0;
+}
