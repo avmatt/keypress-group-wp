@@ -630,6 +630,18 @@ main.container > .row > .col-lg-8[data-kp-reveal-group] {
 :is(.entry-content, .entry-content .wp-block-group__inner-container) > .wp-block-spacer + * { margin-top: 0 !important; }
 :is(.entry-content, .entry-content .wp-block-group__inner-container) > :has(+ .wp-block-spacer) { margin-bottom: 0 !important; }
 
+/* A plain group of content (home: Featured Case Studies, Featured
+   Articles) with its own spacers at its edges: the spacers go (in a flex
+   group they would add the group's gap too) and the group takes the
+   section gap as margin on that side, which collapses with its
+   neighbour's, so two such groups are one gap apart. */
+.entry-content > .wp-block-group:not(.has-background) > .wp-block-spacer:is(:first-child, :last-child) { display: none; }
+.entry-content > .wp-block-group:not(.has-background):has(> .wp-block-spacer:first-child) { margin-top: var(--kp-section-gap) !important; }
+.entry-content > .wp-block-group:not(.has-background):has(> .wp-block-spacer:last-child) { margin-bottom: var(--kp-section-gap) !important; }
+.entry-content > .wp-block-group:not(.has-background) > .wp-block-spacer:first-child + * { margin-top: 0 !important; }
+.entry-content > .wp-block-group:not(.has-background) > :has(+ .wp-block-spacer:last-child) { margin-bottom: 0 !important; }
+.entry-content > .wp-block-group:not(.has-background):has(> .wp-block-spacer:last-child) + .wp-block-spacer { display: none; }
+
 /* Inside a coloured band: even padding, no spacers or margins at the edges. */
 .entry-content .wp-block-group.alignfull.has-background {
     padding-top: var(--kp-section-gap) !important;
@@ -645,5 +657,17 @@ main.container > .row > .col-lg-8[data-kp-reveal-group] {
 /* Dividers. */
 .entry-content .wp-block-separator { display: none; }
 .entry-content .wp-block-separator + .wp-block-spacer { display: none; }
-/* Empty paragraphs (left over in a few pages) take no room. */
-.entry-content p:empty { display: none; }
+/* Empty blocks left over in a few pages (paragraphs, a preformatted
+   block, a Columns block whose columns hold nothing) take no room, so
+   they don't sit between a section and the content the gap rules space. */
+.entry-content :is(p, pre):empty,
+.entry-content > .wp-block-columns:not(:has(.wp-block-column > *)) { display: none; }
+/* The home capabilities band keeps its own heading gap (kp-services.css
+   hides the editor's spacer there and spaces the heading itself). */
+.entry-content .wp-block-group__inner-container:has(> .kp-capabilities) > :is(h2, h3, p) {
+    margin-bottom: var(--kp-cap-space, 48px) !important;
+}
+/* ...and the block before a trailing empty one counts as the last. */
+.entry-content > :not(.wp-block-spacer, .alignfull.has-background, .wp-block-cover, .kp-hero, .kp-proof, .kp-contact, .wp-block-getwid-advanced-heading):has(+ :is(p, pre):empty:last-child) {
+    margin-bottom: var(--kp-section-gap) !important;
+}
