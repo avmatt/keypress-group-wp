@@ -221,6 +221,7 @@
 	require_once get_stylesheet_directory() . '/inc/hero.php';
 	require_once get_stylesheet_directory() . '/inc/site-cta.php';
 	require_once get_stylesheet_directory() . '/inc/articles.php';
+	require_once get_stylesheet_directory() . '/inc/content-polish.php';
 	require_once get_stylesheet_directory() . '/inc/services.php';
 	require_once get_stylesheet_directory() . '/inc/inline-form.php';
 
@@ -305,6 +306,8 @@
 		wp_enqueue_style( 'kp-header', $uri . '/assets/css/kp-header.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-header.css' ) );
 		wp_enqueue_style( 'kp-shelf', $uri . '/assets/css/kp-shelf.css', array( 'kp-header' ), kp_asset_version( 'assets/css/kp-shelf.css' ) );
 		wp_enqueue_style( 'kp-footer', $uri . '/assets/css/kp-footer.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-footer.css' ) );
+		// Older page content restyled to match the newer components (UI refresh F).
+		wp_enqueue_style( 'kp-content', $uri . '/assets/css/kp-content.css', array( 'kp-style' ), kp_asset_version( 'assets/css/kp-content.css' ) );
 
 		wp_enqueue_script(
 			'kp-logo',
