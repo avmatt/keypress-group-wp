@@ -168,7 +168,7 @@ function kp_cta_band() {
 				</div>
 			<?php else : ?>
 			<div class="kp-cta-band__ctas">
-				<a class="kp-btn kp-btn--primary" href="<?php echo esc_url( $s['primary_url'] ); ?>" data-kp-event="kp_cta_band_click" data-kp-location="cta-band"><?php echo esc_html( $s['primary_label'] ); ?> <span aria-hidden="true">&rarr;</span></a>
+				<a class="kp-btn kp-btn--primary" href="<?php echo esc_url( $s['primary_url'] ); ?>" data-kp-event="kp_cta_band_click" data-kp-location="cta-band"><?php echo kp_with_arrow( $s['primary_label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in kp_with_arrow(). ?></a>
 				<?php kp_cta_band_secondary( $s ); ?>
 			</div>
 			<?php endif; ?>

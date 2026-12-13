@@ -99,7 +99,7 @@ $kp_classes = 'kp-cs-card kp-cs-card--' . $kp_variant . ( '' === $kp_cs['number'
 		<<?php echo $kp_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 'h3' or 'span'. ?> class="kp-cs-card__title"><?php echo esc_html( $kp_cs['headline'] ); ?></<?php echo $kp_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 
 		<?php if ( '' !== $kp_args['more'] ) : ?>
-			<span class="kp-cs-card__more" aria-hidden="true"><?php echo esc_html( $kp_args['more'] ); ?> &rarr;</span>
+			<span class="kp-cs-card__more" aria-hidden="true"><?php echo kp_with_arrow( $kp_args['more'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in kp_with_arrow(). ?></span>
 		<?php endif; ?>
 	</div>
 </a>

@@ -231,7 +231,7 @@
     width: auto;
     max-width: 1170px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0; /* edges line up with the content column */
 }
 
 .entry-content .wp-block-columns.kp-service-cards > .wp-block-column { /* beats WordPress stacking columns below 782px */
@@ -343,15 +343,23 @@
 }
 
 /* "Learn more" under the title: a visual cue only (the title is the link),
-   so screen readers skip it (empty alt text). */
+   so screen readers skip it (empty alt text). The arrow is drawn in the
+   right padding: a blue square, masked to the arrow shape (the text keeps
+   its own area of the mask). */
 .kp-service-cards .wp-block-getwid-icon-box__content::after {
-    content: "Learn more \2192";
-    content: "Learn more \2192" / "";
+    content: "Learn more";
+    content: "Learn more" / "";
+    align-self: center;
+    width: max-content;
     margin-top: auto;
     padding-top: 14px;
+    padding-right: 1.3em;
     color: var(--kp-action, #1f5fbf);
     font-size: 14px;
     font-weight: 600;
+    background: linear-gradient(var(--kp-action, #1f5fbf), var(--kp-action, #1f5fbf)) right calc(100% - 0.2em) / 1em 1em no-repeat;
+    -webkit-mask: linear-gradient(#000, #000) left top / calc(100% - 1.3em) 100% no-repeat, var(--kp-arrow-mask) right calc(100% - 0.2em) / 1em 1em no-repeat;
+    mask: linear-gradient(#000, #000) left top / calc(100% - 1.3em) 100% no-repeat, var(--kp-arrow-mask) right calc(100% - 0.2em) / 1em 1em no-repeat;
 }
 .kp-service-cards .wp-block-getwid-icon-box p:empty { display: none; }
 

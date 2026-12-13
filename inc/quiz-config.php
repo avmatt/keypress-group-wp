@@ -154,9 +154,9 @@ return array(
 	// Entry points (inc/quiz-entries.php). The slide-in asks question 1 with
 	// its `short` wording and each answer's `chip` label.
 	'entries'   => array(
-		'hero_link'       => 'Take the 60-second quiz →',
+		'hero_link'       => 'Take the 60-second quiz',
 		'article_title'   => 'Still running on Access or an older .NET app?',
-		'article_link'    => "See if it's time to modernize →",
+		'article_link'    => "See if it's time to modernize",
 		'slidein_eyebrow' => 'Quick question',
 		'slidein_close'   => 'No thanks, close',
 		'modal_label'     => '60-second modernization quiz',
